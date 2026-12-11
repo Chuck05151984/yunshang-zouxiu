@@ -1,0 +1,378 @@
+import SwiftUI
+import UIKit
+
+/// 套餐列表。从首页菜单「套餐」进来，左上角返回或底部「走秀」回到首页。
+/// 这一版只做列表：点卡片或「查看」不进套餐详情，预约单、试妆、订单、我的也不新开页面。
+struct PackageListView: View {
+    private let client: GuestDataAccessing
+    let draft: ReservationDraft
+    var onBack: () -> Void
+
+    @State private var filter: PackageListFilter = .all
+    @State private var packages: [ExperiencePackage]?
+    @State private var loadFailed = false
+
+    init(client: GuestDataAccessing, draft: ReservationDraft, onBack: @escaping () -> Void) {
+        self.client = client
+        self.draft = draft
+        self.onBack = onBack
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            topBar
+            titleRow
+                .padding(.top, 18)
+            filters
+                .padding(.top, 18)
+            list
+            bottomBar
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Theme.background.ignoresSafeArea())
+        .preferredColorScheme(.light)
+        .task(id: filter) {
+            await load()
+        }
+    }
+
+    private var summaryText: String {
+        guard let packages else { return "到店换装" }
+        return "\(packages.count) 个套餐 · 到店换装"
+    }
+
+    private var topBar: some View {
+        ZStack {
+            HStack(spacing: 6) {
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(Theme.accent)
+                    .frame(width: 22, height: 22)
+                    .overlay {
+                        Image(systemName: "cloud.fill")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Color.white)
+                    }
+                Text("云裳")
+                    .font(Theme.songti(18))
+                    .foregroundStyle(Theme.title)
+            }
+            .accessibilityHidden(true)
+
+            HStack(spacing: 0) {
+                Button(action: onBack) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 17, weight: .regular))
+                        .foregroundStyle(Theme.title)
+                        .frame(width: 32, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("返回")
+
+                Spacer()
+
+                Button {
+                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("预约单")
+                            .font(Theme.pingfang(14))
+                            .foregroundStyle(Theme.body)
+                        Text("\(draft.count)")
+                            .font(Theme.pingfang(11))
+                            .foregroundStyle(Color.white)
+                            .frame(minWidth: 18, minHeight: 18)
+                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
+                            .background(Capsule().fill(Theme.buttonBlack))
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("预约单 \(draft.count)")
+            }
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .frame(height: 44)
+    }
+
+    private var titleRow: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("体验套餐")
+                .font(Theme.songti(32))
+                .foregroundStyle(Theme.title)
+            Spacer(minLength: 12)
+            Text(summaryText)
+                .font(Theme.pingfang(12))
+                .foregroundStyle(Theme.hint)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, Theme.pageInset)
+    }
+
+    private var filters: some View {
+        HStack(spacing: 22) {
+            ForEach(PackageListFilter.allCases) { item in
+                filterButton(item)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Theme.pageInset)
+    }
+
+    private func filterButton(_ item: PackageListFilter) -> some View {
+        let selected = filter == item
+        return Button {
+            filter = item
+        } label: {
+            VStack(spacing: 6) {
+                Text(item.rawValue)
+                    .font(Theme.pingfang(14))
+                    .fontWeight(selected ? .medium : .regular)
+                    .foregroundStyle(selected ? Theme.title : Theme.hint)
+                Rectangle()
+                    .fill(selected ? Theme.accent : Color.clear)
+                    .frame(width: 22, height: 2)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : .isButton)
+    }
+
+    @ViewBuilder
+    private var list: some View {
+        if let packages {
+            if packages.isEmpty {
+                Text("暂时没有可预约的套餐")
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Theme.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal, 24)
+            } else {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(Array(packages.enumerated()), id: \.element.id) { index, package in
+                            packageCard(package)
+                            if index < packages.count - 1 {
+                                Rectangle()
+                                    .fill(Theme.line)
+                                    .frame(height: 1)
+                                    .padding(.horizontal, Theme.pageInset)
+                            }
+                        }
+                    }
+                    .padding(.top, 8)
+                    .padding(.bottom, 8)
+                }
+                .scrollIndicators(.hidden)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        } else if loadFailed {
+            Text("套餐暂时没有加载出来")
+                .font(Theme.pingfang(14))
+                .foregroundStyle(Theme.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.horizontal, 24)
+        } else {
+            VStack(spacing: 16) {
+                ForEach(0 ..< 4, id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Theme.placeholder)
+                        .frame(height: 112)
+                        .padding(.horizontal, Theme.pageInset)
+                }
+            }
+            .padding(.top, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+    }
+
+    /// 整张卡片和「查看」这一版都不进详情。按钮留着，是为了和附图一样能看见「查看」。
+    private func packageCard(_ package: ExperiencePackage) -> some View {
+        Button {
+            // 套餐详情这一版不做，点卡片先不离开列表。
+        } label: {
+            HStack(alignment: .center, spacing: 14) {
+                packageImage(package)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(package.number)
+                            .font(Theme.songti(13))
+                            .foregroundStyle(Theme.hint)
+                        Text(package.seriesLabel)
+                            .font(Theme.pingfang(12))
+                            .foregroundStyle(Theme.hint)
+                        if package.isFullyBooked {
+                            Text("已约满")
+                                .font(Theme.pingfang(11))
+                                .foregroundStyle(Theme.secondary)
+                        }
+                    }
+                    Text(package.name)
+                        .font(Theme.pingfang(17))
+                        .foregroundStyle(Theme.title)
+                        .padding(.top, 1)
+                    Text(package.includedLine)
+                        .font(Theme.pingfang(13))
+                        .foregroundStyle(Theme.secondary)
+                        .padding(.top, 2)
+                    Text(package.detailLine)
+                        .font(Theme.pingfang(13))
+                        .foregroundStyle(Theme.secondary)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("\(PriceFormat.yuan(package.startingPrice)) 起")
+                            .font(Theme.pingfang(15))
+                            .foregroundStyle(Theme.title)
+                        Spacer(minLength: 8)
+                        Text("查看")
+                            .font(Theme.pingfang(14))
+                            .foregroundStyle(Theme.accent)
+                    }
+                    .padding(.top, 8)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, Theme.pageInset)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PackagePressStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(cardLabel(package))
+        .accessibilityHint("套餐详情还没做")
+    }
+
+    private func cardLabel(_ package: ExperiencePackage) -> String {
+        var text = "\(package.number) \(package.seriesLabel) \(package.name) \(package.includedLine) \(package.detailLine) \(PriceFormat.yuan(package.startingPrice)) 起"
+        if package.isFullyBooked {
+            text += " 已约满"
+        }
+        return text
+    }
+
+    @ViewBuilder
+    private func packageImage(_ package: ExperiencePackage) -> some View {
+        let side: CGFloat = 104
+        let height: CGFloat = 132
+        if UIImage(named: package.imageName) != nil {
+            Image(package.imageName)
+                .resizable()
+                .scaledToFill()
+                .frame(width: side, height: height, alignment: .top)
+                .clipped()
+                .background(Theme.placeholder)
+        } else {
+            ZStack {
+                Theme.placeholder
+                Text(package.name)
+                    .font(Theme.pingfang(12))
+                    .foregroundStyle(Theme.hint)
+                    .multilineTextAlignment(.center)
+                    .padding(6)
+            }
+            .frame(width: side, height: height)
+        }
+    }
+
+    private var bottomBar: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(Theme.line)
+                .frame(height: 1)
+            HStack(spacing: 0) {
+                ForEach(PackageListTab.allCases) { tab in
+                    Button {
+                        switch tab {
+                        case .runway:
+                            onBack()
+                        case .packages:
+                            break
+                        case .tryOn, .orders, .profile:
+                            // 试妆、订单、我的还没有页面，点了留在套餐列表。
+                            break
+                        }
+                    } label: {
+                        Text(tab.rawValue)
+                            .font(Theme.pingfang(13))
+                            .fontWeight(tab == .packages ? .semibold : .regular)
+                            .foregroundStyle(tab == .packages ? Theme.title : Theme.hint)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(tab == .packages ? .isSelected : [])
+                    .accessibilityHint(tabHint(tab))
+                }
+            }
+            .padding(.horizontal, 8)
+        }
+        .background(Theme.background)
+    }
+
+    private func tabHint(_ tab: PackageListTab) -> String {
+        switch tab {
+        case .runway:
+            return "回到首页"
+        case .packages:
+            return "当前页面"
+        case .tryOn, .orders, .profile:
+            return "这一页还没做"
+        }
+    }
+
+    private func load() async {
+        let requested = filter
+        loadFailed = false
+        do {
+            let loaded = try await client.fetchExperiencePackages(category: requested.requestCategory)
+            guard requested == filter else { return }
+            packages = loaded
+        } catch {
+            guard requested == filter else { return }
+            packages = nil
+            loadFailed = true
+        }
+    }
+}
+
+/// 列表顶上的四个字。和套餐自己的分类不是同一个类型：选「全部」时不向接口传分类。
+private enum PackageListFilter: String, CaseIterable, Identifiable {
+    case all = "全部"
+    case daily = "日常"
+    case travel = "旅拍"
+    case ceremony = "仪式"
+
+    var id: String { rawValue }
+
+    var requestCategory: PackageCategory? {
+        switch self {
+        case .all:
+            return nil
+        case .daily:
+            return .daily
+        case .travel:
+            return .travel
+        case .ceremony:
+            return .ceremony
+        }
+    }
+}
+
+/// 只画在套餐列表底部。首页走秀不加这一排。
+private enum PackageListTab: String, CaseIterable, Identifiable {
+    case runway = "走秀"
+    case packages = "套餐"
+    case tryOn = "试妆"
+    case orders = "订单"
+    case profile = "我的"
+
+    var id: String { rawValue }
+}
+
+private struct PackagePressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.55 : 1)
+    }
+}
+
+#Preview {
+    PackageListView(client: SampleGuestDataAccess(), draft: ReservationDraft(), onBack: {})
+}
