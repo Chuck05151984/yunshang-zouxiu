@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "item-01-robe.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
