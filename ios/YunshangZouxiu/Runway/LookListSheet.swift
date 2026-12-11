@@ -1,0 +1,303 @@
+import SwiftUI
+import UIKit
+
+/// 造型清单。首页把当前定格的那一套交过来，这里按那一套显示，不是固定「翠色临风」。
+/// 点「×」、向下滑动，或点外面，由系统弹层关掉。关掉后首页从这一套继续播放。
+/// 「预约这套」不进入预约下单。预约下单是后面的功能，文档没有写在那一页还没做的时候另开什么页面，所以这里不新做页面。
+/// 设计稿上没有体验套餐入口。套餐详情是下一个功能，这一版不放那个入口。
+struct LookListSheet: View {
+    let look: RunwayLook
+    let client: GuestDataAccessing
+    let draft: ReservationDraft
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var content: LookListContent?
+    @State private var loadFailed = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            Rectangle()
+                .fill(Theme.line)
+                .frame(height: 1)
+                .padding(.horizontal, Theme.pageInset)
+
+            if let content {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(content.items) { item in
+                            itemRow(item)
+                            Rectangle()
+                                .fill(Theme.line)
+                                .frame(height: 1)
+                                .padding(.horizontal, Theme.pageInset)
+                        }
+                    }
+                    .padding(.bottom, 8)
+                }
+                .scrollIndicators(.hidden)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                footer(content)
+            } else if loadFailed {
+                Text("这套造型暂时没有清单")
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Theme.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal, 24)
+            } else {
+                Spacer()
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Theme.background)
+        .preferredColorScheme(.light)
+        .task(id: look.number) {
+            await load()
+        }
+        .presentationDetents([.fraction(0.86)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Theme.background)
+        .presentationCornerRadius(22)
+    }
+
+    private var displayName: String {
+        content?.name ?? look.name
+    }
+
+    private var summaryLine: String {
+        content?.summaryLine ?? "\(look.category.rawValue) · 全套造型 \(look.itemCount) 项"
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
+                Text("本套造型")
+                    .font(Theme.pingfang(12))
+                    .foregroundStyle(Theme.hint)
+                Spacer(minLength: 0)
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 12, weight: .light))
+                        .foregroundStyle(Theme.body)
+                        .frame(width: 32, height: 32)
+                        .overlay {
+                            Circle().stroke(Theme.line, lineWidth: 1)
+                        }
+                        .padding(6)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("关闭")
+            }
+            Text(displayName)
+                .font(Theme.songti(28))
+                .foregroundStyle(Theme.title)
+                .padding(.top, 14)
+            Text(summaryLine)
+                .font(Theme.pingfang(13))
+                .foregroundStyle(Theme.secondary)
+                .padding(.top, 6)
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.top, 8)
+        .padding(.bottom, 14)
+    }
+
+    private func itemRow(_ item: LookListItem) -> some View {
+        let added = draft.contains(item.id)
+        return HStack(alignment: .center, spacing: 12) {
+            ItemThumbnail(item: item)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.category)
+                    .font(Theme.pingfang(11))
+                    .foregroundStyle(Theme.hint)
+                Text(item.name)
+                    .font(Theme.pingfang(15))
+                    .foregroundStyle(Theme.title)
+                    .lineLimit(1)
+                Text(item.note)
+                    .font(Theme.pingfang(12))
+                    .foregroundStyle(Theme.secondary)
+                    .lineLimit(1)
+                Text(PriceFormat.yuan(item.price))
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Theme.body)
+                    .padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            addControl(item, added: added)
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.vertical, 12)
+    }
+
+    @ViewBuilder
+    private func addControl(_ item: LookListItem, added: Bool) -> some View {
+        if item.isTemporarilyUnavailable {
+            LookListPill(title: "暂不可约", filled: false, dimmed: true)
+                .accessibilityLabel("暂不可约，\(item.name)")
+        } else if added {
+            Button {
+                draft.toggle(item)
+            } label: {
+                LookListPill(title: "已加入", filled: true, dimmed: false)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("已加入，\(item.name)")
+            .accessibilityHint("轻点取消")
+        } else {
+            Button {
+                draft.toggle(item)
+            } label: {
+                LookListPill(title: "＋ 加入", filled: false, dimmed: false)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("加入，\(item.name)")
+        }
+    }
+
+    private func footer(_ content: LookListContent) -> some View {
+        let selected = draft.addedIDs
+        let addedCount = content.addedCount(in: selected)
+        let addedTotal = content.addedTotal(in: selected)
+        let wholeSetAdded = content.isWholeSetAdded(in: selected)
+        let wholeTitle = wholeSetAdded
+            ? "已整套加入"
+            : "整套加入 · \(PriceFormat.yuan(content.wholeSetPrice))"
+
+        return VStack(spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("已加入 \(addedCount) 项")
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Theme.body)
+                Spacer(minLength: 8)
+                HStack(spacing: 4) {
+                    Text("合计")
+                        .font(Theme.pingfang(14))
+                        .foregroundStyle(Theme.secondary)
+                    Text(PriceFormat.yuan(addedTotal))
+                        .font(Theme.pingfang(15))
+                        .foregroundStyle(Theme.title)
+                }
+            }
+            .accessibilityElement(children: .combine)
+
+            footerButtons(content, wholeTitle: wholeTitle)
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.top, 14)
+        .padding(.bottom, 8)
+        .background(Theme.background)
+    }
+
+    /// 黑按钮宽一些，旁边是描边的「预约这套」，和设计稿一样并排。
+    private func footerButtons(_ content: LookListContent, wholeTitle: String) -> some View {
+        GeometryReader { proxy in
+            let gap: CGFloat = 12
+            let bookWidth = min(148, max(120, proxy.size.width * 0.38))
+            let wholeWidth = max(0, proxy.size.width - gap - bookWidth)
+            HStack(spacing: gap) {
+                Button {
+                    draft.addWholeSet(content)
+                } label: {
+                    Text(wholeTitle)
+                        .font(Theme.pingfang(15))
+                        .foregroundStyle(Color.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .frame(width: wholeWidth, height: 48)
+                        .background(Theme.buttonBlack)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(wholeTitle)
+
+                Button {
+                    // 预约下单还没做。产品说明是：还没有这套的项目时先整套加入，再进入预约下单。
+                    // 进入那一页留到预约功能。这里只做加入，不打开新页面。
+                    draft.addWholeSetIfLookAbsent(content)
+                } label: {
+                    Text("预约这套")
+                        .font(Theme.pingfang(15))
+                        .foregroundStyle(Theme.title)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(width: bookWidth, height: 48)
+                        .background(Theme.background)
+                        .clipShape(Capsule())
+                        .overlay {
+                            Capsule().stroke(Theme.buttonBlack, lineWidth: 1)
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("预约这套")
+            }
+        }
+        .frame(height: 48)
+    }
+
+    private func load() async {
+        do {
+            content = try await client.fetchLookList(for: look)
+            loadFailed = false
+        } catch {
+            content = nil
+            loadFailed = true
+        }
+    }
+}
+
+private struct ItemThumbnail: View {
+    let item: LookListItem
+
+    var body: some View {
+        ZStack {
+            Theme.placeholder
+            if let imageName = item.imageName, UIImage(named: imageName) != nil {
+                Image(imageName)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Text(item.placeholderText)
+                    .font(Theme.pingfang(11))
+                    .foregroundStyle(Theme.hint)
+            }
+        }
+        .frame(width: 56, height: 56)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+private struct LookListPill: View {
+    let title: String
+    let filled: Bool
+    let dimmed: Bool
+
+    var body: some View {
+        Text(title)
+            .font(Theme.pingfang(13))
+            .foregroundStyle(filled ? Color.white : (dimmed ? Theme.hint : Theme.body))
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .frame(minWidth: 88, minHeight: 34)
+            .background(filled ? Theme.buttonBlack : Theme.background)
+            .clipShape(Capsule())
+            .overlay {
+                if !filled {
+                    Capsule().stroke(Theme.line, lineWidth: 1)
+                }
+            }
+    }
+}
+
+#Preview {
+    LookListSheet(
+        look: SampleData.homeRunwayLooks[1],
+        client: SampleGuestDataAccess(),
+        draft: ReservationDraft()
+    )
+}

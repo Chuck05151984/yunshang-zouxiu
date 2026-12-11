@@ -5,13 +5,17 @@ import UIKit
 /// 设计稿底部是分类和播放控制，没有五项底部导航。风格规范也写底部导航用于首页以外的页面。
 /// 首页要不要显示底部导航，文档没写死，所以这一版按设计稿来，不另外做标签页。
 struct RunwayHomeView: View {
+    private let client: GuestDataAccessing
     @State private var model: RunwayPlaybackModel
+    @State private var draft = ReservationDraft()
     @State private var showMenu = false
     @State private var showLookList = false
+    @State private var listedLook: RunwayLook?
     @State private var pressWatch = PressWatch()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(client: GuestDataAccessing = SampleGuestDataAccess()) {
+        self.client = client
         _model = State(initialValue: RunwayPlaybackModel(client: client))
     }
 
@@ -38,8 +42,8 @@ struct RunwayHomeView: View {
         .sheet(isPresented: $showLookList, onDismiss: {
             model.resumeAfterClosingLookList()
         }) {
-            if let look = model.currentLook {
-                LookListPlaceholderSheet(look: look)
+            if let listedLook {
+                LookListSheet(look: listedLook, client: client, draft: draft)
             }
         }
     }
@@ -100,21 +104,22 @@ struct RunwayHomeView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档未写明，也不属于首页这一块，按钮先留着，不跳转。
+                    // 预约单页面文档未写明，按钮先留着，不跳转。数字跟已加入的项目数量一致。
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.body)
-                        Text("\(model.reservationBadgeCount)")
+                        Text("\(draft.count)")
                             .font(Theme.pingfang(11))
                             .foregroundStyle(Color.white)
-                            .frame(width: 18, height: 18)
-                            .background(Circle().fill(Theme.buttonBlack))
+                            .frame(minWidth: 18, minHeight: 18)
+                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
+                            .background(Capsule().fill(Theme.buttonBlack))
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(model.reservationBadgeCount)")
+                .accessibilityLabel("预约单 \(draft.count)")
             }
         }
         .frame(height: 44)
@@ -328,8 +333,9 @@ struct RunwayHomeView: View {
     }
 
     private func openLookList() {
-        guard model.currentLook != nil else { return }
+        guard let look = model.currentLook else { return }
         model.freezeForLookList()
+        listedLook = look
         showLookList = true
     }
 }
