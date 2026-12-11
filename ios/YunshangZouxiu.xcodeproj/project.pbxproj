@@ -1,0 +1,287 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+		A1B200000000000000000032 /* YunshangZouxiuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YunshangZouxiuApp.swift; sourceTree = "<group>"; };
+		A1B200000000000000000034 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A1B200000000000000000036 /* PrimaryCapsuleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryCapsuleButton.swift; sourceTree = "<group>"; };
+		A1B200000000000000000038 /* RunwayLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayLook.swift; sourceTree = "<group>"; };
+		A1B20000000000000000003A /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
+		A1B20000000000000000003C /* GuestDataAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestDataAccess.swift; sourceTree = "<group>"; };
+		A1B20000000000000000003E /* RunwayPlaybackModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayPlaybackModel.swift; sourceTree = "<group>"; };
+		A1B200000000000000000040 /* RunwayHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayHomeView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000042 /* RunwayMenuOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayMenuOverlay.swift; sourceTree = "<group>"; };
+		A1B200000000000000000044 /* LookListPlaceholderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookListPlaceholderSheet.swift; sourceTree = "<group>"; };
+		A1B200000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A1B200000000000000000004 /* YunshangZouxiu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YunshangZouxiu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000032 /* YunshangZouxiuApp.swift */; };
+		A1B200000000000000000035 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000034 /* Theme.swift */; };
+		A1B200000000000000000037 /* PrimaryCapsuleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000036 /* PrimaryCapsuleButton.swift */; };
+		A1B200000000000000000039 /* RunwayLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000038 /* RunwayLook.swift */; };
+		A1B20000000000000000003B /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000003A /* SampleData.swift */; };
+		A1B20000000000000000003D /* GuestDataAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000003C /* GuestDataAccess.swift */; };
+		A1B20000000000000000003F /* RunwayPlaybackModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000003E /* RunwayPlaybackModel.swift */; };
+		A1B200000000000000000041 /* RunwayHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000040 /* RunwayHomeView.swift */; };
+		A1B200000000000000000043 /* RunwayMenuOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000042 /* RunwayMenuOverlay.swift */; };
+		A1B200000000000000000045 /* LookListPlaceholderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000044 /* LookListPlaceholderSheet.swift */; };
+		A1B200000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000010 /* Assets.xcassets */; };
+		A1B20000000000000000001E /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200000000000000000032 /* YunshangZouxiuApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A1B20000000000000000001F /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200000000000000000034 /* Theme.swift */,
+				A1B200000000000000000036 /* PrimaryCapsuleButton.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		A1B200000000000000000020 /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200000000000000000038 /* RunwayLook.swift */,
+				A1B20000000000000000003A /* SampleData.swift */,
+				A1B20000000000000000003C /* GuestDataAccess.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		A1B200000000000000000021 /* Runway */ = {
+			isa = PBXGroup;
+			children = (
+				A1B20000000000000000003E /* RunwayPlaybackModel.swift */,
+				A1B200000000000000000040 /* RunwayHomeView.swift */,
+				A1B200000000000000000042 /* RunwayMenuOverlay.swift */,
+				A1B200000000000000000044 /* LookListPlaceholderSheet.swift */,
+			);
+			path = Runway;
+			sourceTree = "<group>";
+		};
+		A1B20000000000000000000F /* YunshangZouxiu */ = {
+			isa = PBXGroup;
+			children = (
+				A1B20000000000000000001E /* App */,
+				A1B20000000000000000001F /* Design */,
+				A1B200000000000000000020 /* Data */,
+				A1B200000000000000000021 /* Runway */,
+				A1B200000000000000000010 /* Assets.xcassets */,
+			);
+			path = YunshangZouxiu;
+			sourceTree = "<group>";
+		};
+		A1B200000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200000000000000000004 /* YunshangZouxiu.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1B200000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A1B20000000000000000000F /* YunshangZouxiu */,
+				A1B200000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1B200000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */,
+				A1B200000000000000000035 /* Theme.swift in Sources */,
+				A1B200000000000000000037 /* PrimaryCapsuleButton.swift in Sources */,
+				A1B200000000000000000039 /* RunwayLook.swift in Sources */,
+				A1B20000000000000000003B /* SampleData.swift in Sources */,
+				A1B20000000000000000003D /* GuestDataAccess.swift in Sources */,
+				A1B20000000000000000003F /* RunwayPlaybackModel.swift in Sources */,
+				A1B200000000000000000041 /* RunwayHomeView.swift in Sources */,
+				A1B200000000000000000043 /* RunwayMenuOverlay.swift in Sources */,
+				A1B200000000000000000045 /* LookListPlaceholderSheet.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B200000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B200000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B200000000000000000011 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B200000000000000000005 /* YunshangZouxiu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B20000000000000000000A /* Build configuration list for PBXNativeTarget "YunshangZouxiu" */;
+			buildPhases = (
+				A1B200000000000000000006 /* Sources */,
+				A1B200000000000000000007 /* Frameworks */,
+				A1B200000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = YunshangZouxiu;
+			productName = YunshangZouxiu;
+			productReference = A1B200000000000000000004 /* YunshangZouxiu.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A1B200000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A1B200000000000000000005 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = A1B200000000000000000009 /* Build configuration list for PBXProject "YunshangZouxiu" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hans",
+				Base,
+			);
+			mainGroup = A1B200000000000000000002;
+			productRefGroup = A1B200000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1B200000000000000000005 /* YunshangZouxiu */,
+			);
+		};
+		A1B20000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_NS_ASSERTIONS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A1B20000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A1B20000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = YunshangZouxiu/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "云裳走秀";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yunshang.zouxiu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1B20000000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = YunshangZouxiu/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "云裳走秀";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yunshang.zouxiu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A1B200000000000000000009 /* Build configuration list for PBXProject "YunshangZouxiu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B20000000000000000000B /* Debug */,
+				A1B20000000000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1B20000000000000000000A /* Build configuration list for PBXNativeTarget "YunshangZouxiu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B20000000000000000000D /* Debug */,
+				A1B20000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+	};
+	rootObject = A1B200000000000000000001 /* Project object */;
+}
