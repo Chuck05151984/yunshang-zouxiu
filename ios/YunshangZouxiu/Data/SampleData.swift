@@ -5,6 +5,72 @@ import Foundation
 enum SampleData {
     static let homeRunwayLooks: [RunwayLook] = catalog.map(\.look)
 
+    /// 体验套餐。名称、包含项目、时长、场景、起步价按套餐产品说明的四套示例。
+    /// 列表上两行说明按改版附图，和上面的原文放在一起，避免再写一份不一样的价格。
+    /// 图片先用首页造型图：基础用翠色，雅集用齐胸，旅拍用马面秋声，仪式用凤冠仪成。
+    static let experiencePackages: [ExperiencePackage] = [
+        ExperiencePackage(
+            id: "package-basic",
+            number: "01",
+            name: "基础体验",
+            seriesLabel: "日常",
+            category: .daily,
+            includedItems: "服装＋基础妆造",
+            includedLine: "服装、基础妆造",
+            duration: "3 小时",
+            scene: "日常、逛街",
+            detailLine: "3 小时，适合逛街",
+            startingPrice: 298,
+            isFullyBooked: false,
+            imageName: "look-02"
+        ),
+        ExperiencePackage(
+            id: "package-gathering",
+            number: "02",
+            name: "雅集体验",
+            seriesLabel: "雅集",
+            category: .daily,
+            includedItems: "服装＋妆造＋发型",
+            includedLine: "服装、妆造、发型",
+            duration: "4 小时",
+            scene: "园林、古镇",
+            detailLine: "4 小时，园林或古镇",
+            startingPrice: 498,
+            isFullyBooked: false,
+            imageName: "look-01"
+        ),
+        ExperiencePackage(
+            id: "package-travel",
+            number: "03",
+            name: "全套旅拍",
+            seriesLabel: "旅拍",
+            category: .travel,
+            includedItems: "服装＋妆造＋发型＋跟拍",
+            includedLine: "服装、妆造、发型、跟拍",
+            duration: "1 天",
+            scene: "景区旅拍",
+            detailLine: "1 天，景区拍摄",
+            startingPrice: 898,
+            isFullyBooked: false,
+            imageName: "look-04"
+        ),
+        ExperiencePackage(
+            id: "package-ceremony",
+            number: "04",
+            name: "仪式礼服",
+            seriesLabel: "仪式",
+            category: .ceremony,
+            includedItems: "仪式礼服＋专属妆造＋全程跟拍",
+            includedLine: "仪式礼服、专属妆造、跟拍",
+            duration: "1 天",
+            scene: "婚礼、成人礼、节日",
+            detailLine: "婚礼、成人礼、节日",
+            startingPrice: 1680,
+            isFullyBooked: false,
+            imageName: "look-06"
+        )
+    ]
+
     static func lookList(number: String) -> LookListContent? {
         catalog.first { $0.list.lookNumber == number }?.list
     }

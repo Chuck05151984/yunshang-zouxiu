@@ -12,6 +12,9 @@ protocol GuestDataAccessing {
 
     /// 获取造型清单。参数是首页当前定格的那一套。
     func fetchLookList(for look: RunwayLook) async throws -> LookListContent
+
+    /// 获取套餐列表。分类不传就是全部。示例套餐都是已上架的。
+    func fetchExperiencePackages(category: PackageCategory?) async throws -> [ExperiencePackage]
 }
 
 struct SampleGuestDataAccess: GuestDataAccessing {
@@ -26,5 +29,11 @@ struct SampleGuestDataAccess: GuestDataAccessing {
             throw GuestDataError.lookListMissing
         }
         return list
+    }
+
+    func fetchExperiencePackages(category: PackageCategory?) async throws -> [ExperiencePackage] {
+        let packages = SampleData.experiencePackages
+        guard let category else { return packages }
+        return packages.filter { $0.category == category }
     }
 }

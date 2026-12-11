@@ -11,6 +11,8 @@ enum Theme {
     static let line = Color(red: 229 / 255, green: 229 / 255, blue: 226 / 255)
     static let placeholder = Color(red: 245 / 255, green: 246 / 255, blue: 246 / 255)
     static let buttonBlack = Color(red: 17 / 255, green: 17 / 255, blue: 17 / 255)
+    /// 风格规范里的朱红，只少量用在印章、选中下划线和「查看」。
+    static let accent = Color(red: 158 / 255, green: 43 / 255, blue: 37 / 255)
 
     static let pageInset: CGFloat = 20
 
