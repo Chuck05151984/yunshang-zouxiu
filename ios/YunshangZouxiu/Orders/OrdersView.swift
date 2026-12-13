@@ -46,9 +46,13 @@ struct OrdersView: View {
         .preferredColorScheme(.light)
         .overlay {
             if showTryOn {
-                TryOnView(presetPackageID: nil, client: client, onBack: {
-                    showTryOn = false
-                })
+                TryOnView(
+                    presetPackageID: nil,
+                    client: client,
+                    draft: draft,
+                    onBack: { showTryOn = false },
+                    onGoHome: onGoHome
+                )
                 .transition(.move(edge: .trailing))
             }
         }

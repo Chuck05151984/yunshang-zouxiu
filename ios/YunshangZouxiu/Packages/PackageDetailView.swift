@@ -5,7 +5,8 @@ import UIKit
 /// 顶栏、字体、颜色和底部五项跟套餐列表一样。当前仍是「套餐」。
 /// 「用我的照片试穿这套」和底部「试妆」打开试妆，并选中这一套。返回回到详情。
 /// 底部「订单」打开我的订单。底部「我的」打开我的。
-/// 「预约这套」不打开预约下单。可选加项只改这一页的合计，不改右上角预约单的数字。
+/// 「预约这套」打开预约下单，带上这一套和已选加项。返回回到详情。
+/// 可选加项只改这一页的合计和预约里的套餐费用，不改右上角预约单的数字。
 struct PackageDetailView: View {
     let packageID: String
     private let client: GuestDataAccessing
@@ -19,6 +20,8 @@ struct PackageDetailView: View {
     @State private var showTryOn = false
     @State private var showOrders = false
     @State private var showProfile = false
+    @State private var showBooking = false
+    @State private var bookingSubject: BookingSubject?
 
     init(
         packageID: String,
@@ -67,9 +70,13 @@ struct PackageDetailView: View {
         .preferredColorScheme(.light)
         .overlay {
             if showTryOn {
-                TryOnView(presetPackageID: packageID, client: client, onBack: {
-                    showTryOn = false
-                })
+                TryOnView(
+                    presetPackageID: packageID,
+                    client: client,
+                    draft: draft,
+                    onBack: { showTryOn = false },
+                    onGoHome: onGoHome
+                )
                 .transition(.move(edge: .trailing))
             }
         }
@@ -102,6 +109,19 @@ struct PackageDetailView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showProfile)
+        .overlay {
+            if showBooking, let bookingSubject {
+                BookingOrderView(
+                    subject: bookingSubject,
+                    client: client,
+                    draft: draft,
+                    onBack: { showBooking = false },
+                    onGoHome: onGoHome
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showBooking)
         .task(id: packageID) {
             selectedAddOnIDs = []
             await load()
@@ -335,7 +355,6 @@ struct PackageDetailView: View {
         return package.startingPrice + extra
     }
 
-    /// 「预约这套」仍留在这一页。预约下单是后面的功能。
     private var actionButtons: some View {
         HStack(spacing: 12) {
             Button {
@@ -358,7 +377,9 @@ struct PackageDetailView: View {
             .accessibilityHint("打开试妆，并选中这套")
 
             Button {
-                // 预约下单还没做，不打开新页面。已选加项只记在这一页的合计里。
+                guard let detail else { return }
+                bookingSubject = .package(detail.package, addOns: selectedAddOns(in: detail))
+                showBooking = true
             } label: {
                 Text("预约这套")
                     .font(Theme.pingfang(15))
@@ -369,8 +390,12 @@ struct PackageDetailView: View {
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("预约下单还没做")
+            .accessibilityHint("打开预约下单")
         }
+    }
+
+    private func selectedAddOns(in detail: ExperiencePackageDetail) -> [PackageAddOn] {
+        detail.addOns.filter { selectedAddOnIDs.contains($0.id) }
     }
 
     private var bottomBar: some View {

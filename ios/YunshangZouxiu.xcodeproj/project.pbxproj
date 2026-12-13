@@ -30,6 +30,8 @@
 		A1B20000000000000000005C /* OrdersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdersView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000005E /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
 		A1B200000000000000000060 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000062 /* Booking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Booking.swift; sourceTree = "<group>"; };
+		A1B200000000000000000064 /* BookingOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingOrderView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1B200000000000000000004 /* YunshangZouxiu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YunshangZouxiu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000032 /* YunshangZouxiuApp.swift */; };
@@ -56,6 +58,8 @@
 		A1B20000000000000000005D /* OrdersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000005C /* OrdersView.swift */; };
 		A1B20000000000000000005F /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000005E /* Profile.swift */; };
 		A1B200000000000000000061 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000060 /* ProfileView.swift */; };
+		A1B200000000000000000063 /* Booking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000062 /* Booking.swift */; };
+		A1B200000000000000000065 /* BookingOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000064 /* BookingOrderView.swift */; };
 		A1B200000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000010 /* Assets.xcassets */; };
 		A1B20000000000000000001E /* App */ = {
 			isa = PBXGroup;
@@ -85,6 +89,7 @@
 				A1B200000000000000000052 /* TryOnPhotoCheck.swift */,
 				A1B20000000000000000005A /* Order.swift */,
 				A1B20000000000000000005E /* Profile.swift */,
+				A1B200000000000000000062 /* Booking.swift */,
 				A1B20000000000000000003A /* SampleData.swift */,
 				A1B20000000000000000003C /* GuestDataAccess.swift */,
 			);
@@ -137,6 +142,14 @@
 			path = Profile;
 			sourceTree = "<group>";
 		};
+		A1B200000000000000000026 /* Booking */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200000000000000000064 /* BookingOrderView.swift */,
+			);
+			path = Booking;
+			sourceTree = "<group>";
+		};
 		A1B20000000000000000000F /* YunshangZouxiu */ = {
 			isa = PBXGroup;
 			children = (
@@ -147,6 +160,7 @@
 				A1B200000000000000000022 /* Packages */,
 				A1B200000000000000000023 /* TryOn */,
 				A1B200000000000000000024 /* Orders */,
+				A1B200000000000000000026 /* Booking */,
 				A1B200000000000000000025 /* Profile */,
 				A1B200000000000000000010 /* Assets.xcassets */,
 			);
@@ -197,6 +211,8 @@
 				A1B20000000000000000005D /* OrdersView.swift in Sources */,
 				A1B20000000000000000005F /* Profile.swift in Sources */,
 				A1B200000000000000000061 /* ProfileView.swift in Sources */,
+				A1B200000000000000000063 /* Booking.swift in Sources */,
+				A1B200000000000000000065 /* BookingOrderView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -51,9 +51,13 @@ struct PackageListView: View {
         .animation(.easeInOut(duration: 0.22), value: openedPackageID)
         .overlay {
             if showTryOn {
-                TryOnView(presetPackageID: nil, client: client, onBack: {
-                    showTryOn = false
-                })
+                TryOnView(
+                    presetPackageID: nil,
+                    client: client,
+                    draft: draft,
+                    onBack: { showTryOn = false },
+                    onGoHome: onBack
+                )
                 .transition(.move(edge: .trailing))
             }
         }

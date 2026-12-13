@@ -49,6 +49,12 @@ protocol GuestDataAccessing {
     /// 获取我的试妆和走秀。要不要登录，文档没写。
     /// 登录页还没做，直接返回示例。点进去的列表这一版不新做。
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks
+
+    /// 提交预约。按约定要登录后才能提交。
+    /// 登录页这一版还没做，调用的页面不要先拦一层登录。
+    /// 第一版不接服务端，也不接支付。成功时订单状态是已预约，费用和押金按提交的数字原样返回。
+    /// 不写进「我的订单」。那一页仍是原来的三笔示例。
+    func submitReservation(_ submission: ReservationSubmission) async throws -> ReservationReceipt
 }
 
 struct SampleGuestDataAccess: GuestDataAccessing {
@@ -110,5 +116,13 @@ struct SampleGuestDataAccess: GuestDataAccessing {
 
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks {
         SampleData.mySavedLooks
+    }
+
+    func submitReservation(_ submission: ReservationSubmission) async throws -> ReservationReceipt {
+        ReservationReceipt(
+            orderStatus: .reserved,
+            packageFee: submission.packageFee,
+            depositAmount: submission.depositAmount
+        )
     }
 }

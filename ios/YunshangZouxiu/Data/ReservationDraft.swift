@@ -37,7 +37,7 @@ final class ReservationDraft {
     }
 
     /// 「预约这套」：预约单里还没有这套的项目时，先整套加入。
-    /// 预约下单页还没做，调用这里的页面不要再打开新页面。
+    /// 造型清单在加入之后再打开预约下单。
     func addWholeSetIfLookAbsent(_ content: LookListContent) {
         guard !content.containsAny(in: addedIDs) else { return }
         addWholeSet(content)
