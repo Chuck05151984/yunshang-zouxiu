@@ -3,7 +3,8 @@ import UIKit
 
 /// 预约下单。从套餐详情、造型清单或试妆结果的「预约这套」进来。
 /// 左上角返回回到进来的那一页。右上角预约单不打开新页面，数字跟已加入的项目数量一致。
-/// 登录页还没做，点「提交订单」不拦。第一版不接支付，也不接服务端。
+/// 点「提交订单」时，没登录先打开登录页。登录后回到这一页，已填内容还在，再提交。
+/// 第一版不接支付，也不接服务端。
 /// 提交成功后留在这一页，提示「已提交预约」，不另做成功页。
 /// 套餐费用和押金分开显示，不加在一起。
 struct BookingOrderView: View {
@@ -26,6 +27,8 @@ struct BookingOrderView: View {
     @State private var showTryOn = false
     @State private var showOrders = false
     @State private var showProfile = false
+    @Environment(\.guestSession) private var session
+    @State private var pendingLogin: PendingLogin?
     @FocusState private var focusedField: Field?
 
     init(
@@ -115,14 +118,17 @@ struct BookingOrderView: View {
                     onGoHome: onGoHome,
                     onOpenPackages: { showProfile = false },
                     onOpenOrders: {
-                        showProfile = false
-                        showOrders = true
+                        LoginGate.enter(session: session, pending: $pendingLogin) {
+                            showProfile = false
+                            showOrders = true
+                        }
                     }
                 )
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showProfile)
+        .loginCover(pending: $pendingLogin, client: client)
         .task {
             await loadProfile()
         }
@@ -432,7 +438,9 @@ struct BookingOrderView: View {
     private var submitButton: some View {
         Button {
             focusedField = nil
-            Task { await submit() }
+            LoginGate.enter(session: session, pending: $pendingLogin) {
+                Task { await submit() }
+            }
         } label: {
             Text("提交订单")
                 .font(Theme.pingfang(16))
@@ -491,7 +499,9 @@ struct BookingOrderView: View {
                         case .tryOn:
                             showTryOn = true
                         case .orders:
-                            showOrders = true
+                            LoginGate.enter(session: session, pending: $pendingLogin) {
+                                showOrders = true
+                            }
                         case .profile:
                             showProfile = true
                         }

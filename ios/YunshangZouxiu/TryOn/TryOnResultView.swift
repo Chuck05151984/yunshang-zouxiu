@@ -7,11 +7,14 @@ import UIKit
 struct TryOnResultView: View {
     let effects: [TryOnEffect]
     @Binding var focusID: String?
+    let client: GuestDataAccessing
     var onBack: () -> Void
     var onChangeLook: () -> Void
     var onDeletePhoto: () -> Void
     var onReserve: (TryOnEffect) -> Void
 
+    @Environment(\.guestSession) private var session
+    @State private var pendingLogin: PendingLogin?
     @State private var saveMessage: String?
 
     private var current: TryOnEffect? {
@@ -90,6 +93,7 @@ struct TryOnResultView: View {
         .onChange(of: focusID) { _, _ in
             saveMessage = nil
         }
+        .loginCover(pending: $pendingLogin, client: client)
     }
 
     private var topBar: some View {
@@ -236,7 +240,11 @@ struct TryOnResultView: View {
             .buttonStyle(.plain)
             .accessibilityHint("打开预约下单")
             HStack(spacing: 12) {
-                outlineButton("保存效果图", action: saveCurrentEffect)
+                outlineButton("保存效果图") {
+                    LoginGate.enter(session: session, pending: $pendingLogin) {
+                        saveCurrentEffect()
+                    }
+                }
                 outlineButton("删除我的照片", action: onDeletePhoto)
             }
         }
@@ -259,7 +267,7 @@ struct TryOnResultView: View {
         .buttonStyle(.plain)
     }
 
-    /// 产品说明写的是保存到手机相册。登录页这一版不做，这里不先跳登录。
+    /// 产品说明写的是保存到手机相册。没登录时先到登录页，登录后再保存。
     private func saveCurrentEffect() {
         guard let current, let image = UIImage(named: current.imageName) else {
             saveMessage = "暂时无法保存效果图"
