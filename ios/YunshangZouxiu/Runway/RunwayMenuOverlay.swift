@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 首页菜单里的入口。套餐打开套餐列表，试妆打开试妆页。其余页面这一版不做，点了留在菜单里。
+/// 首页菜单里的入口。套餐打开套餐列表，试妆打开试妆页，订单打开我的订单。其余页面这一版不做，点了留在菜单里。
 enum HomeMenuDestination: String, CaseIterable, Identifiable {
     case packages = "套餐"
     case ceremonies = "仪式专区"
