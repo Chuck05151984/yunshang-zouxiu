@@ -76,6 +76,47 @@ enum SampleData {
         )
     ]
 
+    /// 仪式专区设计图上的三行。起步价都读上面的「仪式礼服」，不另写 1,680。
+    /// 仓库里没有婚礼合影，也没有台上的红衣。婚服用仪式礼服已经在用的凤冠仪成。
+    /// 成人礼和节日都是红色礼服人物，最接近的是绛红色的齐胸春罗。没有第二张红衣全身图。
+    static let ceremonyOfferings: [CeremonyOffering] = [
+        CeremonyOffering(
+            id: "ceremony-wedding",
+            number: "01",
+            zone: .wedding,
+            name: "仪式礼服",
+            detail: "仪式礼服、专属妆造、全程跟拍\n适合婚礼",
+            startingPrice: ceremonyStartingPrice,
+            imageName: "look-06",
+            packageID: "package-ceremony"
+        ),
+        CeremonyOffering(
+            id: "ceremony-coming-of-age",
+            number: "02",
+            zone: .comingOfAge,
+            name: "成人礼礼服",
+            detail: "高价款，含专属妆造\n可加全程跟拍",
+            startingPrice: ceremonyStartingPrice,
+            imageName: "look-01",
+            packageID: nil
+        ),
+        CeremonyOffering(
+            id: "ceremony-festival",
+            number: "03",
+            zone: .festival,
+            name: "节日礼服",
+            detail: "定制款，含专属妆造\n可加全程跟拍",
+            startingPrice: ceremonyStartingPrice,
+            imageName: "look-01",
+            packageID: nil
+        )
+    ]
+
+    /// 成人礼和节日的示例价，跟仪式礼服是同一个数。
+    private static var ceremonyStartingPrice: Int {
+        experiencePackages.first { $0.id == "package-ceremony" }?.startingPrice ?? 0
+    }
+
     /// 四套详情用同一组可选加项。名称和价格按已确认的设计图，不另起一套。
     static let packageAddOns: [PackageAddOn] = [
         PackageAddOn(id: "addon-follow", name: "加跟拍 1 小时", price: 300),
