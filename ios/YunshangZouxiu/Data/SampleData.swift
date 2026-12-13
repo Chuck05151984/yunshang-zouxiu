@@ -373,6 +373,16 @@ enum SampleData {
         )
     }
 
+    /// 第一版没有走秀视频文件。主角用这次试妆效果已经选好的那张示例图。
+    static func makeRunwayVideo(effect: TryOnEffect) -> RunwayVideoSample {
+        RunwayVideoSample(
+            effect: effect,
+            imageName: effect.imageName,
+            duration: RunwayVideoSample.sampleDuration,
+            isSample: true
+        )
+    }
+
     private static func tryOnSampleImageName(style: HanfuStyle) -> String {
         switch style {
         case .tang:

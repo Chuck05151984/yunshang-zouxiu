@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// 试妆结果。没有单独的设计图，顶栏、字体、胶囊按钮和套餐详情、试妆页同一套。
-/// 效果图是示例图。「看我走秀」这一版不打开新页面。「预约这套」打开预约下单。
+/// 效果图是示例图。「看我走秀」打开走秀视频。「预约这套」打开预约下单。
 struct TryOnResultView: View {
     let effects: [TryOnEffect]
     @Binding var focusID: String?
@@ -11,11 +11,13 @@ struct TryOnResultView: View {
     var onBack: () -> Void
     var onChangeLook: () -> Void
     var onDeletePhoto: () -> Void
+    var onWatchRunway: (RunwayVideoSample) -> Void
     var onReserve: (TryOnEffect) -> Void
 
     @Environment(\.guestSession) private var session
     @State private var pendingLogin: PendingLogin?
     @State private var saveMessage: String?
+    @State private var isStartingRunway = false
 
     private var current: TryOnEffect? {
         if let focusID, let matched = effects.first(where: { $0.id == focusID }) {
@@ -221,9 +223,10 @@ struct TryOnResultView: View {
             HStack(spacing: 12) {
                 outlineButton("换个造型", action: onChangeLook)
                 outlineButton("看我走秀") {
-                    // 走秀视频是后面的功能，这一版不新做，也不跳转。
+                    guard let effect = current else { return }
+                    Task { await startRunway(effect) }
                 }
-                .accessibilityHint("走秀视频还没做")
+                .accessibilityHint("打开走秀视频")
             }
             Button {
                 if let current {
@@ -265,6 +268,19 @@ struct TryOnResultView: View {
                 }
         }
         .buttonStyle(.plain)
+    }
+
+    /// 先要一段走秀，再进入走秀视频。第一版要回来的是示例图。
+    private func startRunway(_ effect: TryOnEffect) async {
+        guard !isStartingRunway else { return }
+        isStartingRunway = true
+        defer { isStartingRunway = false }
+        do {
+            let sample = try await client.generateRunwayVideo(effect: effect)
+            onWatchRunway(sample)
+        } catch {
+            saveMessage = "走秀暂时没有生成"
+        }
     }
 
     /// 产品说明写的是保存到手机相册。没登录时先到登录页，登录后再保存。

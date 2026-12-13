@@ -43,6 +43,10 @@ protocol GuestDataAccessing {
     /// 以后换成真实的图片生成时，改这一层，页面仍调用这个方法。
     func generateTryOnEffect(jpeg: Data, selection: TryOnSelection) async throws -> TryOnEffect
 
+    /// 生成走秀视频。预留接口，第一版没有视频文件，返回当前试妆效果对应的示例图。
+    /// 以后换成真实视频时，改这一层，页面仍调用这个方法。
+    func generateRunwayVideo(effect: TryOnEffect) async throws -> RunwayVideoSample
+
     /// 删除已上传的照片和生成的效果在服务端的副本。第一版照片留在页面上，这里先把接口留出来。
     func deleteTryOnPhoto() async throws
 
@@ -112,6 +116,10 @@ struct SampleGuestDataAccess: GuestDataAccessing {
         guard !jpeg.isEmpty else { throw GuestDataError.tryOnFailed }
         try await Task.sleep(nanoseconds: 900_000_000)
         return SampleData.makeTryOnEffect(selection: selection)
+    }
+
+    func generateRunwayVideo(effect: TryOnEffect) async throws -> RunwayVideoSample {
+        SampleData.makeRunwayVideo(effect: effect)
     }
 
     func deleteTryOnPhoto() async throws {

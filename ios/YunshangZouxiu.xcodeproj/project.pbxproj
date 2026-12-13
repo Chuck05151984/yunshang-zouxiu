@@ -34,6 +34,7 @@
 		A1B200000000000000000064 /* BookingOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingOrderView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000066 /* GuestSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestSession.swift; sourceTree = "<group>"; };
 		A1B200000000000000000068 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		A1B20000000000000000006A /* RunwayVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayVideoView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1B200000000000000000004 /* YunshangZouxiu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YunshangZouxiu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000032 /* YunshangZouxiuApp.swift */; };
@@ -64,6 +65,7 @@
 		A1B200000000000000000065 /* BookingOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000064 /* BookingOrderView.swift */; };
 		A1B200000000000000000067 /* GuestSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000066 /* GuestSession.swift */; };
 		A1B200000000000000000069 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000068 /* LoginView.swift */; };
+		A1B20000000000000000006B /* RunwayVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006A /* RunwayVideoView.swift */; };
 		A1B200000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000010 /* Assets.xcassets */; };
 		A1B20000000000000000001E /* App */ = {
 			isa = PBXGroup;
@@ -104,6 +106,7 @@
 			isa = PBXGroup;
 			children = (
 				A1B20000000000000000003E /* RunwayPlaybackModel.swift */,
+				A1B20000000000000000006A /* RunwayVideoView.swift */,
 				A1B200000000000000000040 /* RunwayHomeView.swift */,
 				A1B200000000000000000042 /* RunwayMenuOverlay.swift */,
 				A1B200000000000000000044 /* LookListSheet.swift */,
@@ -229,6 +232,7 @@
 				A1B200000000000000000065 /* BookingOrderView.swift in Sources */,
 				A1B200000000000000000067 /* GuestSession.swift in Sources */,
 				A1B200000000000000000069 /* LoginView.swift in Sources */,
+				A1B20000000000000000006B /* RunwayVideoView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

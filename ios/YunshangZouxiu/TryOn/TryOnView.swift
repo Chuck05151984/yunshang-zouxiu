@@ -34,6 +34,8 @@ struct TryOnView: View {
     @State private var showBooking = false
     @State private var bookingSubject: BookingSubject?
     @State private var isOpeningBooking = false
+    @State private var showRunway = false
+    @State private var runwaySample: RunwayVideoSample?
 
     init(
         presetPackageID: String?,
@@ -120,6 +122,11 @@ struct TryOnView: View {
                     onBack: { showResult = false },
                     onChangeLook: { showResult = false },
                     onDeletePhoto: deletePhoto,
+                    onWatchRunway: { sample in
+                        guard !showRunway else { return }
+                        runwaySample = sample
+                        showRunway = true
+                    },
                     onReserve: { effect in
                         Task { await openBooking(effect) }
                     }
@@ -128,6 +135,22 @@ struct TryOnView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showResult)
+        .overlay {
+            if showRunway, let runwaySample {
+                RunwayVideoView(
+                    sample: runwaySample,
+                    client: client,
+                    draft: draft,
+                    onBack: { showRunway = false },
+                    onReserve: {
+                        Task { await openBooking(runwaySample.effect) }
+                    }
+                )
+                .id(runwaySample.effect.id)
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showRunway)
         .overlay {
             if showBooking, let bookingSubject {
                 BookingOrderView(
