@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 /// 我的。设计图没有返回，所以这里不加返回。
+/// 资料下方是「会员中心」，点了打开会员中心，返回回到这里。浏览不要求登录。
 /// 编辑资料、昵称与手机号、收货地址、我的试妆、我的走秀、联系客服、预约单，子页面都还没设计，点了留在这一页。
 /// 查看「我的」这一版不要求登录，直接显示示例用户。底部「订单」由打开这一页的地方先确认登录。
 /// 底部「试妆」不带某一套套餐，返回回到这里。
@@ -15,8 +16,10 @@ struct ProfileView: View {
     @State private var profile: GuestProfile?
     @State private var addresses: [ShippingAddress]?
     @State private var looks: MySavedLooks?
+    @State private var membership: MembershipCenter?
     @State private var loadFailed = false
     @State private var showTryOn = false
+    @State private var showMemberCenter = false
 
     init(
         client: GuestDataAccessing,
@@ -54,6 +57,20 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showTryOn)
+        .overlay {
+            if showMemberCenter {
+                MemberCenterView(
+                    client: client,
+                    draft: draft,
+                    onBack: { showMemberCenter = false },
+                    onGoHome: onGoHome,
+                    onOpenPackages: onOpenPackages,
+                    onOpenOrders: onOpenOrders
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showMemberCenter)
         .task {
             await load()
         }
@@ -103,14 +120,27 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var content: some View {
-        if let profile, let addresses, let looks {
+        if let profile, let addresses, let looks, let membership {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header(profile)
                         .padding(.top, 12)
 
+                    linkRow(
+                        title: "会员中心",
+                        trailing: membership.currentPlanName,
+                        hint: "打开会员中心"
+                    ) {
+                        showMemberCenter = true
+                    }
+                    .padding(.top, 6)
+                    Rectangle()
+                        .fill(Theme.line)
+                        .frame(height: 1)
+                        .padding(.horizontal, Theme.pageInset)
+
                     sectionTitle("个人信息")
-                        .padding(.top, 26)
+                        .padding(.top, 14)
 
                     linkRow(
                         title: "昵称与手机号",
@@ -229,11 +259,15 @@ struct ProfileView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// 这些行在设计图上有箭头。点进去是什么页面，文档没写，这一版不新做。
-    private func linkRow(title: String, trailing: String, hint: String) -> some View {
-        Button {
-            // 子页面还没设计，留在「我的」。
-        } label: {
+    /// 这些行在设计图上有箭头。
+    /// 「会员中心」打开会员中心。其余子页面文档没写，这一版不新做，点了留在「我的」。
+    private func linkRow(
+        title: String,
+        trailing: String,
+        hint: String,
+        action: @escaping () -> Void = {}
+    ) -> some View {
+        Button(action: action) {
             HStack(spacing: 6) {
                 Text(title)
                     .font(Theme.pingfang(16))
@@ -418,13 +452,16 @@ struct ProfileView: View {
             let loadedProfile = try await client.fetchPersonalProfile()
             let loadedAddresses = try await client.fetchShippingAddresses()
             let loadedLooks = try await client.fetchMyTryOnsAndRunways()
+            let loadedMembership = try await client.fetchMembershipCenter()
             profile = loadedProfile
             addresses = loadedAddresses
             looks = loadedLooks
+            membership = loadedMembership
         } catch {
             profile = nil
             addresses = nil
             looks = nil
+            membership = nil
             loadFailed = true
         }
     }

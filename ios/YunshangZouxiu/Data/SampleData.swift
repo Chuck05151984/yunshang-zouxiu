@@ -314,6 +314,34 @@ enum SampleData {
         ]
     )
 
+    /// 会员中心的示例。浏览不要求登录，和「我的」是同一个人。
+    /// 价格文档没给，等级名称也没写，这里都不编。
+    /// 有效期按设计图写成一整句，短横线前后有空格，不做日期计算。
+    /// 当前方案是月卡。季卡在页面上显示「开通」，点了也不改这里。
+    static let membershipCenter = MembershipCenter(
+        nickname: guestProfile.nickname,
+        validityLabel: "12月1日 \u{2013} 12月31日",
+        remainingOutfitChanges: 2,
+        benefits: [
+            MembershipBenefit(id: "benefit-outfit", title: "多次换装", availability: "有效期内"),
+            MembershipBenefit(id: "benefit-styling", title: "多次换妆造", availability: "有效期内")
+        ],
+        plans: [
+            MembershipPlan(
+                id: "plan-month",
+                name: "月卡",
+                summary: "有效期内多次换装、换妆造",
+                isCurrent: true
+            ),
+            MembershipPlan(
+                id: "plan-season",
+                name: "季卡",
+                summary: "有效期内多次换装、换妆造",
+                isCurrent: false
+            )
+        ]
+    )
+
     /// 订单图跟套餐走。套餐换图时，订单不用再写一遍文件名。
     private static func packageImageName(id: String, fallback: String) -> String {
         experiencePackages.first { $0.id == id }?.imageName ?? fallback
