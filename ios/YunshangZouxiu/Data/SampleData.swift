@@ -77,8 +77,8 @@ enum SampleData {
     ]
 
     /// 仪式专区设计图上的三行。起步价都读上面的「仪式礼服」，不另写 1,680。
-    /// 仓库里没有婚礼合影，也没有台上的红衣。婚服用仪式礼服已经在用的凤冠仪成。
-    /// 成人礼和节日都是红色礼服人物，最接近的是绛红色的齐胸春罗。没有第二张红衣全身图。
+    /// 照片是设计图里的三张，不替换首页和套餐正在用的造型图。
+    /// 缩略图 92×112。竖直裁切按设计图：婚服 28%，成人礼 8%，节日 18%。
     static let ceremonyOfferings: [CeremonyOffering] = [
         CeremonyOffering(
             id: "ceremony-wedding",
@@ -87,7 +87,8 @@ enum SampleData {
             name: "仪式礼服",
             detail: "仪式礼服、专属妆造、全程跟拍\n适合婚礼",
             startingPrice: ceremonyStartingPrice,
-            imageName: "look-06",
+            imageName: "p-rite",
+            imageFocusY: 0.28,
             packageID: "package-ceremony"
         ),
         CeremonyOffering(
@@ -97,7 +98,8 @@ enum SampleData {
             name: "成人礼礼服",
             detail: "高价款，含专属妆造\n可加全程跟拍",
             startingPrice: ceremonyStartingPrice,
-            imageName: "look-01",
+            imageName: "model-red",
+            imageFocusY: 0.08,
             packageID: nil
         ),
         CeremonyOffering(
@@ -107,7 +109,8 @@ enum SampleData {
             name: "节日礼服",
             detail: "定制款，含专属妆造\n可加全程跟拍",
             startingPrice: ceremonyStartingPrice,
-            imageName: "look-01",
+            imageName: "r5",
+            imageFocusY: 0.18,
             packageID: nil
         )
     ]

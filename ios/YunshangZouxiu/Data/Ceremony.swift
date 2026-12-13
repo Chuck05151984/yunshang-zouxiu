@@ -21,8 +21,10 @@ struct CeremonyOffering: Identifiable, Equatable {
     let detail: String
     /// 起步价，人民币元。
     let startingPrice: Int
-    /// 仓库里已有的示例图。没有设计图上的合影和台上照片时，用最接近的一张。
+    /// 设计图上的那张照片。只给仪式专区用。
     let imageName: String
+    /// 缩略图竖直裁切，和设计图 object-position 的第二个百分比一致。0 靠上，1 靠下。
+    let imageFocusY: Double
     /// 已有套餐详情时，「查看」打开这一套。没有对应详情时为空，不新做页面。
     let packageID: String?
 }

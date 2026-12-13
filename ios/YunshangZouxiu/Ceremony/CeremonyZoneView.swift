@@ -304,11 +304,21 @@ struct CeremonyZoneView: View {
     private func offeringImage(_ offering: CeremonyOffering) -> some View {
         let width: CGFloat = 92
         let height: CGFloat = 112
-        if UIImage(named: offering.imageName) != nil {
-            Image(offering.imageName)
-                .resizable()
-                .scaledToFill()
-                .frame(width: width, height: height, alignment: .top)
+        if let image = UIImage(named: offering.imageName), image.size.width > 0, image.size.height > 0 {
+            let scale = max(width / image.size.width, height / image.size.height)
+            let scaledWidth = image.size.width * scale
+            let scaledHeight = image.size.height * scale
+            // 水平居中。竖直和设计图 object-position 一样：这个百分比的点对齐相框上同一个百分比。
+            let offsetY = (height - scaledHeight) * (CGFloat(offering.imageFocusY) - 0.5)
+            Color.clear
+                .frame(width: width, height: height)
+                .overlay {
+                    Image(uiImage: image)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: scaledWidth, height: scaledHeight)
+                        .offset(y: offsetY)
+                }
                 .clipped()
                 .background(Theme.placeholder)
                 .accessibilityHidden(true)
