@@ -3,8 +3,8 @@ import UIKit
 
 /// 造型清单。首页把当前定格的那一套交过来，这里按那一套显示，不是固定「翠色临风」。
 /// 点「×」、向下滑动，或点外面，由系统弹层关掉。关掉后首页从这一套继续播放。
-/// 「预约这套」不进入预约下单。预约下单是后面的功能，文档没有写在那一页还没做的时候另开什么页面，所以这里不新做页面。
-/// 设计稿上没有体验套餐入口。套餐详情是下一个功能，这一版不放那个入口。
+/// 「预约这套」先按产品说明整套加入（还没有这套的项目时），再打开预约下单。返回回到这一份清单。
+/// 设计稿上没有体验套餐入口，这一版不放。
 struct LookListSheet: View {
     let look: RunwayLook
     let client: GuestDataAccessing
@@ -13,6 +13,9 @@ struct LookListSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var content: LookListContent?
     @State private var loadFailed = false
+    @State private var showBooking = false
+    @State private var bookingSubject: BookingSubject?
+    @State private var closeLookListAfterBooking = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -58,6 +61,26 @@ struct LookListSheet: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
         .presentationCornerRadius(22)
+        .fullScreenCover(isPresented: $showBooking, onDismiss: {
+            guard closeLookListAfterBooking else { return }
+            closeLookListAfterBooking = false
+            Task { @MainActor in
+                dismiss()
+            }
+        }) {
+            if let bookingSubject {
+                BookingOrderView(
+                    subject: bookingSubject,
+                    client: client,
+                    draft: draft,
+                    onBack: { showBooking = false },
+                    onGoHome: {
+                        closeLookListAfterBooking = true
+                        showBooking = false
+                    }
+                )
+            }
+        }
     }
 
     private var displayName: String {
@@ -216,9 +239,9 @@ struct LookListSheet: View {
                 .accessibilityLabel(wholeTitle)
 
                 Button {
-                    // 预约下单还没做。产品说明是：还没有这套的项目时先整套加入，再进入预约下单。
-                    // 进入那一页留到预约功能。这里只做加入，不打开新页面。
                     draft.addWholeSetIfLookAbsent(content)
+                    bookingSubject = .look(look, content: content)
+                    showBooking = true
                 } label: {
                     Text("预约这套")
                         .font(Theme.pingfang(15))
@@ -234,6 +257,7 @@ struct LookListSheet: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("预约这套")
+                .accessibilityHint("打开预约下单")
             }
         }
         .frame(height: 48)
