@@ -3,7 +3,7 @@ import UIKit
 
 /// 套餐列表。从首页菜单「套餐」进来，左上角返回或底部「走秀」回到首页。
 /// 点卡片或「查看」打开这一套的详情。底部「试妆」打开试妆页，返回回到列表。
-/// 预约单、订单、我的仍不新开页面。
+/// 底部「订单」打开我的订单。预约单、我的仍不新开页面。
 struct PackageListView: View {
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -14,6 +14,7 @@ struct PackageListView: View {
     @State private var loadFailed = false
     @State private var openedPackageID: String?
     @State private var showTryOn = false
+    @State private var showOrders = false
 
     init(client: GuestDataAccessing, draft: ReservationDraft, onBack: @escaping () -> Void) {
         self.client = client
@@ -56,6 +57,17 @@ struct PackageListView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showTryOn)
+        .overlay {
+            if showOrders {
+                OrdersView(client: client, draft: draft, onGoHome: {
+                    onBack()
+                }, onOpenPackages: {
+                    showOrders = false
+                })
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showOrders)
         .task(id: filter) {
             await load()
         }
@@ -312,8 +324,11 @@ struct PackageListView: View {
                             break
                         case .tryOn:
                             showTryOn = true
-                        case .orders, .profile:
-                            // 订单、我的还没有页面，点了留在套餐列表。
+                        case .orders:
+                            // 登录页还没做，这一版直接打开我的订单，不拦。
+                            showOrders = true
+                        case .profile:
+                            // 我的还没有页面，点了留在套餐列表。
                             break
                         }
                     } label: {
@@ -342,7 +357,9 @@ struct PackageListView: View {
             return "当前页面"
         case .tryOn:
             return "打开试妆"
-        case .orders, .profile:
+        case .orders:
+            return "打开我的订单"
+        case .profile:
             return "这一页还没做"
         }
     }

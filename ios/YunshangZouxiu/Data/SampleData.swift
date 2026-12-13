@@ -83,6 +83,58 @@ enum SampleData {
         PackageAddOn(id: "addon-extra-look", name: "加换一套造型", price: 150)
     ]
 
+    /// 我的订单设计图上的三笔。预约下单还没做，所以不是提交出来的，就是这三笔示例。
+    /// 照片不另做，用对应套餐在列表和详情里已经在用的那张。
+    static let myOrders: [GuestOrder] = [
+        GuestOrder(
+            orderNumber: "YS2026121201",
+            packageID: "package-gathering",
+            packageName: "雅集体验",
+            imageName: packageImageName(id: "package-gathering", fallback: "look-01"),
+            dateLabel: "12 月 14 日",
+            timeLabel: "10:00–14:00",
+            size: "M",
+            delivery: .hotel,
+            packageFee: 498,
+            status: .reserved,
+            depositAmount: 200,
+            depositStatus: .collected
+        ),
+        GuestOrder(
+            orderNumber: "YS2026120803",
+            packageID: "package-travel",
+            packageName: "全套旅拍",
+            imageName: packageImageName(id: "package-travel", fallback: "look-04"),
+            dateLabel: "12 月 8 日",
+            timeLabel: "全天",
+            size: "S",
+            delivery: .home,
+            packageFee: 898,
+            status: .awaitingReturn,
+            depositAmount: 300,
+            depositStatus: .pendingRefund
+        ),
+        GuestOrder(
+            orderNumber: "YS2026112802",
+            packageID: "package-ceremony",
+            packageName: "仪式礼服",
+            imageName: packageImageName(id: "package-ceremony", fallback: "look-06"),
+            dateLabel: "11 月 28 日",
+            timeLabel: "09:00–18:00",
+            size: "M",
+            delivery: .storePickup,
+            packageFee: 1680,
+            status: .completed,
+            depositAmount: 500,
+            depositStatus: .refunded
+        )
+    ]
+
+    /// 订单图跟套餐走。套餐换图时，订单不用再写一遍文件名。
+    private static func packageImageName(id: String, fallback: String) -> String {
+        experiencePackages.first { $0.id == id }?.imageName ?? fallback
+    }
+
     static func lookList(number: String) -> LookListContent? {
         catalog.first { $0.list.lookNumber == number }?.list
     }
