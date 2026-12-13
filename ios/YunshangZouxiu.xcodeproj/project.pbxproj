@@ -35,6 +35,8 @@
 		A1B200000000000000000066 /* GuestSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestSession.swift; sourceTree = "<group>"; };
 		A1B200000000000000000068 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000006A /* RunwayVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayVideoView.swift; sourceTree = "<group>"; };
+		A1B20000000000000000006C /* Ceremony.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ceremony.swift; sourceTree = "<group>"; };
+		A1B20000000000000000006E /* CeremonyZoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CeremonyZoneView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1B200000000000000000004 /* YunshangZouxiu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YunshangZouxiu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000032 /* YunshangZouxiuApp.swift */; };
@@ -66,6 +68,8 @@
 		A1B200000000000000000067 /* GuestSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000066 /* GuestSession.swift */; };
 		A1B200000000000000000069 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000068 /* LoginView.swift */; };
 		A1B20000000000000000006B /* RunwayVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006A /* RunwayVideoView.swift */; };
+		A1B20000000000000000006D /* Ceremony.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006C /* Ceremony.swift */; };
+		A1B20000000000000000006F /* CeremonyZoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006E /* CeremonyZoneView.swift */; };
 		A1B200000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000010 /* Assets.xcassets */; };
 		A1B20000000000000000001E /* App */ = {
 			isa = PBXGroup;
@@ -96,6 +100,7 @@
 				A1B20000000000000000005A /* Order.swift */,
 				A1B20000000000000000005E /* Profile.swift */,
 				A1B200000000000000000062 /* Booking.swift */,
+				A1B20000000000000000006C /* Ceremony.swift */,
 				A1B20000000000000000003A /* SampleData.swift */,
 				A1B20000000000000000003C /* GuestDataAccess.swift */,
 			);
@@ -112,6 +117,14 @@
 				A1B200000000000000000044 /* LookListSheet.swift */,
 			);
 			path = Runway;
+			sourceTree = "<group>";
+		};
+		A1B200000000000000000028 /* Ceremony */ = {
+			isa = PBXGroup;
+			children = (
+				A1B20000000000000000006E /* CeremonyZoneView.swift */,
+			);
+			path = Ceremony;
 			sourceTree = "<group>";
 		};
 		A1B200000000000000000022 /* Packages */ = {
@@ -173,6 +186,7 @@
 				A1B20000000000000000001F /* Design */,
 				A1B200000000000000000020 /* Data */,
 				A1B200000000000000000021 /* Runway */,
+				A1B200000000000000000028 /* Ceremony */,
 				A1B200000000000000000022 /* Packages */,
 				A1B200000000000000000023 /* TryOn */,
 				A1B200000000000000000024 /* Orders */,
@@ -233,6 +247,8 @@
 				A1B200000000000000000067 /* GuestSession.swift in Sources */,
 				A1B200000000000000000069 /* LoginView.swift in Sources */,
 				A1B20000000000000000006B /* RunwayVideoView.swift in Sources */,
+				A1B20000000000000000006D /* Ceremony.swift in Sources */,
+				A1B20000000000000000006F /* CeremonyZoneView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
