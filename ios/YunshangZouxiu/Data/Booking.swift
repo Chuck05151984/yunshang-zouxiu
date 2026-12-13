@@ -135,6 +135,8 @@ enum BookingSample {
 struct ReservationSubmission: Equatable {
     let subjectName: String
     let packageID: String?
+    /// 订单列表用这张图。和预约下单摘要是同一张，不另做照片。
+    let imageName: String
     let addOnNames: [String]
     let date: Date
     let timeLabel: String

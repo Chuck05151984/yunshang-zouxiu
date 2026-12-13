@@ -233,8 +233,8 @@ enum SampleData {
         PackageAddOn(id: "addon-extra-look", name: "加换一套造型", price: 150)
     ]
 
-    /// 我的订单设计图上的三笔。提交预约不写进这里，所以仍是这三笔示例。
-    /// 照片不另做，用对应套餐在列表和详情里已经在用的那张。
+    /// 我的订单设计图上原来的三笔。照片不另做，用对应套餐在列表和详情里已经在用的那张。
+    /// 这次打开应用里提交的预约不写进这里，另记在提交结果里，打开订单时排在这三笔上面。
     static let myOrders: [GuestOrder] = [
         GuestOrder(
             orderNumber: "YS2026121201",
@@ -248,7 +248,8 @@ enum SampleData {
             packageFee: 498,
             status: .reserved,
             depositAmount: 200,
-            depositStatus: .collected
+            depositStatus: .collected,
+            justSubmitted: false
         ),
         GuestOrder(
             orderNumber: "YS2026120803",
@@ -262,7 +263,8 @@ enum SampleData {
             packageFee: 898,
             status: .awaitingReturn,
             depositAmount: 300,
-            depositStatus: .pendingRefund
+            depositStatus: .pendingRefund,
+            justSubmitted: false
         ),
         GuestOrder(
             orderNumber: "YS2026112802",
@@ -276,7 +278,8 @@ enum SampleData {
             packageFee: 1680,
             status: .completed,
             depositAmount: 500,
-            depositStatus: .refunded
+            depositStatus: .refunded,
+            justSubmitted: false
         )
     ]
 

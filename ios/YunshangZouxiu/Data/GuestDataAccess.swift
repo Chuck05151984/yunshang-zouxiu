@@ -77,7 +77,8 @@ protocol GuestDataAccessing {
     func login(phoneDigits: String, code: String) async throws -> GuestLogin
 
     /// 获取我的订单。按约定要登录后才能看自己的订单。
-    /// 打开这一页之前，调用方已经确认登录。这里仍返回示例订单。
+    /// 打开这一页之前，调用方已经确认登录。
+    /// 这次打开应用里提交的预约排在前面，后面是原来的三笔示例。
     func fetchMyOrders() async throws -> [GuestOrder]
 
     /// 获取个人信息。查看「我的」这一版不要求登录，这里直接返回示例用户。
@@ -97,8 +98,8 @@ protocol GuestDataAccessing {
     func fetchMembershipCenter() async throws -> MembershipCenter
 
     /// 提交预约。按约定要登录后才能提交。点「提交订单」时，页面会先确认登录。
-    /// 第一版不接服务端，也不接支付。成功时订单状态是已预约，费用和押金按提交的数字原样返回。
-    /// 不写进「我的订单」。那一页仍是原来的三笔示例。
+    /// 第一版不接服务端，也不接支付。成功时订单状态是已预约，押金状态是已收。
+    /// 费用和押金按提交的数字原样记上一笔，出现在「我的订单」最上面。关掉应用就没有了。
     func submitReservation(_ submission: ReservationSubmission) async throws -> ReservationReceipt
 }
 
@@ -198,7 +199,7 @@ struct SampleGuestDataAccess: GuestDataAccessing {
     }
 
     func fetchMyOrders() async throws -> [GuestOrder] {
-        SampleData.myOrders
+        SubmittedReservationOrders.shared.prefixed(onto: SampleData.myOrders)
     }
 
     func fetchPersonalProfile() async throws -> GuestProfile {
@@ -218,10 +219,70 @@ struct SampleGuestDataAccess: GuestDataAccessing {
     }
 
     func submitReservation(_ submission: ReservationSubmission) async throws -> ReservationReceipt {
-        ReservationReceipt(
-            orderStatus: .reserved,
-            packageFee: submission.packageFee,
-            depositAmount: submission.depositAmount
+        let order = SubmittedReservationOrders.shared.record(submission)
+        return ReservationReceipt(
+            orderStatus: order.status,
+            packageFee: order.packageFee,
+            depositAmount: order.depositAmount
         )
+    }
+}
+
+/// 这次打开应用里刚提交的预约。关掉应用就没有，也不交给服务端。
+/// 预约下单和我的订单拿到的是同一份示例入口的副本，所以记在这一处，两边打开都能看见。
+private final class SubmittedReservationOrders {
+    static let shared = SubmittedReservationOrders()
+
+    private let lock = NSLock()
+    /// 新的在前面。
+    private var orders: [GuestOrder] = []
+
+    func record(_ submission: ReservationSubmission, now: Date = Date()) -> GuestOrder {
+        lock.lock()
+        defer { lock.unlock() }
+        var taken = Set(SampleData.myOrders.map(\.orderNumber))
+        taken.formUnion(orders.map(\.orderNumber))
+        let order = GuestOrder(
+            orderNumber: Self.nextOrderNumber(taken: taken, now: now),
+            packageID: submission.packageID ?? "",
+            packageName: submission.subjectName,
+            imageName: submission.imageName,
+            dateLabel: BookingSample.dateLabel(for: submission.date),
+            timeLabel: submission.timeLabel,
+            size: submission.size,
+            delivery: submission.delivery,
+            packageFee: submission.packageFee,
+            status: .reserved,
+            depositAmount: submission.depositAmount,
+            depositStatus: .collected,
+            justSubmitted: true
+        )
+        orders.insert(order, at: 0)
+        return order
+    }
+
+    func prefixed(onto samples: [GuestOrder]) -> [GuestOrder] {
+        lock.lock()
+        defer { lock.unlock() }
+        return orders + samples
+    }
+
+    /// 和已有订单一样：YS 加上年月日，再加两位序号。不和已经有的订单号重复。
+    private static func nextOrderNumber(taken: Set<String>, now: Date) -> String {
+        let calendar = Calendar(identifier: .gregorian)
+        let parts = calendar.dateComponents([.year, .month, .day], from: now)
+        let year = parts.year ?? 2026
+        let month = parts.month ?? 1
+        let day = parts.day ?? 1
+        let dayPrefix = String(format: "YS%04d%02d%02d", year, month, day)
+        var sequence = 1
+        while true {
+            let suffix = sequence < 100 ? String(format: "%02d", sequence) : String(sequence)
+            let number = dayPrefix + suffix
+            if !taken.contains(number) {
+                return number
+            }
+            sequence += 1
+        }
     }
 }

@@ -51,6 +51,8 @@ struct GuestOrder: Identifiable, Equatable {
     /// 押金金额，人民币元。
     let depositAmount: Int
     let depositStatus: DepositStatus
+    /// 这次打开应用里刚提交的预约。订单号旁边写「刚刚提交」。原来的示例订单不是。
+    let justSubmitted: Bool = false
 
     /// 设计图上日期、时段和尺码写在同一行，中间用间隔号。
     var scheduleLine: String {

@@ -5,7 +5,8 @@ import UIKit
 /// 左上角返回回到进来的那一页。右上角预约单不打开新页面，数字跟已加入的项目数量一致。
 /// 点「提交订单」时，没登录先打开登录页。登录后回到这一页，已填内容还在，再提交。
 /// 第一版不接支付，也不接服务端。
-/// 提交成功后留在这一页，提示「已提交预约」，不另做成功页。
+/// 提交成功后留在这一页，提示「已提交预约」，不另做成功页，也不自动跳到订单。
+/// 这笔预约会记进这次打开应用的「我的订单」，客人再点底部「订单」就能看到。
 /// 套餐费用和押金分开显示，不加在一起。
 struct BookingOrderView: View {
     let subject: BookingSubject
@@ -566,6 +567,7 @@ struct BookingOrderView: View {
         let submission = ReservationSubmission(
             subjectName: subject.name,
             packageID: subject.packageID,
+            imageName: subject.imageName,
             addOnNames: subject.addOns.map(\.name),
             date: date,
             timeLabel: timeSlot.rawValue,
