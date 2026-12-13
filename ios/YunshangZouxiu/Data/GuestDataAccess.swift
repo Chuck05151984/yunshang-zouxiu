@@ -5,6 +5,7 @@ import Foundation
 enum GuestDataError: Error {
     case lookListMissing
     case packageMissing
+    case placeMissing
     case tryOnFailed
 }
 
@@ -36,6 +37,13 @@ protocol GuestDataAccessing {
     /// 获取仪式专区。专区不传就是全部：婚服、成人礼、节日。浏览不用登录。
     /// 第一版是设计图上的三行示例，价格沿用已有仪式礼服。
     func fetchCeremonyOfferings(zone: CeremonyZone?) async throws -> [CeremonyOffering]
+
+    /// 获取合作地点。按城市列出合作中的景区、酒店、旅拍点。浏览不用登录。
+    /// 已暂停的不返回。第一版是三个城市各三行示例。
+    func fetchPartnerPlaces(city: PartnerCity) async throws -> [PartnerPlace]
+
+    /// 获取地点可约套餐。选中一个地点后，在本页显示景点和可约套餐。浏览不用登录。
+    func fetchPartnerPlaceDetail(id: String) async throws -> PartnerPlaceDetail
 
     /// 获取试妆选项。款式、妆容、发型和可以选的套餐造型。
     func fetchTryOnOptions() async throws -> TryOnOptions
@@ -112,6 +120,17 @@ struct SampleGuestDataAccess: GuestDataAccessing {
         let offerings = SampleData.ceremonyOfferings
         guard let zone else { return offerings }
         return offerings.filter { $0.zone == zone }
+    }
+
+    func fetchPartnerPlaces(city: PartnerCity) async throws -> [PartnerPlace] {
+        SampleData.partnerPlaces(in: city)
+    }
+
+    func fetchPartnerPlaceDetail(id: String) async throws -> PartnerPlaceDetail {
+        guard let detail = SampleData.partnerPlaceDetail(id: id) else {
+            throw GuestDataError.placeMissing
+        }
+        return detail
     }
 
     func fetchTryOnOptions() async throws -> TryOnOptions {
