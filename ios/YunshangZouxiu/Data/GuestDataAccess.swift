@@ -8,6 +8,18 @@ enum GuestDataError: Error {
     case tryOnFailed
 }
 
+/// 登录没通过时的原因。页面用中文说给客人听。
+enum GuestLoginError: Error {
+    case invalidPhone
+    case incorrectCode
+}
+
+/// 登录成功后交给 App 的凭证。第一版不接服务端，关掉应用就没有了。
+struct GuestLogin: Equatable {
+    let phoneDigits: String
+    let token: String
+}
+
 protocol GuestDataAccessing {
     /// 获取首页走秀造型。分类不传就是全部。
     func fetchHomeRunwayLooks(category: RunwayCategory?) async throws -> [RunwayLook]
@@ -34,24 +46,28 @@ protocol GuestDataAccessing {
     /// 删除已上传的照片和生成的效果在服务端的副本。第一版照片留在页面上，这里先把接口留出来。
     func deleteTryOnPhoto() async throws
 
+    /// 获取验证码。第一版不发真实短信，返回给页面的是示例验证码提示。
+    func requestVerificationCode(phoneDigits: String) async throws -> String
+
+    /// 客人登录。手机号加验证码。成功时返回登录凭证。
+    func login(phoneDigits: String, code: String) async throws -> GuestLogin
+
     /// 获取我的订单。按约定要登录后才能看自己的订单。
-    /// 登录页这一版还没做，所以这里直接返回示例订单，调用的页面不要先拦一层登录。
+    /// 打开这一页之前，调用方已经确认登录。这里仍返回示例订单。
     func fetchMyOrders() async throws -> [GuestOrder]
 
-    /// 获取个人信息。查看「我的」要不要登录，文档没写。
-    /// 登录页这一版还没做，这里直接返回示例用户，调用的页面不要先拦一层登录。
+    /// 获取个人信息。查看「我的」这一版不要求登录，这里直接返回示例用户。
     func fetchPersonalProfile() async throws -> GuestProfile
 
     /// 获取收货地址。具体字段文档没写，这一版只用来数有几个。
-    /// 登录页还没做，直接返回示例。
+    /// 「我的」不要求登录，直接返回示例。
     func fetchShippingAddresses() async throws -> [ShippingAddress]
 
-    /// 获取我的试妆和走秀。要不要登录，文档没写。
-    /// 登录页还没做，直接返回示例。点进去的列表这一版不新做。
+    /// 获取我的试妆和走秀。要不要登录，文档没写。这一版「我的」不拦。
+    /// 直接返回示例。点进去的列表这一版不新做。
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks
 
-    /// 提交预约。按约定要登录后才能提交。
-    /// 登录页这一版还没做，调用的页面不要先拦一层登录。
+    /// 提交预约。按约定要登录后才能提交。点「提交订单」时，页面会先确认登录。
     /// 第一版不接服务端，也不接支付。成功时订单状态是已预约，费用和押金按提交的数字原样返回。
     /// 不写进「我的订单」。那一页仍是原来的三笔示例。
     func submitReservation(_ submission: ReservationSubmission) async throws -> ReservationReceipt
@@ -100,6 +116,24 @@ struct SampleGuestDataAccess: GuestDataAccessing {
 
     func deleteTryOnPhoto() async throws {
         // 第一版没有把照片存到服务端。页面自己清掉预览和效果。接口留在这里。
+    }
+
+    func requestVerificationCode(phoneDigits: String) async throws -> String {
+        guard MainlandMobile.isValid(phoneDigits) else {
+            throw GuestLoginError.invalidPhone
+        }
+        return "请使用示例验证码 \(SampleData.sampleVerificationCode)"
+    }
+
+    func login(phoneDigits: String, code: String) async throws -> GuestLogin {
+        guard MainlandMobile.isValid(phoneDigits) else {
+            throw GuestLoginError.invalidPhone
+        }
+        let entered = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard entered == SampleData.sampleVerificationCode else {
+            throw GuestLoginError.incorrectCode
+        }
+        return GuestLogin(phoneDigits: phoneDigits, token: "sample-\(phoneDigits)")
     }
 
     func fetchMyOrders() async throws -> [GuestOrder] {

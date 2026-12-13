@@ -17,6 +17,8 @@ struct RunwayHomeView: View {
     @State private var listedLook: RunwayLook?
     @State private var pressWatch = PressWatch()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.guestSession) private var session
+    @State private var pendingLogin: PendingLogin?
 
     init(client: GuestDataAccessing = SampleGuestDataAccess()) {
         self.client = client
@@ -95,13 +97,16 @@ struct RunwayHomeView: View {
                     showProfile = false
                     showPackages = true
                 }, onOpenOrders: {
-                    showProfile = false
-                    showOrders = true
+                    LoginGate.enter(session: session, pending: $pendingLogin) {
+                        showProfile = false
+                        showOrders = true
+                    }
                 })
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showProfile)
+        .loginCover(pending: $pendingLogin, client: client)
     }
 
     private var screen: some View {
@@ -140,9 +145,10 @@ struct RunwayHomeView: View {
                         showMenu = false
                         showTryOn = true
                     case .orders:
-                        // 登录页还没做，这一版直接打开我的订单，不拦。
-                        showMenu = false
-                        showOrders = true
+                        LoginGate.enter(session: session, pending: $pendingLogin) {
+                            showMenu = false
+                            showOrders = true
+                        }
                     case .profile:
                         showMenu = false
                         showProfile = true

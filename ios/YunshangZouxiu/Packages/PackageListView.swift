@@ -3,7 +3,7 @@ import UIKit
 
 /// 套餐列表。从首页菜单「套餐」进来，左上角返回或底部「走秀」回到首页。
 /// 点卡片或「查看」打开这一套的详情。底部「试妆」打开试妆页，返回回到列表。
-/// 底部「订单」打开我的订单。底部「我的」打开我的。预约单仍不新开页面。
+/// 底部「订单」未登录时先打开登录页，登录后进入我的订单。底部「我的」不要求登录。预约单仍不新开页面。
 struct PackageListView: View {
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -16,6 +16,8 @@ struct PackageListView: View {
     @State private var showTryOn = false
     @State private var showOrders = false
     @State private var showProfile = false
+    @Environment(\.guestSession) private var session
+    @State private var pendingLogin: PendingLogin?
 
     init(client: GuestDataAccessing, draft: ReservationDraft, onBack: @escaping () -> Void) {
         self.client = client
@@ -83,13 +85,16 @@ struct PackageListView: View {
                 }, onOpenPackages: {
                     showProfile = false
                 }, onOpenOrders: {
-                    showProfile = false
-                    showOrders = true
+                    LoginGate.enter(session: session, pending: $pendingLogin) {
+                        showProfile = false
+                        showOrders = true
+                    }
                 })
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showProfile)
+        .loginCover(pending: $pendingLogin, client: client)
         .task(id: filter) {
             await load()
         }
@@ -347,8 +352,9 @@ struct PackageListView: View {
                         case .tryOn:
                             showTryOn = true
                         case .orders:
-                            // 登录页还没做，这一版直接打开我的订单，不拦。
-                            showOrders = true
+                            LoginGate.enter(session: session, pending: $pendingLogin) {
+                                showOrders = true
+                            }
                         case .profile:
                             showProfile = true
                         }
