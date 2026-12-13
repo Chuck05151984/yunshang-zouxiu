@@ -39,9 +39,16 @@ struct TryOnOptions: Equatable {
     let defaultPackageID: String
 
     /// 设计图默认是明制、清雅、盘发。从套餐详情进来时改选那一套，款式妆容发型仍可改。
-    func initialSelection(presetPackageID: String?) -> TryOnSelection? {
+    /// 从剧集详情进来时，有对应款式就改选那一款。款式对不上时仍用明制，不新造造型。
+    func initialSelection(presetPackageID: String?, presetStyle: HanfuStyle? = nil) -> TryOnSelection? {
+        let style: HanfuStyle?
+        if let presetStyle, styles.contains(presetStyle) {
+            style = presetStyle
+        } else {
+            style = styles.first(where: { $0 == .ming }) ?? styles.first
+        }
         guard
-            let style = styles.first(where: { $0 == .ming }) ?? styles.first,
+            let style,
             let makeup = makeups.first(where: { $0 == .elegant }) ?? makeups.first,
             let hair = hairs.first(where: { $0 == .updo }) ?? hairs.first
         else {

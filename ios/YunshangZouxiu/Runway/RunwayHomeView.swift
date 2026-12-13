@@ -12,6 +12,7 @@ struct RunwayHomeView: View {
     @State private var showPackages = false
     @State private var showCeremonies = false
     @State private var showPlaces = false
+    @State private var showDramas = false
     @State private var showTryOn = false
     @State private var showOrders = false
     @State private var showProfile = false
@@ -118,6 +119,33 @@ struct RunwayHomeView: View {
         }
         .animation(.easeInOut(duration: 0.22), value: showPlaces)
         .overlay {
+            if showDramas {
+                DramaLooksView(
+                    client: client,
+                    draft: draft,
+                    onGoHome: { showDramas = false },
+                    onOpenPackages: {
+                        showDramas = false
+                        showPackages = true
+                    },
+                    onOpenTryOn: {
+                        showDramas = false
+                        showTryOn = true
+                    },
+                    onOpenOrders: {
+                        showDramas = false
+                        showOrders = true
+                    },
+                    onOpenProfile: {
+                        showDramas = false
+                        showProfile = true
+                    }
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showDramas)
+        .overlay {
             if showTryOn {
                 TryOnView(
                     presetPackageID: nil,
@@ -215,8 +243,8 @@ struct RunwayHomeView: View {
                         showMenu = false
                         showProfile = true
                     case .dramaLooks:
-                        // 剧集同款这一版不做。
-                        break
+                        showMenu = false
+                        showDramas = true
                     }
                 })
                 .transition(.opacity)
