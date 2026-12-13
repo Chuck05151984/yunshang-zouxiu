@@ -9,6 +9,8 @@ import UniformTypeIdentifiers
 /// 没有照片时「生成试妆效果」是灰色，不能点。生成后进入结果页，效果图用示例图。
 struct TryOnView: View {
     let presetPackageID: String?
+    /// 从剧集详情进来、并且试妆里已有这一款时才传。不传仍是原来的明制。
+    let presetStyle: HanfuStyle?
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onBack: () -> Void
@@ -39,12 +41,14 @@ struct TryOnView: View {
 
     init(
         presetPackageID: String?,
+        presetStyle: HanfuStyle? = nil,
         client: GuestDataAccessing,
         draft: ReservationDraft,
         onBack: @escaping () -> Void,
         onGoHome: @escaping () -> Void
     ) {
         self.presetPackageID = presetPackageID
+        self.presetStyle = presetStyle
         self.client = client
         self.draft = draft
         self.onBack = onBack
@@ -520,7 +524,10 @@ struct TryOnView: View {
             let loaded = try await client.fetchTryOnOptions()
             options = loaded
             if selection == nil {
-                selection = loaded.initialSelection(presetPackageID: presetPackageID)
+                selection = loaded.initialSelection(
+                    presetPackageID: presetPackageID,
+                    presetStyle: presetStyle
+                )
             }
             if selection == nil {
                 loadFailed = true
