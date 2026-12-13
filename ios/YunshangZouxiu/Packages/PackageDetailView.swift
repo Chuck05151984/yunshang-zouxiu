@@ -4,7 +4,8 @@ import UIKit
 /// 套餐详情。从套餐列表点卡片或「查看」进来，左上角返回回到列表。
 /// 顶栏、字体、颜色和底部五项跟套餐列表一样。当前仍是「套餐」。
 /// 「用我的照片试穿这套」和底部「试妆」打开试妆，并选中这一套。返回回到详情。
-/// 底部「订单」打开我的订单。「预约这套」不打开预约下单。可选加项只改这一页的合计，不改右上角预约单的数字。
+/// 底部「订单」打开我的订单。底部「我的」打开我的。
+/// 「预约这套」不打开预约下单。可选加项只改这一页的合计，不改右上角预约单的数字。
 struct PackageDetailView: View {
     let packageID: String
     private let client: GuestDataAccessing
@@ -17,6 +18,7 @@ struct PackageDetailView: View {
     @State private var selectedAddOnIDs: Set<String> = []
     @State private var showTryOn = false
     @State private var showOrders = false
+    @State private var showProfile = false
 
     init(
         packageID: String,
@@ -78,11 +80,28 @@ struct PackageDetailView: View {
                     onGoHome()
                 }, onOpenPackages: {
                     onBack()
+                }, onOpenProfile: {
+                    showOrders = false
+                    showProfile = true
                 })
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showOrders)
+        .overlay {
+            if showProfile {
+                ProfileView(client: client, draft: draft, onGoHome: {
+                    onGoHome()
+                }, onOpenPackages: {
+                    onBack()
+                }, onOpenOrders: {
+                    showProfile = false
+                    showOrders = true
+                })
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showProfile)
         .task(id: packageID) {
             selectedAddOnIDs = []
             await load()
@@ -373,8 +392,7 @@ struct PackageDetailView: View {
                             // 登录页还没做，这一版直接打开我的订单，不拦。
                             showOrders = true
                         case .profile:
-                            // 我的还没有页面，点了留在套餐详情。
-                            break
+                            showProfile = true
                         }
                     } label: {
                         Text(tab.rawValue)
@@ -405,7 +423,7 @@ struct PackageDetailView: View {
         case .orders:
             return "打开我的订单"
         case .profile:
-            return "这一页还没做"
+            return "打开我的"
         }
     }
 

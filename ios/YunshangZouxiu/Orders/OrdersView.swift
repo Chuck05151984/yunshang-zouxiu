@@ -4,11 +4,13 @@ import UIKit
 /// 我的订单。设计图没有返回，所以这里不加返回。
 /// 预约单点了不打开新页面。点一笔订单也不打开新页面，设计图和文档都没有订单详情。
 /// 看自己的订单按约定要登录。登录页还没做，这一版直接显示示例订单，不拦。
+/// 底部「我的」打开我的。
 struct OrdersView: View {
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onGoHome: () -> Void
     var onOpenPackages: () -> Void
+    var onOpenProfile: () -> Void
 
     @State private var filter: OrderListFilter = .all
     @State private var orders: [GuestOrder]?
@@ -19,12 +21,14 @@ struct OrdersView: View {
         client: GuestDataAccessing,
         draft: ReservationDraft,
         onGoHome: @escaping () -> Void,
-        onOpenPackages: @escaping () -> Void
+        onOpenPackages: @escaping () -> Void,
+        onOpenProfile: @escaping () -> Void
     ) {
         self.client = client
         self.draft = draft
         self.onGoHome = onGoHome
         self.onOpenPackages = onOpenPackages
+        self.onOpenProfile = onOpenProfile
     }
 
     var body: some View {
@@ -314,8 +318,7 @@ struct OrdersView: View {
                         case .orders:
                             break
                         case .profile:
-                            // 我的这一版不打开新页面。
-                            break
+                            onOpenProfile()
                         }
                     } label: {
                         Text(tab.rawValue)
@@ -346,7 +349,7 @@ struct OrdersView: View {
         case .orders:
             return "当前页面"
         case .profile:
-            return "这一页还没做"
+            return "打开我的"
         }
     }
 
@@ -483,6 +486,7 @@ private struct OrderProgressTrack: View {
         client: SampleGuestDataAccess(),
         draft: ReservationDraft(),
         onGoHome: {},
-        onOpenPackages: {}
+        onOpenPackages: {},
+        onOpenProfile: {}
     )
 }

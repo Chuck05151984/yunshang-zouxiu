@@ -12,6 +12,7 @@ struct RunwayHomeView: View {
     @State private var showPackages = false
     @State private var showTryOn = false
     @State private var showOrders = false
+    @State private var showProfile = false
     @State private var showLookList = false
     @State private var listedLook: RunwayLook?
     @State private var pressWatch = PressWatch()
@@ -74,11 +75,29 @@ struct RunwayHomeView: View {
                 }, onOpenPackages: {
                     showOrders = false
                     showPackages = true
+                }, onOpenProfile: {
+                    showOrders = false
+                    showProfile = true
                 })
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showOrders)
+        .overlay {
+            if showProfile {
+                ProfileView(client: client, draft: draft, onGoHome: {
+                    showProfile = false
+                }, onOpenPackages: {
+                    showProfile = false
+                    showPackages = true
+                }, onOpenOrders: {
+                    showProfile = false
+                    showOrders = true
+                })
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showProfile)
     }
 
     private var screen: some View {
@@ -120,8 +139,11 @@ struct RunwayHomeView: View {
                         // 登录页还没做，这一版直接打开我的订单，不拦。
                         showMenu = false
                         showOrders = true
-                    case .ceremonies, .places, .dramaLooks, .profile:
-                        // 仪式专区、合作地点、剧集同款、我的这一版不做。
+                    case .profile:
+                        showMenu = false
+                        showProfile = true
+                    case .ceremonies, .places, .dramaLooks:
+                        // 仪式专区、合作地点、剧集同款这一版不做。
                         break
                     }
                 })

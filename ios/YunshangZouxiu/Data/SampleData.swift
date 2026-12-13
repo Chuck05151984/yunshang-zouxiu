@@ -130,6 +130,32 @@ enum SampleData {
         )
     ]
 
+    /// 「我的」上的示例客人。登录页还没做，打开这一页就显示她，不先去登录。
+    static let guestProfile = GuestProfile(
+        nickname: "林晚",
+        maskedPhone: "138****2610"
+    )
+
+    /// 只用来显示「几个地址」。地址本身的字段文档没写，这里不编具体街道。
+    static let shippingAddresses: [ShippingAddress] = [
+        ShippingAddress(id: "address-1"),
+        ShippingAddress(id: "address-2")
+    ]
+
+    /// 设计图上的试妆是三张实景：绿衣、绛衣、双人。工程里没有那些实景，按颜色用已有示例造型。
+    /// 绿衣用翠色临风，绛衣用齐胸春罗。双人没有对应照片，用窄袖晚风，三张才不会是同一件衣服。
+    /// 走秀那一张是仪式礼服，用套餐和订单里已经在用的凤冠仪成。标注仍按设计图，不改成造型自己的名字。
+    static let mySavedLooks = MySavedLooks(
+        tryOns: [
+            ProfileThumbnail(id: "tryon-song-elegant", caption: "宋制 · 清雅", imageName: "look-02"),
+            ProfileThumbnail(id: "tryon-ming-vintage", caption: "明制 · 复古", imageName: "look-01"),
+            ProfileThumbnail(id: "tryon-ming-vivid", caption: "明制 · 明艳", imageName: "look-05")
+        ],
+        runways: [
+            ProfileThumbnail(id: "runway-ceremony", caption: "仪式礼服", imageName: "look-06")
+        ]
+    )
+
     /// 订单图跟套餐走。套餐换图时，订单不用再写一遍文件名。
     private static func packageImageName(id: String, fallback: String) -> String {
         experiencePackages.first { $0.id == id }?.imageName ?? fallback
