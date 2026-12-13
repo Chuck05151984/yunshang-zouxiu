@@ -3,8 +3,8 @@ import UIKit
 
 /// 套餐详情。从套餐列表点卡片或「查看」进来，左上角返回回到列表。
 /// 顶栏、字体、颜色和底部五项跟套餐列表一样。当前仍是「套餐」。
-/// 试妆和预约下单还没做，「用我的照片试穿这套」和「预约这套」不打开新页面。
-/// 可选加项只改这一页的合计，不改右上角预约单的数字。预约单仍是已经加入的项目数量。
+/// 「用我的照片试穿这套」和底部「试妆」打开试妆，并选中这一套。返回回到详情。
+/// 「预约这套」不打开预约下单。可选加项只改这一页的合计，不改右上角预约单的数字。
 struct PackageDetailView: View {
     let packageID: String
     private let client: GuestDataAccessing
@@ -15,6 +15,7 @@ struct PackageDetailView: View {
     @State private var detail: ExperiencePackageDetail?
     @State private var loadFailed = false
     @State private var selectedAddOnIDs: Set<String> = []
+    @State private var showTryOn = false
 
     init(
         packageID: String,
@@ -61,6 +62,15 @@ struct PackageDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.light)
+        .overlay {
+            if showTryOn {
+                TryOnView(presetPackageID: packageID, client: client, onBack: {
+                    showTryOn = false
+                })
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showTryOn)
         .task(id: packageID) {
             selectedAddOnIDs = []
             await load()
@@ -294,11 +304,11 @@ struct PackageDetailView: View {
         return package.startingPrice + extra
     }
 
-    /// 两个按钮都留在这一页。试妆、预约下单是后面的功能。
+    /// 「预约这套」仍留在这一页。预约下单是后面的功能。
     private var actionButtons: some View {
         HStack(spacing: 12) {
             Button {
-                // 试妆还没做，不打开新页面。
+                showTryOn = true
             } label: {
                 Text("用我的照片试穿这套")
                     .font(Theme.pingfang(15))
@@ -314,7 +324,7 @@ struct PackageDetailView: View {
                     }
             }
             .buttonStyle(.plain)
-            .accessibilityHint("试妆还没做")
+            .accessibilityHint("打开试妆，并选中这套")
 
             Button {
                 // 预约下单还没做，不打开新页面。已选加项只记在这一页的合计里。
@@ -345,8 +355,10 @@ struct PackageDetailView: View {
                             onGoHome()
                         case .packages:
                             break
-                        case .tryOn, .orders, .profile:
-                            // 试妆、订单、我的还没有页面，点了留在套餐详情。
+                        case .tryOn:
+                            showTryOn = true
+                        case .orders, .profile:
+                            // 订单、我的还没有页面，点了留在套餐详情。
                             break
                         }
                     } label: {
@@ -373,7 +385,9 @@ struct PackageDetailView: View {
             return "回到首页"
         case .packages:
             return "当前页面"
-        case .tryOn, .orders, .profile:
+        case .tryOn:
+            return "打开试妆，并选中这套"
+        case .orders, .profile:
             return "这一页还没做"
         }
     }

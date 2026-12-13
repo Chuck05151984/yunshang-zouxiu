@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// 套餐列表。从首页菜单「套餐」进来，左上角返回或底部「走秀」回到首页。
-/// 点卡片或「查看」打开这一套的详情。预约单、试妆、订单、我的仍不新开页面。
+/// 点卡片或「查看」打开这一套的详情。底部「试妆」打开试妆页，返回回到列表。
+/// 预约单、订单、我的仍不新开页面。
 struct PackageListView: View {
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -12,6 +13,7 @@ struct PackageListView: View {
     @State private var packages: [ExperiencePackage]?
     @State private var loadFailed = false
     @State private var openedPackageID: String?
+    @State private var showTryOn = false
 
     init(client: GuestDataAccessing, draft: ReservationDraft, onBack: @escaping () -> Void) {
         self.client = client
@@ -45,6 +47,15 @@ struct PackageListView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: openedPackageID)
+        .overlay {
+            if showTryOn {
+                TryOnView(presetPackageID: nil, client: client, onBack: {
+                    showTryOn = false
+                })
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showTryOn)
         .task(id: filter) {
             await load()
         }
@@ -299,8 +310,10 @@ struct PackageListView: View {
                             onBack()
                         case .packages:
                             break
-                        case .tryOn, .orders, .profile:
-                            // 试妆、订单、我的还没有页面，点了留在套餐列表。
+                        case .tryOn:
+                            showTryOn = true
+                        case .orders, .profile:
+                            // 订单、我的还没有页面，点了留在套餐列表。
                             break
                         }
                     } label: {
@@ -327,7 +340,9 @@ struct PackageListView: View {
             return "回到首页"
         case .packages:
             return "当前页面"
-        case .tryOn, .orders, .profile:
+        case .tryOn:
+            return "打开试妆"
+        case .orders, .profile:
             return "这一页还没做"
         }
     }

@@ -21,6 +21,11 @@
 		A1B20000000000000000004A /* ExperiencePackage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExperiencePackage.swift; sourceTree = "<group>"; };
 		A1B20000000000000000004C /* PackageListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageListView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000004E /* PackageDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageDetailView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000050 /* TryOn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOn.swift; sourceTree = "<group>"; };
+		A1B200000000000000000052 /* TryOnPhotoCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnPhotoCheck.swift; sourceTree = "<group>"; };
+		A1B200000000000000000054 /* TryOnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000056 /* TryOnResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnResultView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000058 /* TryOnCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnCameraPicker.swift; sourceTree = "<group>"; };
 		A1B200000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1B200000000000000000004 /* YunshangZouxiu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YunshangZouxiu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000032 /* YunshangZouxiuApp.swift */; };
@@ -38,6 +43,11 @@
 		A1B20000000000000000004B /* ExperiencePackage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000004A /* ExperiencePackage.swift */; };
 		A1B20000000000000000004D /* PackageListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000004C /* PackageListView.swift */; };
 		A1B20000000000000000004F /* PackageDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000004E /* PackageDetailView.swift */; };
+		A1B200000000000000000051 /* TryOn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000050 /* TryOn.swift */; };
+		A1B200000000000000000053 /* TryOnPhotoCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000052 /* TryOnPhotoCheck.swift */; };
+		A1B200000000000000000055 /* TryOnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000054 /* TryOnView.swift */; };
+		A1B200000000000000000057 /* TryOnResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000056 /* TryOnResultView.swift */; };
+		A1B200000000000000000059 /* TryOnCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000058 /* TryOnCameraPicker.swift */; };
 		A1B200000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000010 /* Assets.xcassets */; };
 		A1B20000000000000000001E /* App */ = {
 			isa = PBXGroup;
@@ -63,6 +73,8 @@
 				A1B200000000000000000046 /* LookList.swift */,
 				A1B200000000000000000048 /* ReservationDraft.swift */,
 				A1B20000000000000000004A /* ExperiencePackage.swift */,
+				A1B200000000000000000050 /* TryOn.swift */,
+				A1B200000000000000000052 /* TryOnPhotoCheck.swift */,
 				A1B20000000000000000003A /* SampleData.swift */,
 				A1B20000000000000000003C /* GuestDataAccess.swift */,
 			);
@@ -89,6 +101,16 @@
 			path = Packages;
 			sourceTree = "<group>";
 		};
+		A1B200000000000000000023 /* TryOn */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200000000000000000054 /* TryOnView.swift */,
+				A1B200000000000000000056 /* TryOnResultView.swift */,
+				A1B200000000000000000058 /* TryOnCameraPicker.swift */,
+			);
+			path = TryOn;
+			sourceTree = "<group>";
+		};
 		A1B20000000000000000000F /* YunshangZouxiu */ = {
 			isa = PBXGroup;
 			children = (
@@ -97,6 +119,7 @@
 				A1B200000000000000000020 /* Data */,
 				A1B200000000000000000021 /* Runway */,
 				A1B200000000000000000022 /* Packages */,
+				A1B200000000000000000023 /* TryOn */,
 				A1B200000000000000000010 /* Assets.xcassets */,
 			);
 			path = YunshangZouxiu;
@@ -137,6 +160,11 @@
 				A1B20000000000000000004B /* ExperiencePackage.swift in Sources */,
 				A1B20000000000000000004D /* PackageListView.swift in Sources */,
 				A1B20000000000000000004F /* PackageDetailView.swift in Sources */,
+				A1B200000000000000000051 /* TryOn.swift in Sources */,
+				A1B200000000000000000053 /* TryOnPhotoCheck.swift in Sources */,
+				A1B200000000000000000055 /* TryOnView.swift in Sources */,
+				A1B200000000000000000057 /* TryOnResultView.swift in Sources */,
+				A1B200000000000000000059 /* TryOnCameraPicker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
