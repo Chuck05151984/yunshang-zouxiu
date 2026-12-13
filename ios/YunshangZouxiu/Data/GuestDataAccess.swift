@@ -5,6 +5,7 @@ import Foundation
 enum GuestDataError: Error {
     case lookListMissing
     case packageMissing
+    case tryOnFailed
 }
 
 protocol GuestDataAccessing {
@@ -19,6 +20,19 @@ protocol GuestDataAccessing {
 
     /// 获取套餐详情。参数是列表里点开的那一套。
     func fetchExperiencePackage(id: String) async throws -> ExperiencePackageDetail
+
+    /// 获取试妆选项。款式、妆容、发型和可以选的套餐造型。
+    func fetchTryOnOptions() async throws -> TryOnOptions
+
+    /// 上传试妆照片。不合格时不抛错，用提示语说明。
+    func uploadTryOnPhoto(jpeg: Data) async throws -> TryOnPhotoResult
+
+    /// 生成试妆效果。预留接口，第一版返回示例效果图。
+    /// 以后换成真实的图片生成时，改这一层，页面仍调用这个方法。
+    func generateTryOnEffect(jpeg: Data, selection: TryOnSelection) async throws -> TryOnEffect
+
+    /// 删除已上传的照片和生成的效果在服务端的副本。第一版照片留在页面上，这里先把接口留出来。
+    func deleteTryOnPhoto() async throws
 }
 
 struct SampleGuestDataAccess: GuestDataAccessing {
@@ -46,5 +60,23 @@ struct SampleGuestDataAccess: GuestDataAccessing {
             throw GuestDataError.packageMissing
         }
         return ExperiencePackageDetail(package: package, addOns: SampleData.packageAddOns)
+    }
+
+    func fetchTryOnOptions() async throws -> TryOnOptions {
+        SampleData.tryOnOptions()
+    }
+
+    func uploadTryOnPhoto(jpeg: Data) async throws -> TryOnPhotoResult {
+        await TryOnPhotoCheck.evaluate(jpeg: jpeg)
+    }
+
+    func generateTryOnEffect(jpeg: Data, selection: TryOnSelection) async throws -> TryOnEffect {
+        guard !jpeg.isEmpty else { throw GuestDataError.tryOnFailed }
+        try await Task.sleep(nanoseconds: 900_000_000)
+        return SampleData.makeTryOnEffect(selection: selection)
+    }
+
+    func deleteTryOnPhoto() async throws {
+        // 第一版没有把照片存到服务端。页面自己清掉预览和效果。接口留在这里。
     }
 }

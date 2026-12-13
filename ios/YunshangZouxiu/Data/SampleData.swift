@@ -228,4 +228,75 @@ enum SampleData {
             placeholderText: placeholder ?? category
         )
     }
+
+    /// 设计图上默认框住的是全套旅拍。从套餐详情进来时不用这个，改用那一套。
+    static let tryOnDefaultPackageID = "package-travel"
+
+    static func tryOnOptions() -> TryOnOptions {
+        TryOnOptions(
+            styles: HanfuStyle.allCases,
+            makeups: MakeupLook.allCases,
+            hairs: HairStyle.allCases,
+            packages: experiencePackages,
+            defaultPackageID: tryOnDefaultPackageID
+        )
+    }
+
+    /// 第一版的示例效果。选了套餐就用那套已有的图，否则按款式用一张首页造型图。
+    /// 清制在首页示例里没有单独的照片，先用「窄袖晚风」这一张。
+    static func makeTryOnEffect(selection: TryOnSelection) -> TryOnEffect {
+        let package = experiencePackages.first { $0.id == selection.packageID }
+        let imageName = package?.imageName ?? tryOnSampleImageName(style: selection.style)
+        let styleName = selection.style.rawValue
+        let makeupName = selection.makeup.rawValue
+        let hairName = selection.hair.rawValue
+        let title = package?.name ?? "\(styleName) · \(makeupName) · \(hairName)"
+        let subtitle = package == nil ? nil : "\(styleName) · \(makeupName) · \(hairName)"
+        let clothingName: String
+        if let package, let first = package.includedNames.first, first != "服装" {
+            clothingName = "\(styleName) · \(first)"
+        } else {
+            clothingName = "\(styleName)服装"
+        }
+        let makeupLine: String
+        if let package, let includedMakeup = package.includedNames.first(where: { $0.contains("妆") }) {
+            makeupLine = "\(makeupName) · \(includedMakeup)"
+        } else {
+            makeupLine = makeupName
+        }
+        let followName: String
+        if let package, let follow = package.includedNames.first(where: { $0.contains("跟拍") }) {
+            followName = follow
+        } else {
+            followName = "不含跟拍"
+        }
+        return TryOnEffect(
+            id: UUID().uuidString,
+            imageName: imageName,
+            title: title,
+            subtitle: subtitle,
+            compareTitle: package?.name ?? styleName,
+            compareDetail: makeupName,
+            lines: [
+                TryOnLookLine(category: "服装", name: clothingName),
+                TryOnLookLine(category: "妆造", name: makeupLine),
+                TryOnLookLine(category: "发型", name: hairName),
+                TryOnLookLine(category: "跟拍", name: followName)
+            ],
+            selection: selection
+        )
+    }
+
+    private static func tryOnSampleImageName(style: HanfuStyle) -> String {
+        switch style {
+        case .tang:
+            return "look-01"
+        case .song:
+            return "look-03"
+        case .ming:
+            return "look-02"
+        case .qing:
+            return "look-05"
+        }
+    }
 }

@@ -10,6 +10,7 @@ struct RunwayHomeView: View {
     @State private var draft = ReservationDraft()
     @State private var showMenu = false
     @State private var showPackages = false
+    @State private var showTryOn = false
     @State private var showLookList = false
     @State private var listedLook: RunwayLook?
     @State private var pressWatch = PressWatch()
@@ -56,6 +57,15 @@ struct RunwayHomeView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: showPackages)
+        .overlay {
+            if showTryOn {
+                TryOnView(presetPackageID: nil, client: client, onBack: {
+                    showTryOn = false
+                })
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showTryOn)
     }
 
     private var screen: some View {
@@ -86,10 +96,17 @@ struct RunwayHomeView: View {
         .overlay {
             if showMenu {
                 RunwayMenuOverlay(onClose: { showMenu = false }, onSelect: { destination in
-                    // 这一版只衔接套餐列表。其余菜单项仍不打开页面。
-                    guard destination == .packages else { return }
-                    showMenu = false
-                    showPackages = true
+                    switch destination {
+                    case .packages:
+                        showMenu = false
+                        showPackages = true
+                    case .tryOn:
+                        showMenu = false
+                        showTryOn = true
+                    case .ceremonies, .places, .dramaLooks, .orders, .profile:
+                        // 仪式专区、合作地点、剧集同款、订单、我的这一版不做。
+                        break
+                    }
                 })
                 .transition(.opacity)
             }
