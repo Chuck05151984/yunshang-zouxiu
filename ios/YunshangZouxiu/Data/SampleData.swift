@@ -347,6 +347,20 @@ enum SampleData {
         )
     ]
 
+    /// 「我的走秀」页的一段示例。标题和封面下的小字按已确认的设计图。
+    /// 封面是已有的 p-rite，对应设计图里的 real/p_rite.jpg，横向 60%、竖向 30%。
+    /// 「我的」上那张缩略图仍用凤冠仪成 look-06，不改成这张实景。
+    static let savedRunways: [SavedRunway] = [
+        SavedRunway(
+            id: "saved-runway-ceremony",
+            title: "仪式礼服",
+            subtitle: "示例效果",
+            imageName: "p-rite",
+            cropX: 0.60,
+            cropY: 0.30
+        )
+    ]
+
     /// 会员中心的示例。浏览不要求登录，和「我的」是同一个人。
     /// 价格文档没给，等级名称也没写，这里都不编。
     /// 有效期按设计图写成一整句，短横线前后有空格，不做日期计算。
