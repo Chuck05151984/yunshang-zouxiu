@@ -1,4 +1,6 @@
 import Foundation
+import Observation
+import SwiftUI
 
 /// 「我的」上的示例客人。个人信息具体有哪些项，文档没写全。
 /// 这一页只放设计图上能看见的昵称和已经遮住的手机号。
@@ -10,6 +12,25 @@ struct GuestProfile: Equatable {
     /// 头像圆圈里的字。设计图用昵称的第一个字。
     var avatarCharacter: String {
         String(nickname.prefix(1))
+    }
+}
+
+/// 这次打开应用里保存过的昵称。不接服务端。
+/// 关掉应用就丢掉，再打开仍是示例「林晚」。
+/// 只给「我的」和编辑资料用。预约下单、会员中心仍读原来的示例，不跟着改。
+@Observable
+final class SessionNickname {
+    var nickname: String?
+}
+
+private struct SessionNicknameKey: EnvironmentKey {
+    static let defaultValue = SessionNickname()
+}
+
+extension EnvironmentValues {
+    var sessionNickname: SessionNickname {
+        get { self[SessionNicknameKey.self] }
+        set { self[SessionNicknameKey.self] = newValue }
     }
 }
 
