@@ -30,6 +30,7 @@
 		A1B200000000000000000058 /* TryOnCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnCameraPicker.swift; sourceTree = "<group>"; };
 		A1B20000000000000000005A /* Order.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Order.swift; sourceTree = "<group>"; };
 		A1B20000000000000000005C /* OrdersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdersView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000084 /* OrderDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderDetailView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000005E /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
 		A1B200000000000000000060 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000062 /* Booking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Booking.swift; sourceTree = "<group>"; };
@@ -73,6 +74,7 @@
 		A1B200000000000000000059 /* TryOnCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000058 /* TryOnCameraPicker.swift */; };
 		A1B20000000000000000005B /* Order.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000005A /* Order.swift */; };
 		A1B20000000000000000005D /* OrdersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000005C /* OrdersView.swift */; };
+		A1B200000000000000000085 /* OrderDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000084 /* OrderDetailView.swift */; };
 		A1B20000000000000000005F /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000005E /* Profile.swift */; };
 		A1B200000000000000000061 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000060 /* ProfileView.swift */; };
 		A1B200000000000000000063 /* Booking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000062 /* Booking.swift */; };
@@ -192,6 +194,7 @@
 			isa = PBXGroup;
 			children = (
 				A1B20000000000000000005C /* OrdersView.swift */,
+				A1B200000000000000000084 /* OrderDetailView.swift */,
 			);
 			path = Orders;
 			sourceTree = "<group>";
@@ -295,6 +298,7 @@
 				A1B200000000000000000059 /* TryOnCameraPicker.swift in Sources */,
 				A1B20000000000000000005B /* Order.swift in Sources */,
 				A1B20000000000000000005D /* OrdersView.swift in Sources */,
+				A1B200000000000000000085 /* OrderDetailView.swift in Sources */,
 				A1B20000000000000000005F /* Profile.swift in Sources */,
 				A1B200000000000000000061 /* ProfileView.swift in Sources */,
 				A1B20000000000000000007B /* Membership.swift in Sources */,

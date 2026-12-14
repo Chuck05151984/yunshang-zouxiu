@@ -234,6 +234,7 @@ enum SampleData {
     ]
 
     /// 我的订单设计图上原来的三笔。照片不另做，用对应套餐在列表和详情里已经在用的那张。
+    /// 这三笔没有单独记下联系人和地址，传 nil。订单详情再按预约下单已经在用的示例显示。
     /// 这次打开应用里提交的预约不写进这里，另记在提交结果里，打开订单时排在这三笔上面。
     static let myOrders: [GuestOrder] = [
         GuestOrder(
@@ -241,10 +242,13 @@ enum SampleData {
             packageID: "package-gathering",
             packageName: "雅集体验",
             imageName: packageImageName(id: "package-gathering", fallback: "look-01"),
+            detailLine: packageDetailLine(id: "package-gathering"),
             dateLabel: "12 月 14 日",
             timeLabel: "10:00–14:00",
             size: "M",
             delivery: .hotel,
+            contactName: nil,
+            address: nil,
             packageFee: 498,
             status: .reserved,
             depositAmount: 200,
@@ -256,10 +260,13 @@ enum SampleData {
             packageID: "package-travel",
             packageName: "全套旅拍",
             imageName: packageImageName(id: "package-travel", fallback: "look-04"),
+            detailLine: packageDetailLine(id: "package-travel"),
             dateLabel: "12 月 8 日",
             timeLabel: "全天",
             size: "S",
             delivery: .home,
+            contactName: nil,
+            address: nil,
             packageFee: 898,
             status: .awaitingReturn,
             depositAmount: 300,
@@ -271,10 +278,13 @@ enum SampleData {
             packageID: "package-ceremony",
             packageName: "仪式礼服",
             imageName: packageImageName(id: "package-ceremony", fallback: "look-06"),
+            detailLine: packageDetailLine(id: "package-ceremony"),
             dateLabel: "11 月 28 日",
             timeLabel: "09:00–18:00",
             size: "M",
             delivery: .storePickup,
+            contactName: nil,
+            address: nil,
             packageFee: 1680,
             status: .completed,
             depositAmount: 500,
@@ -392,6 +402,12 @@ enum SampleData {
     /// 订单图跟套餐走。套餐换图时，订单不用再写一遍文件名。
     private static func packageImageName(id: String, fallback: String) -> String {
         experiencePackages.first { $0.id == id }?.imageName ?? fallback
+    }
+
+    /// 订单详情套餐名下面那一行。和预约下单里套餐的说明是同一句。
+    private static func packageDetailLine(id: String) -> String {
+        guard let package = experiencePackages.first(where: { $0.id == id }) else { return "" }
+        return "\(package.duration) · \(package.includedLine)"
     }
 
     static func lookList(number: String) -> LookListContent? {

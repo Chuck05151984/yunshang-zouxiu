@@ -604,6 +604,7 @@ struct BookingOrderView: View {
             subjectName: subject.name,
             packageID: subject.packageID,
             imageName: subject.imageName,
+            detailLine: subject.detailLine,
             addOnNames: subject.addOns.map(\.name),
             date: date,
             timeLabel: timeSlot.rawValue,
