@@ -34,11 +34,13 @@ struct GuestOrder: Identifiable, Equatable {
     var id: String { orderNumber }
 
     let orderNumber: String
-    /// 对应哪一套体验套餐。照片用那一套在套餐列表和套餐详情里已经在用的图。
-    /// 订单列表和订单详情用同一张，不另换一张。
+    /// 对应哪一套体验套餐。列表照片用那一套在套餐列表和套餐详情里已经在用的图。
     let packageID: String
     let packageName: String
     let imageName: String
+    /// 订单详情上的套餐图。空着就和列表用同一张。
+    /// 全套旅拍示例用设计图里的双人实景。不写初始值，否则合成的初始化里没有这一项。
+    let detailImageName: String?
     /// 套餐名下面那一行，例如「1 天 · 服装、妆造、发型、跟拍」。
     /// 不写初始值：带初始值的 let 不会进入合成的逐项初始化，调用处就传不进。
     let detailLine: String
@@ -49,9 +51,9 @@ struct GuestOrder: Identifiable, Equatable {
     /// 例如「M」。
     let size: String
     let delivery: DeliveryMethod
-    /// 预约时填的联系人。原来的示例订单没有单独记下，传 nil。不写初始值。
+    /// 预约时填的联系人。没记下就传 nil。不写初始值。
     let contactName: String?
-    /// 预约时填的地址。原来的示例订单没有单独记下，传 nil。不写初始值。
+    /// 预约时填的地址。没记下就传 nil。不写初始值。
     let address: String?
     /// 套餐费用，人民币元。不含押金。
     let packageFee: Int

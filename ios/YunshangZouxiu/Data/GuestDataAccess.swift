@@ -263,6 +263,7 @@ private final class SubmittedReservationOrders {
             packageID: submission.packageID ?? "",
             packageName: submission.subjectName,
             imageName: submission.imageName,
+            detailImageName: nil,
             detailLine: submission.detailLine,
             dateLabel: BookingSample.dateLabel(for: submission.date),
             timeLabel: submission.timeLabel,

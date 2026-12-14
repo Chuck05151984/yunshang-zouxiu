@@ -238,31 +238,41 @@ struct OrderDetailView: View {
         return "\(order.packageName)，\(order.detailLine)，\(price)"
     }
 
-    /// 和列表用同一张图，靠上裁进 72×90。设计图那张旅拍实景没有换到订单上。
+    /// 全套旅拍示例的详情图是设计图里的双人实景，按 object-position 50% 36% 裁。
+    /// 没另给详情图时，和列表用同一张，靠上裁进 72×90。
+    @ViewBuilder
     private var packageImage: some View {
         let width: CGFloat = 72
         let height: CGFloat = 90
-        return Group {
-            if UIImage(named: order.imageName) != nil {
-                Image(order.imageName)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: width, height: height, alignment: .top)
-                    .clipped()
-                    .background(Theme.placeholder)
-            } else {
-                ZStack {
-                    Theme.placeholder
-                    Text(order.packageName)
-                        .font(Theme.pingfang(11))
-                        .foregroundStyle(Theme.hint)
-                        .multilineTextAlignment(.center)
-                        .padding(4)
-                }
-                .frame(width: width, height: height)
+        if let name = order.detailImageName {
+            DramaPhoto(
+                imageName: name,
+                focusX: 0.50,
+                focusY: 0.36,
+                width: width,
+                height: height,
+                fallback: order.packageName
+            )
+        } else if UIImage(named: order.imageName) != nil {
+            Image(order.imageName)
+                .resizable()
+                .scaledToFill()
+                .frame(width: width, height: height, alignment: .top)
+                .clipped()
+                .background(Theme.placeholder)
+                .accessibilityHidden(true)
+        } else {
+            ZStack {
+                Theme.placeholder
+                Text(order.packageName)
+                    .font(Theme.pingfang(11))
+                    .foregroundStyle(Theme.hint)
+                    .multilineTextAlignment(.center)
+                    .padding(4)
             }
+            .frame(width: width, height: height)
+            .accessibilityHidden(true)
         }
-        .accessibilityHidden(true)
     }
 
     private var bookingSection: some View {

@@ -233,8 +233,9 @@ enum SampleData {
         PackageAddOn(id: "addon-extra-look", name: "加换一套造型", price: 150)
     ]
 
-    /// 我的订单设计图上原来的三笔。照片不另做，用对应套餐在列表和详情里已经在用的那张。
-    /// 这三笔没有单独记下联系人和地址，传 nil。订单详情再按预约下单已经在用的示例显示。
+    /// 我的订单设计图上原来的三笔。列表照片不另做，用对应套餐在列表和详情里已经在用的那张。
+    /// 全套旅拍这一笔的详情改用设计图里的双人实景，联系人和地址也按那张设计图记下。
+    /// 送到家里，不用预约下单里的酒店前台地址。另外两笔没有单独记下联系人和地址，传 nil。
     /// 这次打开应用里提交的预约不写进这里，另记在提交结果里，打开订单时排在这三笔上面。
     static let myOrders: [GuestOrder] = [
         GuestOrder(
@@ -242,6 +243,7 @@ enum SampleData {
             packageID: "package-gathering",
             packageName: "雅集体验",
             imageName: packageImageName(id: "package-gathering", fallback: "look-01"),
+            detailImageName: nil,
             detailLine: packageDetailLine(id: "package-gathering"),
             dateLabel: "12 月 14 日",
             timeLabel: "10:00–14:00",
@@ -260,13 +262,14 @@ enum SampleData {
             packageID: "package-travel",
             packageName: "全套旅拍",
             imageName: packageImageName(id: "package-travel", fallback: "look-04"),
+            detailImageName: "p-travel",
             detailLine: packageDetailLine(id: "package-travel"),
             dateLabel: "12 月 8 日",
             timeLabel: "全天",
             size: "S",
             delivery: .home,
-            contactName: nil,
-            address: nil,
+            contactName: OrderBookingText.designContact,
+            address: OrderBookingText.designAddress,
             packageFee: 898,
             status: .awaitingReturn,
             depositAmount: 300,
@@ -278,6 +281,7 @@ enum SampleData {
             packageID: "package-ceremony",
             packageName: "仪式礼服",
             imageName: packageImageName(id: "package-ceremony", fallback: "look-06"),
+            detailImageName: nil,
             detailLine: packageDetailLine(id: "package-ceremony"),
             dateLabel: "11 月 28 日",
             timeLabel: "09:00–18:00",
