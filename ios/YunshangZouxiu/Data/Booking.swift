@@ -81,6 +81,34 @@ struct BookingSubject: Equatable {
         )
     }
 
+    /// 从预约单进来。预约下单页只画一行摘要，这里收成这一行。
+    /// 费用是已加入项目的价格加在一起，不含押金。押金仍按这一套造型的类别单列。
+    /// 不止一套时，名称写成「已加入的项目」，押金只用第一套的类别。
+    static func addedItems(_ groups: [ReservationCartGroup]) -> BookingSubject? {
+        let items = groups.flatMap(\.items)
+        guard let first = groups.first, !items.isEmpty else { return nil }
+        let fee = items.reduce(0) { $0 + $1.price }
+        let name: String
+        let detail: String
+        if groups.count == 1 {
+            name = first.title
+            detail = items.map(\.name).joined(separator: "、")
+        } else {
+            name = "已加入的项目"
+            detail = groups.map { "\($0.title) \($0.items.count) 项" }.joined(separator: "、")
+        }
+        return BookingSubject(
+            name: name,
+            detailLine: detail,
+            imageName: first.imageName,
+            packageFee: fee,
+            depositAmount: DepositQuote.amount(for: first.category),
+            packageID: nil,
+            addOns: [],
+            isFullyBooked: false
+        )
+    }
+
     /// 试妆没选套餐时：名称用这次效果的标题。费用用同一张示例图那套造型的起步价。
     static func tryOn(_ effect: TryOnEffect, looks: [RunwayLook]) -> BookingSubject {
         let look = looks.first { $0.imageName == effect.imageName }

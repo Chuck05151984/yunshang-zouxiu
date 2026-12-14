@@ -3,7 +3,8 @@ import UIKit
 
 /// 我的。设计图没有返回，所以这里不加返回。
 /// 资料下方是「会员中心」，点了打开会员中心，返回回到这里。浏览不要求登录。
-/// 编辑资料、昵称与手机号、收货地址、我的试妆、我的走秀、联系客服、预约单，子页面都还没设计，点了留在这一页。
+/// 编辑资料、昵称与手机号、收货地址、我的试妆、我的走秀、联系客服，子页面都还没设计，点了留在这一页。
+/// 右上角预约单打开预约单。
 /// 查看「我的」这一版不要求登录，直接显示示例用户。底部「订单」由打开这一页的地方先确认登录。
 /// 底部「试妆」不带某一套套餐，返回回到这里。
 struct ProfileView: View {
@@ -20,6 +21,7 @@ struct ProfileView: View {
     @State private var loadFailed = false
     @State private var showTryOn = false
     @State private var showMemberCenter = false
+    @State private var showReservationCart = false
 
     init(
         client: GuestDataAccessing,
@@ -51,7 +53,16 @@ struct ProfileView: View {
                     client: client,
                     draft: draft,
                     onBack: { showTryOn = false },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showTryOn = false
+                        onOpenPackages()
+                    },
+                    onOpenOrders: {
+                        showTryOn = false
+                        onOpenOrders()
+                    },
+                    onOpenProfile: { showTryOn = false }
                 )
                 .transition(.move(edge: .trailing))
             }
@@ -71,6 +82,30 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showMemberCenter)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                showTryOn = true
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                onOpenOrders()
+            },
+            onOpenProfile: {
+                showReservationCart = false
+            }
+        )
         .task {
             await load()
         }
@@ -97,7 +132,7 @@ struct ProfileView: View {
             Spacer(minLength: 12)
 
             Button {
-                // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                showReservationCart = true
             } label: {
                 HStack(spacing: 6) {
                     Text("预约单")

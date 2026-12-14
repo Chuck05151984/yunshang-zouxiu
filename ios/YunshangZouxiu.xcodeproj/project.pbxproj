@@ -32,6 +32,7 @@
 		A1B200000000000000000060 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000062 /* Booking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Booking.swift; sourceTree = "<group>"; };
 		A1B200000000000000000064 /* BookingOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingOrderView.swift; sourceTree = "<group>"; };
+		A1B20000000000000000007E /* ReservationCartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationCartView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000066 /* GuestSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestSession.swift; sourceTree = "<group>"; };
 		A1B200000000000000000068 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000006A /* RunwayVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayVideoView.swift; sourceTree = "<group>"; };
@@ -72,6 +73,7 @@
 		A1B200000000000000000061 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000060 /* ProfileView.swift */; };
 		A1B200000000000000000063 /* Booking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000062 /* Booking.swift */; };
 		A1B200000000000000000065 /* BookingOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000064 /* BookingOrderView.swift */; };
+		A1B20000000000000000007F /* ReservationCartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000007E /* ReservationCartView.swift */; };
 		A1B200000000000000000067 /* GuestSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000066 /* GuestSession.swift */; };
 		A1B200000000000000000069 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000068 /* LoginView.swift */; };
 		A1B20000000000000000006B /* RunwayVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006A /* RunwayVideoView.swift */; };
@@ -208,6 +210,7 @@
 			isa = PBXGroup;
 			children = (
 				A1B200000000000000000064 /* BookingOrderView.swift */,
+				A1B20000000000000000007E /* ReservationCartView.swift */,
 			);
 			path = Booking;
 			sourceTree = "<group>";
@@ -291,6 +294,7 @@
 				A1B20000000000000000007D /* MemberCenterView.swift in Sources */,
 				A1B200000000000000000063 /* Booking.swift in Sources */,
 				A1B200000000000000000065 /* BookingOrderView.swift in Sources */,
+				A1B20000000000000000007F /* ReservationCartView.swift in Sources */,
 				A1B200000000000000000067 /* GuestSession.swift in Sources */,
 				A1B200000000000000000069 /* LoginView.swift in Sources */,
 				A1B20000000000000000006B /* RunwayVideoView.swift in Sources */,

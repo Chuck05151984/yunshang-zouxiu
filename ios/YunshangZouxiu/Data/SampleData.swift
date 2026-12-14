@@ -354,6 +354,45 @@ enum SampleData {
         catalog.first { $0.list.lookNumber == number }?.list
     }
 
+    /// 预约单按造型分组。同一套里如果有的来自套餐，单独成一组，不写成来自造型清单。
+    /// 顺序跟造型目录一致，一组里面也按清单原来的顺序。
+    static func reservationGroups(
+        selectedIDs: Set<String>,
+        sources: [String: ReservationItemSource]
+    ) -> [ReservationCartGroup] {
+        var groups: [ReservationCartGroup] = []
+        for entry in catalog {
+            let picked = entry.list.items.filter { selectedIDs.contains($0.id) }
+            guard !picked.isEmpty else { continue }
+            let fromLookList = picked.filter { (sources[$0.id] ?? .lookList) == .lookList }
+            let fromPackage = picked.filter { sources[$0.id] == .package }
+            if !fromLookList.isEmpty {
+                groups.append(group(entry, items: fromLookList, source: .lookList, idSuffix: ""))
+            }
+            if !fromPackage.isEmpty {
+                groups.append(group(entry, items: fromPackage, source: .package, idSuffix: "-package"))
+            }
+        }
+        return groups
+    }
+
+    private static func group(
+        _ entry: Entry,
+        items: [LookListItem],
+        source: ReservationItemSource,
+        idSuffix: String
+    ) -> ReservationCartGroup {
+        ReservationCartGroup(
+            id: entry.list.lookNumber + idSuffix,
+            title: entry.list.name,
+            subtitle: "\(entry.list.categoryName) · \(entry.list.lookNumber)",
+            sourceLabel: source.label,
+            imageName: entry.look.imageName,
+            category: entry.look.category,
+            items: items
+        )
+    }
+
     private struct Entry {
         let look: RunwayLook
         let list: LookListContent

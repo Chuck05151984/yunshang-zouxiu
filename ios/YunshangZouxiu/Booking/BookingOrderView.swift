@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// 预约下单。从套餐详情、造型清单或试妆结果的「预约这套」进来。
-/// 左上角返回回到进来的那一页。右上角预约单不打开新页面，数字跟已加入的项目数量一致。
+/// 左上角返回回到进来的那一页。右上角预约单打开预约单，数字跟已加入的项目数量一致。
 /// 点「提交订单」时，没登录先打开登录页。登录后回到这一页，已填内容还在，再提交。
 /// 第一版不接支付，也不接服务端。
 /// 提交成功后留在这一页，提示「已提交预约」，不另做成功页，也不自动跳到订单。
@@ -14,6 +14,7 @@ struct BookingOrderView: View {
     let draft: ReservationDraft
     var onBack: () -> Void
     var onGoHome: () -> Void
+    var onOpenPackages: () -> Void
 
     @State private var date = BookingSample.defaultDate()
     @State private var timeSlot: BookingTimeSlot = .morning
@@ -28,6 +29,7 @@ struct BookingOrderView: View {
     @State private var showTryOn = false
     @State private var showOrders = false
     @State private var showProfile = false
+    @State private var showReservationCart = false
     @Environment(\.guestSession) private var session
     @State private var pendingLogin: PendingLogin?
     @FocusState private var focusedField: Field?
@@ -37,13 +39,15 @@ struct BookingOrderView: View {
         client: GuestDataAccessing,
         draft: ReservationDraft,
         onBack: @escaping () -> Void,
-        onGoHome: @escaping () -> Void
+        onGoHome: @escaping () -> Void,
+        onOpenPackages: @escaping () -> Void = {}
     ) {
         self.subject = subject
         self.client = client
         self.draft = draft
         self.onBack = onBack
         self.onGoHome = onGoHome
+        self.onOpenPackages = onOpenPackages
     }
 
     var body: some View {
@@ -89,7 +93,14 @@ struct BookingOrderView: View {
                     client: client,
                     draft: draft,
                     onBack: { showTryOn = false },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: onOpenPackages,
+                    onOpenOrders: {
+                        LoginGate.enter(session: session, pending: $pendingLogin) {
+                            showOrders = true
+                        }
+                    },
+                    onOpenProfile: { showProfile = true }
                 )
                 .transition(.move(edge: .trailing))
             }
@@ -129,6 +140,31 @@ struct BookingOrderView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showProfile)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                showTryOn = true
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                showOrders = true
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                showProfile = true
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
         .task {
             await loadProfile()
@@ -176,7 +212,7 @@ struct BookingOrderView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                    showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")

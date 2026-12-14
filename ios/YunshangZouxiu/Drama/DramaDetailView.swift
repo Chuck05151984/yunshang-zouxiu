@@ -21,6 +21,7 @@ struct DramaDetailView: View {
     @State private var showTryOn = false
     @State private var tryOnPackageID: String?
     @State private var tryOnStyle: HanfuStyle?
+    @State private var showReservationCart = false
     @State private var pendingLogin: PendingLogin?
 
     init(
@@ -47,7 +48,7 @@ struct DramaDetailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            DramaTopBar(draft: draft, onBack: onBack)
+            DramaTopBar(draft: draft, onBack: onBack, onOpenCart: { showReservationCart = true })
             content
             DramaBottomBar(
                 pendingLogin: $pendingLogin,
@@ -72,7 +73,19 @@ struct DramaDetailView: View {
                     client: client,
                     draft: draft,
                     onBack: { showTryOn = false },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showTryOn = false
+                        onOpenPackages()
+                    },
+                    onOpenOrders: {
+                        showTryOn = false
+                        onOpenOrders()
+                    },
+                    onOpenProfile: {
+                        showTryOn = false
+                        onOpenProfile()
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
@@ -85,12 +98,38 @@ struct DramaDetailView: View {
                     client: client,
                     draft: draft,
                     onBack: { self.openedPackageID = nil },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: onOpenPackages
                 )
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: openedPackageID)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                onOpenTryOn()
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                onOpenOrders()
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                onOpenProfile()
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
     }
 

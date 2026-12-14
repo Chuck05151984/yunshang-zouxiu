@@ -3,7 +3,7 @@ import UIKit
 
 /// 合作地点。从首页菜单「合作地点」进来，浏览不用登录。左上角返回回到首页。
 /// 切换城市留在本页。点一行或「查看」只选中该地点，下方换成这一处的景点和可约套餐，不新开页面。
-/// 套餐行按设计图没有「查看」，不跳转。预约单仍只显示数量。
+/// 套餐行按设计图没有「查看」，不跳转。右上角预约单打开预约单。
 /// 底部五项按仪式专区接通。这一页按设计图，五项都不高亮。
 struct PartnerPlacesView: View {
     private let client: GuestDataAccessing
@@ -20,6 +20,7 @@ struct PartnerPlacesView: View {
     @State private var detail: PartnerPlaceDetail?
     @State private var loadFailed = false
     @State private var detailFailed = false
+    @State private var showReservationCart = false
     @Environment(\.guestSession) private var session
     @State private var pendingLogin: PendingLogin?
 
@@ -54,6 +55,31 @@ struct PartnerPlacesView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.light)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                onOpenTryOn()
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                onOpenOrders()
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                onOpenProfile()
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
         .task(id: city) {
             await loadPlaces()
@@ -96,7 +122,7 @@ struct PartnerPlacesView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                    showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")

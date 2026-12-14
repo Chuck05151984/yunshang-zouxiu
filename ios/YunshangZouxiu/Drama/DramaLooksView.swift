@@ -3,7 +3,7 @@ import UIKit
 
 /// 剧集同款。从首页菜单「剧集同款」进来，浏览不用登录。左上角返回回到首页。
 /// 底部仍是走秀、套餐、试妆、订单、我的，这一页五项都不高亮。
-/// 右上角预约单沿用已加入的数量，不跳转。
+/// 右上角预约单打开预约单，数字跟已加入的数量一致。
 /// 搜索只看剧名。没有对上的名字时，提示「没有找到这部剧」，下面仍是热门剧集。
 struct DramaLooksView: View {
     private let client: GuestDataAccessing
@@ -21,6 +21,7 @@ struct DramaLooksView: View {
     @State private var loadFailed = false
     @State private var searchGeneration = 0
     @State private var openedDramaID: String?
+    @State private var showReservationCart = false
     @FocusState private var searchFocused: Bool
     @State private var pendingLogin: PendingLogin?
 
@@ -44,7 +45,7 @@ struct DramaLooksView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            DramaTopBar(draft: draft, onBack: onGoHome)
+            DramaTopBar(draft: draft, onBack: onGoHome, onOpenCart: { showReservationCart = true })
             header
                 .padding(.top, 4)
             searchRow
@@ -85,6 +86,31 @@ struct DramaLooksView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: openedDramaID)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                onOpenTryOn()
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                onOpenOrders()
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                onOpenProfile()
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
     }
 
@@ -337,10 +363,11 @@ struct DramaLooksView: View {
     }
 }
 
-/// 剧集同款和剧集详情共用的顶栏。预约单不跳转，数字跟已加入的项目数量一致。
+/// 剧集同款和剧集详情共用的顶栏。预约单打开预约单页，数字跟已加入的项目数量一致。
 struct DramaTopBar: View {
     let draft: ReservationDraft
     var onBack: () -> Void
+    var onOpenCart: () -> Void
 
     var body: some View {
         ZStack {
@@ -374,9 +401,7 @@ struct DramaTopBar: View {
 
                 Spacer()
 
-                Button {
-                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
-                } label: {
+                Button(action: onOpenCart) {
                     HStack(spacing: 6) {
                         Text("预约单")
                             .font(Theme.pingfang(14))

@@ -11,25 +11,41 @@ struct RunwayVideoView: View {
     let draft: ReservationDraft
     var onBack: () -> Void
     var onReserve: () -> Void
+    var onGoHome: () -> Void
+    var onOpenPackages: () -> Void
+    var onOpenTryOn: () -> Void
+    var onOpenOrders: () -> Void
+    var onOpenProfile: () -> Void
 
     @Environment(\.guestSession) private var session
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var playback: RunwayVideoPlayback
     @State private var pendingLogin: PendingLogin?
     @State private var saveMessage: String?
+    @State private var showReservationCart = false
 
     init(
         sample: RunwayVideoSample,
         client: GuestDataAccessing,
         draft: ReservationDraft,
         onBack: @escaping () -> Void,
-        onReserve: @escaping () -> Void
+        onReserve: @escaping () -> Void,
+        onGoHome: @escaping () -> Void = {},
+        onOpenPackages: @escaping () -> Void = {},
+        onOpenTryOn: @escaping () -> Void = {},
+        onOpenOrders: @escaping () -> Void = {},
+        onOpenProfile: @escaping () -> Void = {}
     ) {
         self.sample = sample
         self.client = client
         self.draft = draft
         self.onBack = onBack
         self.onReserve = onReserve
+        self.onGoHome = onGoHome
+        self.onOpenPackages = onOpenPackages
+        self.onOpenTryOn = onOpenTryOn
+        self.onOpenOrders = onOpenOrders
+        self.onOpenProfile = onOpenProfile
         _playback = State(initialValue: RunwayVideoPlayback(duration: sample.duration))
     }
 
@@ -42,6 +58,31 @@ struct RunwayVideoView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.light)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                onOpenTryOn()
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                onOpenOrders()
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                onOpenProfile()
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
     }
 
@@ -121,7 +162,7 @@ struct RunwayVideoView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                    showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")

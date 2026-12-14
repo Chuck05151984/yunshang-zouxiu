@@ -18,6 +18,7 @@ struct CeremonyZoneView: View {
     @State private var offerings: [CeremonyOffering]?
     @State private var loadFailed = false
     @State private var openedPackageID: String?
+    @State private var showReservationCart = false
     @Environment(\.guestSession) private var session
     @State private var pendingLogin: PendingLogin?
 
@@ -62,12 +63,38 @@ struct CeremonyZoneView: View {
                     client: client,
                     draft: draft,
                     onBack: { self.openedPackageID = nil },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: onOpenPackages
                 )
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: openedPackageID)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                onOpenTryOn()
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                onOpenOrders()
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                onOpenProfile()
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
         .task(id: filter) {
             await load()
@@ -107,7 +134,7 @@ struct CeremonyZoneView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                    showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")

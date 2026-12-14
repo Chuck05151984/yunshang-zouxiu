@@ -17,6 +17,7 @@ struct RunwayHomeView: View {
     @State private var showOrders = false
     @State private var showProfile = false
     @State private var showLookList = false
+    @State private var showReservationCart = false
     @State private var listedLook: RunwayLook?
     @State private var pressWatch = PressWatch()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -52,7 +53,15 @@ struct RunwayHomeView: View {
             model.resumeAfterClosingLookList()
         }) {
             if let listedLook {
-                LookListSheet(look: listedLook, client: client, draft: draft)
+                LookListSheet(
+                    look: listedLook,
+                    client: client,
+                    draft: draft,
+                    onOpenPackages: {
+                        showLookList = false
+                        showPackages = true
+                    }
+                )
             }
         }
         .overlay {
@@ -152,7 +161,21 @@ struct RunwayHomeView: View {
                     client: client,
                     draft: draft,
                     onBack: { showTryOn = false },
-                    onGoHome: { showTryOn = false }
+                    onGoHome: { showTryOn = false },
+                    onOpenPackages: {
+                        showTryOn = false
+                        showPackages = true
+                    },
+                    onOpenOrders: {
+                        LoginGate.enter(session: session, pending: $pendingLogin) {
+                            showTryOn = false
+                            showOrders = true
+                        }
+                    },
+                    onOpenProfile: {
+                        showTryOn = false
+                        showProfile = true
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
@@ -190,6 +213,30 @@ struct RunwayHomeView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showProfile)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                showPackages = true
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                showTryOn = true
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                showOrders = true
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                showProfile = true
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
     }
 
@@ -272,7 +319,7 @@ struct RunwayHomeView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档未写明，按钮先留着，不跳转。数字跟已加入的项目数量一致。
+                    showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")
