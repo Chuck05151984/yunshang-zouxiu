@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// 收货地址。从「我的」里的「收货地址」进入。左上角返回回到「我的」。
-/// 列表按已确认的设计图显示两条示例。不接服务端，不接地图，也不做删除。
-/// 设计图没有编辑页和新增页。点「编辑」或「新增地址」留在这一页，不跳到别的页。
+/// 刚打开按已确认的设计图显示两条示例。点「编辑」打开编辑地址，带上这一条。
+/// 点「新增地址」打开新增地址，内容为空。改动只在这次打开应用里留着。
+/// 不接服务端，不接地图。列表上没有删除，删除在编辑页。
 /// 右上角预约单打开预约单，数字是当前已加入的项数。刚打开是 0。
 /// 这一页不另加登录。底部五项当前是「我的」。
 struct ShippingAddressView: View {
@@ -13,10 +14,13 @@ struct ShippingAddressView: View {
     var onOpenPackages: () -> Void
     var onOpenOrders: () -> Void
 
+    @Environment(\.sessionShippingAddresses) private var sessionShippingAddresses
+
     @State private var addresses: [ShippingAddress]?
     @State private var loadFailed = false
     @State private var showTryOn = false
     @State private var showReservationCart = false
+    @State private var editor: AddressEditor?
 
     init(
         client: GuestDataAccessing,
@@ -93,14 +97,98 @@ struct ShippingAddressView: View {
                 onBack()
             }
         )
+        .overlay {
+            if let editor {
+                addressForm(editor)
+                    .id(editor.id)
+                    .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: editor)
         .task {
             await load()
         }
     }
 
+    private func addressForm(_ editor: AddressEditor) -> AddressFormView {
+        let current = shownAddresses ?? []
+        switch editor {
+        case .edit(let address):
+            return AddressFormView(
+                mode: .edit(address),
+                otherAddressCount: current.filter { $0.id != address.id }.count,
+                client: client,
+                draft: draft,
+                onBack: { self.editor = nil },
+                onSave: { contact, line, delivery, isDefault in
+                    save(editingID: address.id, contact: contact, line: line, delivery: delivery, isDefault: isDefault)
+                },
+                onDelete: { remove(id: address.id) },
+                onGoHome: onGoHome,
+                onOpenPackages: onOpenPackages,
+                onOpenOrders: onOpenOrders,
+                onOpenProfile: onBack
+            )
+        case .add:
+            return AddressFormView(
+                mode: .add,
+                otherAddressCount: current.count,
+                client: client,
+                draft: draft,
+                onBack: { self.editor = nil },
+                onSave: { contact, line, delivery, isDefault in
+                    save(editingID: nil, contact: contact, line: line, delivery: delivery, isDefault: isDefault)
+                },
+                onGoHome: onGoHome,
+                onOpenPackages: onOpenPackages,
+                onOpenOrders: onOpenOrders,
+                onOpenProfile: onBack
+            )
+        }
+    }
+
+    private func currentAddresses() -> [ShippingAddress] {
+        sessionShippingAddresses.addresses ?? addresses ?? []
+    }
+
+    private func save(
+        editingID: String?,
+        contact: String,
+        line: String,
+        delivery: DeliveryMethod,
+        isDefault: Bool
+    ) {
+        guard ShippingAddressEdits.emptyNotice(contact: contact, address: line) == nil else { return }
+        sessionShippingAddresses.addresses = ShippingAddressEdits.saved(
+            list: currentAddresses(),
+            editingID: editingID,
+            contactName: contact,
+            addressLine: line,
+            delivery: delivery,
+            isDefault: isDefault
+        )
+        editor = nil
+    }
+
+    private func remove(id: String) {
+        sessionShippingAddresses.addresses = ShippingAddressEdits.deleted(
+            list: currentAddresses(),
+            id: id
+        )
+        editor = nil
+    }
+
+    /// 这次改过就用改过的。没改过用刚加载的示例。空数组是都删光了，不再退回示例。
+    private var shownAddresses: [ShippingAddress]? {
+        if let edited = sessionShippingAddresses.addresses {
+            return edited
+        }
+        return addresses
+    }
+
     @ViewBuilder
     private var middle: some View {
-        if let addresses {
+        if let addresses = shownAddresses {
             VStack(spacing: 0) {
                 header(count: addresses.count)
                 ScrollView {
@@ -244,7 +332,9 @@ struct ShippingAddressView: View {
 
                 Spacer(minLength: 12)
 
-                Button(action: stayHere) {
+                Button {
+                    editor = .edit(address)
+                } label: {
                     Text("编辑")
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.hint)
@@ -253,7 +343,7 @@ struct ShippingAddressView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("编辑\(address.addressLine)")
-                .accessibilityHint("这一版不打开编辑页")
+                .accessibilityHint("打开编辑地址")
             }
 
             Text(address.addressLine)
@@ -288,11 +378,10 @@ struct ShippingAddressView: View {
             .fixedSize()
     }
 
-    /// 设计图没有下一页。点了留在收货地址，不新做页面，也不跳到别的页。
-    private func stayHere() {}
-
     private var addButton: some View {
-        Button(action: stayHere) {
+        Button {
+            editor = .add
+        } label: {
             Text("新增地址")
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Color.white)
@@ -301,7 +390,7 @@ struct ShippingAddressView: View {
                 .background(Capsule().fill(Theme.buttonBlack))
         }
         .buttonStyle(.plain)
-        .accessibilityHint("这一版不打开新增页")
+        .accessibilityHint("打开新增地址")
     }
 
     private var placeholder: some View {
@@ -375,12 +464,29 @@ struct ShippingAddressView: View {
     }
 
     private func load() async {
+        if sessionShippingAddresses.addresses != nil {
+            return
+        }
         loadFailed = false
         do {
             addresses = try await client.fetchShippingAddresses()
         } catch {
             addresses = nil
             loadFailed = true
+        }
+    }
+}
+
+private enum AddressEditor: Equatable, Identifiable {
+    case edit(ShippingAddress)
+    case add
+
+    var id: String {
+        switch self {
+        case .edit(let address):
+            return "edit-\(address.id)"
+        case .add:
+            return "add"
         }
     }
 }

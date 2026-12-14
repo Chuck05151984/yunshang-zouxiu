@@ -6,7 +6,7 @@ import UIKit
 /// 「我的试妆」打开保存过的试妆，返回回到这里。缩略图仍用已验收的造型图。
 /// 「我的走秀」打开保存过的走秀，返回回到这里。缩略图仍用已验收的凤冠仪成，不改成列表里的实景。
 /// 「编辑资料」打开编辑资料。保存后，这里的昵称和头像字改成刚保存的。没保存就返回，这里不变。
-/// 「收货地址」打开收货地址，返回回到这里。
+/// 「收货地址」打开收货地址，返回回到这里。这次改过的地址个数会显示在这一行。
 /// 「联系客服」打开联系客服，返回回到这里。
 /// 昵称与手机号这一版不新做页面，点了留在这一页，也不进编辑资料。
 /// 右上角预约单打开预约单。
@@ -20,6 +20,7 @@ struct ProfileView: View {
     var onOpenOrders: () -> Void
 
     @Environment(\.sessionNickname) private var sessionNickname
+    @Environment(\.sessionShippingAddresses) private var sessionShippingAddresses
 
     @State private var profile: GuestProfile?
     @State private var addresses: [ShippingAddress]?
@@ -308,7 +309,7 @@ struct ProfileView: View {
                         .padding(.horizontal, Theme.pageInset)
                     linkRow(
                         title: "收货地址",
-                        trailing: countText(addresses.count, unit: "个地址"),
+                        trailing: countText(shownAddressCount(addresses), unit: "个地址"),
                         hint: "打开收货地址"
                     ) {
                         showShippingAddresses = true
@@ -616,6 +617,11 @@ struct ProfileView: View {
     private func shown(_ profile: GuestProfile) -> GuestProfile {
         guard let nickname = sessionNickname.nickname else { return profile }
         return GuestProfile(nickname: nickname, maskedPhone: profile.maskedPhone)
+    }
+
+    /// 这次打开应用里改过地址时，个数用改过的那一份。没改过就用刚加载的示例条数。
+    private func shownAddressCount(_ loaded: [ShippingAddress]) -> Int {
+        sessionShippingAddresses.addresses?.count ?? loaded.count
     }
 
     private func load() async {
