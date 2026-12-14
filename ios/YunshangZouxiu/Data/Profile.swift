@@ -34,9 +34,16 @@ extension EnvironmentValues {
     }
 }
 
-/// 收货地址。具体字段文档没写。「我的」只用来数有几个，不打开地址页。
+/// 收货地址。文档没写具体字段，这一页按设计图放联系人、是否默认、地址和送到哪里。
+/// 「我的」只用来数有几个。不接服务端。
 struct ShippingAddress: Identifiable, Equatable {
     let id: String
+    let contactName: String
+    /// 设计图上朱红描边的「默认」。示例里只有第一条是默认。
+    let isDefault: Bool
+    let addressLine: String
+    /// 地址下面的浅灰小字。用已有的配送方式，页面上就是「送到家里」「送到酒店」。
+    let delivery: DeliveryMethod
 }
 
 /// 「我的」上的试妆、走秀缩略图。试妆列表在「我的试妆」里，用另一组实景，不改这里的图。

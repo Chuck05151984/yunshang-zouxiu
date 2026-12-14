@@ -311,10 +311,25 @@ enum SampleData {
         maskedPhone: "138****2610"
     )
 
-    /// 只用来显示「几个地址」。地址本身的字段文档没写，这里不编具体街道。
+    /// 收货地址页的两条示例。「我的」上的个数读这一份的条数。
+    /// 联系人用订单详情设计图上的「示例联系人」。
+    /// 第一条地址用订单详情设计图上的「示例地址」，送到家里，并且是默认。
+    /// 第二条用预约下单已经在用的「示例酒店，前台代收」，送到酒店。不另编街道门牌。
     static let shippingAddresses: [ShippingAddress] = [
-        ShippingAddress(id: "address-1"),
-        ShippingAddress(id: "address-2")
+        ShippingAddress(
+            id: "address-1",
+            contactName: OrderBookingText.designContact,
+            isDefault: true,
+            addressLine: OrderBookingText.designAddress,
+            delivery: .home
+        ),
+        ShippingAddress(
+            id: "address-2",
+            contactName: OrderBookingText.designContact,
+            isDefault: false,
+            addressLine: BookingSample.address,
+            delivery: .hotel
+        )
     ]
 
     /// 「我的」上的试妆缩略图已经按造型图验收，不要改成实景，否则这一页会变样。

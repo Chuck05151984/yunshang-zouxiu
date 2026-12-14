@@ -130,7 +130,7 @@ struct BookingSubject: Equatable {
 enum BookingSample {
     static let contactName = SampleData.guestProfile.nickname
     static let maskedPhone = SampleData.guestProfile.maskedPhone
-    /// 「我的」里的地址没有街道。这一页按预约下单的设计图预填这句，客人可以改。
+    /// 预约下单设计图预填这句，客人可以改。收货地址的第二条示例也用这句。
     static let address = "示例酒店，前台代收"
 
     /// 设计图写的是 12 月 14 日。已经过去的话，就从今天起选。

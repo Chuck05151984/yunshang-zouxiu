@@ -6,7 +6,8 @@ import UIKit
 /// 「我的试妆」打开保存过的试妆，返回回到这里。缩略图仍用已验收的造型图。
 /// 「我的走秀」打开保存过的走秀，返回回到这里。缩略图仍用已验收的凤冠仪成，不改成列表里的实景。
 /// 「编辑资料」打开编辑资料。保存后，这里的昵称和头像字改成刚保存的。没保存就返回，这里不变。
-/// 昵称与手机号、收货地址、联系客服，子页面都还没设计，点了留在这一页，也不进编辑资料。
+/// 「收货地址」打开收货地址，返回回到这里。
+/// 昵称与手机号、联系客服，子页面都还没设计，点了留在这一页，也不进编辑资料。
 /// 右上角预约单打开预约单。
 /// 查看「我的」这一版不要求登录，直接显示示例用户。底部「订单」由打开这一页的地方先确认登录。
 /// 底部「试妆」不带某一套套餐，返回回到这里。
@@ -29,6 +30,7 @@ struct ProfileView: View {
     @State private var showMyRunways = false
     @State private var showMemberCenter = false
     @State private var showEditProfile = false
+    @State private var showShippingAddresses = false
     @State private var showReservationCart = false
 
     init(
@@ -169,6 +171,20 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showEditProfile)
+        .overlay {
+            if showShippingAddresses {
+                ShippingAddressView(
+                    client: client,
+                    draft: draft,
+                    onBack: { showShippingAddresses = false },
+                    onGoHome: onGoHome,
+                    onOpenPackages: onOpenPackages,
+                    onOpenOrders: onOpenOrders
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showShippingAddresses)
         .reservationCart(
             isPresented: $showReservationCart,
             draft: draft,
@@ -277,8 +293,10 @@ struct ProfileView: View {
                     linkRow(
                         title: "收货地址",
                         trailing: countText(addresses.count, unit: "个地址"),
-                        hint: "地址页还没做"
-                    )
+                        hint: "打开收货地址"
+                    ) {
+                        showShippingAddresses = true
+                    }
 
                     linkRow(
                         title: "我的试妆",
@@ -388,7 +406,8 @@ struct ProfileView: View {
 
     /// 这些行在设计图上有箭头。
     /// 「会员中心」打开会员中心。「我的试妆」打开保存过的试妆。「我的走秀」打开保存过的走秀。
-    /// 昵称与手机号、收货地址、联系客服这一版不新做，点了留在「我的」，也不进编辑资料。
+    /// 「收货地址」打开收货地址。
+    /// 昵称与手机号、联系客服这一版不新做，点了留在「我的」，也不进编辑资料。
     private func linkRow(
         title: String,
         trailing: String,
