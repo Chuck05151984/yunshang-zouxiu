@@ -18,7 +18,7 @@ struct ShippingAddress: Identifiable, Equatable {
     let id: String
 }
 
-/// 我的试妆、我的走秀在这一页上的一张缩略图。点进去的列表还没设计。
+/// 「我的」上的试妆、走秀缩略图。试妆列表在「我的试妆」里，用另一组实景，不改这里的图。
 struct ProfileThumbnail: Identifiable, Equatable {
     let id: String
     let caption: String
@@ -29,4 +29,14 @@ struct ProfileThumbnail: Identifiable, Equatable {
 struct MySavedLooks: Equatable {
     let tryOns: [ProfileThumbnail]
     let runways: [ProfileThumbnail]
+}
+
+/// 「我的试妆」里的一张已保存效果。第一版是设计图上的三张示例。
+/// 裁切按设计图的 object-position：横向、纵向都是 0 到 1。
+struct SavedTryOn: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let imageName: String
+    let cropX: Double
+    let cropY: Double
 }

@@ -5,7 +5,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// 试妆页。布局按已确认的设计图：没有底部五项导航。
-/// 右上角「我的试妆」文档没写打开哪一页，这一版不新做页面。
+/// 右上角「我的试妆」打开保存过的试妆，返回回到这一页。
 /// 没有照片时「生成试妆效果」是灰色，不能点。生成后进入结果页，效果图用示例图。
 struct TryOnView: View {
     let presetPackageID: String?
@@ -41,6 +41,7 @@ struct TryOnView: View {
     @State private var isOpeningBooking = false
     @State private var showRunway = false
     @State private var runwaySample: RunwayVideoSample?
+    @State private var showMyTryOns = false
 
     init(
         presetPackageID: String?,
@@ -189,6 +190,36 @@ struct TryOnView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showBooking)
+        .overlay {
+            if showMyTryOns {
+                MyTryOnView(
+                    client: client,
+                    draft: draft,
+                    onBack: { showMyTryOns = false },
+                    onGoHome: {
+                        showMyTryOns = false
+                        onGoHome()
+                    },
+                    onOpenPackages: {
+                        showMyTryOns = false
+                        onOpenPackages()
+                    },
+                    onOpenTryOn: {
+                        showMyTryOns = false
+                    },
+                    onOpenOrders: {
+                        showMyTryOns = false
+                        onOpenOrders()
+                    },
+                    onOpenProfile: {
+                        showMyTryOns = false
+                        onOpenProfile()
+                    }
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showMyTryOns)
     }
 
     private var canGenerate: Bool {
@@ -224,14 +255,14 @@ struct TryOnView: View {
                 Spacer()
 
                 Button {
-                    // 文档没写「我的试妆」打开哪一页，这一版不新做。
+                    showMyTryOns = true
                 } label: {
                     Text("我的试妆")
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.hint)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("这一页还没做")
+                .accessibilityHint("打开我的试妆")
             }
         }
         .padding(.horizontal, Theme.pageInset)

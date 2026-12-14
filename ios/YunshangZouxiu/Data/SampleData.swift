@@ -303,9 +303,10 @@ enum SampleData {
         ShippingAddress(id: "address-2")
     ]
 
-    /// 设计图上的试妆是三张实景：绿衣、绛衣、双人。工程里没有那些实景，按颜色用已有示例造型。
-    /// 绿衣用翠色临风，绛衣用齐胸春罗。双人没有对应照片，用窄袖晚风，三张才不会是同一件衣服。
-    /// 走秀那一张是仪式礼服，用套餐和订单里已经在用的凤冠仪成。标注仍按设计图，不改成造型自己的名字。
+    /// 「我的」上的试妆缩略图已经按造型图验收，不要改成实景，否则这一页会变样。
+    /// 绿衣用翠色临风，绛衣用齐胸春罗，双人用窄袖晚风。标注仍按设计图。
+    /// 「我的试妆」列表另用 p-basic、p-gather、p-travel，见 savedTryOns。
+    /// 走秀那一张是仪式礼服，用套餐和订单里已经在用的凤冠仪成。
     static let mySavedLooks = MySavedLooks(
         tryOns: [
             ProfileThumbnail(id: "tryon-song-elegant", caption: "宋制 · 清雅", imageName: "look-02"),
@@ -316,6 +317,35 @@ enum SampleData {
             ProfileThumbnail(id: "runway-ceremony", caption: "仪式礼服", imageName: "look-06")
         ]
     )
+
+    /// 「我的试妆」页的三张示例。说明和照片按已确认的设计图。
+    /// 宋制 · 清雅是绿衣，用已有 p-basic，竖向裁在 18%。
+    /// 明制 · 复古是绛衣，用已有 p-gather，横向 55%、竖向 16%。
+    /// 明制 · 明艳是双人合影，用已有 p-travel，竖向裁在 30%。仓库里这张就是合影，不另加一份。
+    /// 「我的」上的缩略图仍用造型图。
+    static let savedTryOns: [SavedTryOn] = [
+        SavedTryOn(
+            id: "saved-tryon-song-elegant",
+            title: "宋制 · 清雅",
+            imageName: "p-basic",
+            cropX: 0.50,
+            cropY: 0.18
+        ),
+        SavedTryOn(
+            id: "saved-tryon-ming-vintage",
+            title: "明制 · 复古",
+            imageName: "p-gather",
+            cropX: 0.55,
+            cropY: 0.16
+        ),
+        SavedTryOn(
+            id: "saved-tryon-ming-vivid",
+            title: "明制 · 明艳",
+            imageName: "p-travel",
+            cropX: 0.50,
+            cropY: 0.30
+        )
+    ]
 
     /// 会员中心的示例。浏览不要求登录，和「我的」是同一个人。
     /// 价格文档没给，等级名称也没写，这里都不编。
