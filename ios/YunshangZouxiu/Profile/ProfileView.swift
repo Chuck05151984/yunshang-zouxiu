@@ -5,7 +5,8 @@ import UIKit
 /// 资料下方是「会员中心」，点了打开会员中心，返回回到这里。浏览不要求登录。
 /// 「我的试妆」打开保存过的试妆，返回回到这里。缩略图仍用已验收的造型图。
 /// 「我的走秀」打开保存过的走秀，返回回到这里。缩略图仍用已验收的凤冠仪成，不改成列表里的实景。
-/// 编辑资料、昵称与手机号、收货地址、联系客服，子页面都还没设计，点了留在这一页。
+/// 「编辑资料」打开编辑资料。保存后，这里的昵称和头像字改成刚保存的。没保存就返回，这里不变。
+/// 昵称与手机号、收货地址、联系客服，子页面都还没设计，点了留在这一页，也不进编辑资料。
 /// 右上角预约单打开预约单。
 /// 查看「我的」这一版不要求登录，直接显示示例用户。底部「订单」由打开这一页的地方先确认登录。
 /// 底部「试妆」不带某一套套餐，返回回到这里。
@@ -16,6 +17,8 @@ struct ProfileView: View {
     var onOpenPackages: () -> Void
     var onOpenOrders: () -> Void
 
+    @Environment(\.sessionNickname) private var sessionNickname
+
     @State private var profile: GuestProfile?
     @State private var addresses: [ShippingAddress]?
     @State private var looks: MySavedLooks?
@@ -25,6 +28,7 @@ struct ProfileView: View {
     @State private var showMyTryOns = false
     @State private var showMyRunways = false
     @State private var showMemberCenter = false
+    @State private var showEditProfile = false
     @State private var showReservationCart = false
 
     init(
@@ -146,6 +150,25 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showMyRunways)
+        .overlay {
+            if showEditProfile, let profile {
+                EditProfileView(
+                    profile: shown(profile),
+                    client: client,
+                    draft: draft,
+                    onBack: { showEditProfile = false },
+                    onSave: { nickname in
+                        sessionNickname.nickname = nickname
+                        showEditProfile = false
+                    },
+                    onGoHome: onGoHome,
+                    onOpenPackages: onOpenPackages,
+                    onOpenOrders: onOpenOrders
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showEditProfile)
         .reservationCart(
             isPresented: $showReservationCart,
             draft: draft,
@@ -220,9 +243,10 @@ struct ProfileView: View {
     @ViewBuilder
     private var content: some View {
         if let profile, let addresses, let looks, let membership {
+            let shownProfile = shown(profile)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header(profile)
+                    header(shownProfile)
                         .padding(.top, 12)
 
                     linkRow(
@@ -243,7 +267,7 @@ struct ProfileView: View {
 
                     linkRow(
                         title: "昵称与手机号",
-                        trailing: profile.nickname,
+                        trailing: shownProfile.nickname,
                         hint: "资料页还没做"
                     )
                     Rectangle()
@@ -332,7 +356,7 @@ struct ProfileView: View {
             Spacer(minLength: 12)
 
             Button {
-                // 编辑资料的页面还没设计，这一版不新做。
+                showEditProfile = true
             } label: {
                 Text("编辑资料")
                     .font(Theme.pingfang(13))
@@ -348,7 +372,7 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .fixedSize(horizontal: true, vertical: false)
-            .accessibilityHint("资料页还没做")
+            .accessibilityHint("打开编辑资料")
         }
         .padding(.horizontal, Theme.pageInset)
     }
@@ -364,7 +388,7 @@ struct ProfileView: View {
 
     /// 这些行在设计图上有箭头。
     /// 「会员中心」打开会员中心。「我的试妆」打开保存过的试妆。「我的走秀」打开保存过的走秀。
-    /// 其余子页面文档没写，这一版不新做，点了留在「我的」。
+    /// 昵称与手机号、收货地址、联系客服这一版不新做，点了留在「我的」，也不进编辑资料。
     private func linkRow(
         title: String,
         trailing: String,
@@ -548,6 +572,13 @@ struct ProfileView: View {
         case .profile:
             return "当前页面"
         }
+    }
+
+    /// 这次打开应用里保存过昵称时，盖住示例「林晚」。头像字仍是昵称的第一个字。
+    /// 手机号不改。没保存过就仍是拉下来的示例。
+    private func shown(_ profile: GuestProfile) -> GuestProfile {
+        guard let nickname = sessionNickname.nickname else { return profile }
+        return GuestProfile(nickname: nickname, maskedPhone: profile.maskedPhone)
     }
 
     private func load() async {
