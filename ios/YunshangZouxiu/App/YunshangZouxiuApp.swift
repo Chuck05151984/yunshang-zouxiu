@@ -6,12 +6,15 @@ struct YunshangZouxiuApp: App {
     @State private var session = GuestSession()
     /// 编辑资料保存的昵称。关掉应用就回到示例「林晚」。
     @State private var sessionNickname = SessionNickname()
+    /// 收货地址的编辑、新增和删除。关掉应用就回到原来的两条示例。
+    @State private var sessionShippingAddresses = SessionShippingAddresses()
 
     var body: some Scene {
         WindowGroup {
             RunwayHomeView()
                 .environment(\.guestSession, session)
                 .environment(\.sessionNickname, sessionNickname)
+                .environment(\.sessionShippingAddresses, sessionShippingAddresses)
         }
     }
 }
