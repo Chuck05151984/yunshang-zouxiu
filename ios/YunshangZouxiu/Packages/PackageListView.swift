@@ -3,7 +3,7 @@ import UIKit
 
 /// 套餐列表。从首页菜单「套餐」进来，左上角返回或底部「走秀」回到首页。
 /// 点卡片或「查看」打开这一套的详情。底部「试妆」打开试妆页，返回回到列表。
-/// 底部「订单」未登录时先打开登录页，登录后进入我的订单。底部「我的」不要求登录。预约单仍不新开页面。
+/// 底部「订单」未登录时先打开登录页，登录后进入我的订单。底部「我的」不要求登录。右上角预约单打开预约单。
 struct PackageListView: View {
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -16,6 +16,7 @@ struct PackageListView: View {
     @State private var showTryOn = false
     @State private var showOrders = false
     @State private var showProfile = false
+    @State private var showReservationCart = false
     @Environment(\.guestSession) private var session
     @State private var pendingLogin: PendingLogin?
 
@@ -45,7 +46,8 @@ struct PackageListView: View {
                     client: client,
                     draft: draft,
                     onBack: { self.openedPackageID = nil },
-                    onGoHome: onBack
+                    onGoHome: onBack,
+                    onOpenPackages: { self.openedPackageID = nil }
                 )
                 .transition(.move(edge: .trailing))
             }
@@ -58,7 +60,18 @@ struct PackageListView: View {
                     client: client,
                     draft: draft,
                     onBack: { showTryOn = false },
-                    onGoHome: onBack
+                    onGoHome: onBack,
+                    onOpenPackages: { showTryOn = false },
+                    onOpenOrders: {
+                        LoginGate.enter(session: session, pending: $pendingLogin) {
+                            showTryOn = false
+                            showOrders = true
+                        }
+                    },
+                    onOpenProfile: {
+                        showTryOn = false
+                        showProfile = true
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
@@ -94,6 +107,30 @@ struct PackageListView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showProfile)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onBack()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                showTryOn = true
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                showOrders = true
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                showProfile = true
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
         .task(id: filter) {
             await load()
@@ -136,7 +173,7 @@ struct PackageListView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                    showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")

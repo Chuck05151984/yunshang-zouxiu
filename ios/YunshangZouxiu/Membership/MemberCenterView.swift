@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 会员中心。从「我的」资料下方的「会员中心」进入。左上角返回回到「我的」。
-/// 浏览这一版不要求登录。预约单不跳转。
+/// 浏览这一版不要求登录。右上角预约单打开预约单。
 /// 「开通」和「续费会员」按设计图显示。文档没写第一版怎么开通或续费，点了不跳转，不接支付，也不改会员状态。
 /// 方案价格和等级名称文档没给，页面上不写。
 /// 底部五项里「我的」是当前项。
@@ -16,6 +16,7 @@ struct MemberCenterView: View {
     @State private var membership: MembershipCenter?
     @State private var loadFailed = false
     @State private var showTryOn = false
+    @State private var showReservationCart = false
 
     init(
         client: GuestDataAccessing,
@@ -49,12 +50,49 @@ struct MemberCenterView: View {
                     client: client,
                     draft: draft,
                     onBack: { showTryOn = false },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showTryOn = false
+                        onOpenPackages()
+                    },
+                    onOpenOrders: {
+                        showTryOn = false
+                        onOpenOrders()
+                    },
+                    onOpenProfile: {
+                        showTryOn = false
+                        onBack()
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showTryOn)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                showTryOn = true
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                onOpenOrders()
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                onBack()
+            }
+        )
         .task {
             await load()
         }
@@ -127,7 +165,7 @@ struct MemberCenterView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                    showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// 我的订单。设计图没有返回，所以这里不加返回。
-/// 预约单点了不打开新页面。点一笔订单也不打开新页面，设计图和文档都没有订单详情。
+/// 右上角预约单打开预约单。点一笔订单也不打开新页面，设计图和文档都没有订单详情。
 /// 看自己的订单要先登录。打开这一页的入口已经拦过。
 /// 这次打开应用里提交的预约排在原来的三笔示例上面。
 /// 底部「我的」打开我的。
@@ -17,6 +17,7 @@ struct OrdersView: View {
     @State private var orders: [GuestOrder]?
     @State private var loadFailed = false
     @State private var showTryOn = false
+    @State private var showReservationCart = false
 
     init(
         client: GuestDataAccessing,
@@ -52,12 +53,45 @@ struct OrdersView: View {
                     client: client,
                     draft: draft,
                     onBack: { showTryOn = false },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showTryOn = false
+                        onOpenPackages()
+                    },
+                    onOpenOrders: { showTryOn = false },
+                    onOpenProfile: {
+                        showTryOn = false
+                        onOpenProfile()
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showTryOn)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                showTryOn = true
+            },
+            onOpenOrders: {
+                showReservationCart = false
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                onOpenProfile()
+            }
+        )
         .task {
             await load()
         }
@@ -95,7 +129,7 @@ struct OrdersView: View {
             Spacer(minLength: 12)
 
             Button {
-                // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                showReservationCart = true
             } label: {
                 HStack(spacing: 6) {
                     Text("预约单")

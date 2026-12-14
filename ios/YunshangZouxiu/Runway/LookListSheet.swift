@@ -9,6 +9,7 @@ struct LookListSheet: View {
     let look: RunwayLook
     let client: GuestDataAccessing
     let draft: ReservationDraft
+    var onOpenPackages: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var content: LookListContent?
@@ -77,6 +78,10 @@ struct LookListSheet: View {
                     onGoHome: {
                         closeLookListAfterBooking = true
                         showBooking = false
+                    },
+                    onOpenPackages: {
+                        showBooking = false
+                        onOpenPackages()
                     }
                 )
             }
@@ -322,6 +327,7 @@ private struct LookListPill: View {
     LookListSheet(
         look: SampleData.homeRunwayLooks[1],
         client: SampleGuestDataAccess(),
-        draft: ReservationDraft()
+        draft: ReservationDraft(),
+        onOpenPackages: {}
     )
 }
