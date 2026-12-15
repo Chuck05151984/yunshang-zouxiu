@@ -395,7 +395,8 @@ enum SampleData {
     /// 会员中心的示例。浏览不要求登录，和「我的」是同一个人。
     /// 价格文档没给，等级名称也没写，这里都不编。
     /// 有效期按设计图写成一整句，短横线前后有空格，不做日期计算。
-    /// 当前方案是月卡。季卡在页面上显示「开通」，点了也不改这里。
+    /// 当前方案是月卡。季卡在页面上显示「开通」。
+    /// 这份示例不跟着开通或续费改。页面把改动记在 SessionMembership。
     static let membershipCenter = MembershipCenter(
         nickname: guestProfile.nickname,
         validityLabel: "12月1日 \u{2013} 12月31日",

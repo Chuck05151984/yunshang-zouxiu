@@ -103,7 +103,7 @@ protocol GuestDataAccessing {
 
     /// 获取会员中心。浏览这一版不要求登录，直接返回示例。
     /// 方案价格文档没给，等级名称也没写，这里都不返回。
-    /// 开通和续费第一版怎么处理文档没写，这个方法不改会员状态。
+    /// 这个方法只返回示例，不改会员状态。开通和续费记在 SessionMembership。
     func fetchMembershipCenter() async throws -> MembershipCenter
 
     /// 提交预约。按约定要登录后才能提交。点「提交订单」时，页面会先确认登录。
