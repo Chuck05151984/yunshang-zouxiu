@@ -32,8 +32,7 @@ func TestHealthOnlyConfirmsStartup(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	router := gin.New()
-	router.GET("/health", health(db))
+	router := newRouter(db)
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, req)
