@@ -1,4 +1,4 @@
-// 云裳走秀服务端骨架。这一步只负责启动、建立 SQLite，并装入套餐、造型、合作地点的示例数据。
+// 云裳走秀服务端。启动、建立 SQLite、装入示例数据，并提供获取首页走秀造型。
 package main
 
 import (
@@ -65,16 +65,23 @@ func main() {
 		port = "8080"
 	}
 	gin.SetMode(gin.ReleaseMode)
+	router := newRouter(db)
+
+	addr := "127.0.0.1:" + port
+	log.Printf("服务已启动：http://%s/health", addr)
+	log.Printf("获取首页走秀造型：http://%s%s", addr, homeLooksPath)
+	if err := router.Run(addr); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func newRouter(db *sql.DB) *gin.Engine {
 	router := gin.New()
 	router.Use(gin.Recovery())
 	_ = router.SetTrustedProxies(nil)
 	router.GET("/health", health(db))
-
-	addr := "127.0.0.1:" + port
-	log.Printf("服务已启动：http://%s/health", addr)
-	if err := router.Run(addr); err != nil {
-		log.Fatal(err)
-	}
+	router.GET(homeLooksPath, homeLooks(db))
+	return router
 }
 
 func health(db *sql.DB) gin.HandlerFunc {
