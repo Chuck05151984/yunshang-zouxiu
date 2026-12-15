@@ -79,6 +79,7 @@ enum SampleData {
     /// 仪式专区设计图上的三行。起步价都读上面的「仪式礼服」，不另写 1,680。
     /// 照片是设计图里的三张，不替换首页和套餐正在用的造型图。
     /// 缩略图 92×112。竖直裁切按设计图：婚服 28%，成人礼 8%，节日 18%。
+    /// 三行「查看」都打开这一套仪式礼服，不另做详情。
     static let ceremonyOfferings: [CeremonyOffering] = [
         CeremonyOffering(
             id: "ceremony-wedding",
@@ -89,7 +90,7 @@ enum SampleData {
             startingPrice: ceremonyStartingPrice,
             imageName: "p-rite",
             imageFocusY: 0.28,
-            packageID: "package-ceremony"
+            packageID: CeremonyOffering.sharedPackageID
         ),
         CeremonyOffering(
             id: "ceremony-coming-of-age",
@@ -100,7 +101,7 @@ enum SampleData {
             startingPrice: ceremonyStartingPrice,
             imageName: "model-red",
             imageFocusY: 0.08,
-            packageID: nil
+            packageID: CeremonyOffering.sharedPackageID
         ),
         CeremonyOffering(
             id: "ceremony-festival",
@@ -111,13 +112,13 @@ enum SampleData {
             startingPrice: ceremonyStartingPrice,
             imageName: "r5",
             imageFocusY: 0.18,
-            packageID: nil
+            packageID: CeremonyOffering.sharedPackageID
         )
     ]
 
     /// 成人礼和节日的示例价，跟仪式礼服是同一个数。
     private static var ceremonyStartingPrice: Int {
-        experiencePackages.first { $0.id == "package-ceremony" }?.startingPrice ?? 0
+        experiencePackages.first { $0.id == CeremonyOffering.sharedPackageID }?.startingPrice ?? 0
     }
 
     /// 合作地点。三个城市各三行，都是示例名称，不是真实店名。
