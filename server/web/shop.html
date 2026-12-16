@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>已录入的衣服 · 云裳走秀</title>
-  <link rel="stylesheet" href="/后台/静态/admin.css">
+  <link rel="stylesheet" {{attr "href" .Links.CSS}}>
 </head>
 <body>
   {{template "topbar" .}}
@@ -12,7 +12,7 @@
     <aside class="sidebar">
       <p class="side-label">选择店铺</p>
       {{range .Shops}}
-      <a class="shop-card{{if and $.Current (eq .ID $.Current.ID)}} is-current{{end}}" href="/后台/店铺/{{.ID}}"{{if and $.Current (eq .ID $.Current.ID)}} aria-current="page"{{end}}>
+      <a class="shop-card{{if and $.Current (eq .ID $.Current.ID)}} is-current{{end}}" {{attr "href" (print $.Links.ShopPrefix .ID)}}{{if and $.Current (eq .ID $.Current.ID)}} aria-current="page"{{end}}>
         <h2>{{.Name}}</h2>
         <p>已录入 {{.GarmentCount}} 件衣服</p>
         {{if and $.Current (eq .ID $.Current.ID)}}<span class="badge">当前店铺</span>{{end}}
@@ -57,7 +57,7 @@
             {{if .Garments}}
             {{range .Garments}}
             <tr>
-              <td><img class="thumb" src="{{.Photo}}" alt="{{.Name}}"></td>
+              <td><img class="thumb" {{attr "src" .Photo}} alt="{{.Name}}"></td>
               <td>{{.Name}}</td>
               <td>{{.Dynasty}}</td>
               <td>{{.Color}}</td>
@@ -90,7 +90,7 @@
     </div>
     <p class="sub">写下这家租赁店的名称。</p>
     {{if .ShopError}}<p class="form-error">{{.ShopError}}</p>{{end}}
-    <form method="post" action="/后台/店铺">
+    <form method="post" {{attr "action" .Links.CreateShop}}>
       <input type="hidden" name="当前店铺" value="{{if .Current}}{{.Current.ID}}{{end}}">
       <label class="box-field">
         <span>店铺名称</span>
@@ -113,7 +113,7 @@
       <button type="button" class="close" data-close aria-label="关闭">×</button>
     </div>
     {{if .GarmentError}}<p class="form-error">{{.GarmentError}}</p>{{end}}
-    <form method="post" enctype="multipart/form-data" action="/后台/店铺/{{.Current.ID}}/衣服">
+    <form method="post" enctype="multipart/form-data" {{attr "action" (print .Links.ShopPrefix .Current.ID .Links.Garment)}}>
       <div class="garment-grid">
         <div class="photo-col">
           <div class="photo-frame">

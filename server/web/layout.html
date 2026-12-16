@@ -1,6 +1,6 @@
 {{define "topbar"}}
 <header class="topbar">
-  <a class="brand" href="/后台">
+  <a class="brand" {{attr "href" .Links.Home}}>
     <span class="logo" aria-hidden="true">云</span>
     <span class="brand-name">云裳走秀</span>
     <span class="brand-split" aria-hidden="true"></span>
@@ -9,7 +9,7 @@
   {{if .LoggedIn}}
   <div class="top-actions">
     <span class="logged-in">已登录</span>
-    <form method="post" action="/后台/退出">
+    <form method="post" {{attr "action" .Links.Logout}}>
       <input type="hidden" name="页面" value="1">
       <button type="submit" class="ghost small">退出</button>
     </form>
