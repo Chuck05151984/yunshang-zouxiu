@@ -30,6 +30,9 @@ func main() {
 	if err := os.MkdirAll(filepath.Join(root, "storage", "videos"), 0o755); err != nil {
 		log.Fatal(err)
 	}
+	if err := os.MkdirAll(filepath.Join(root, "storage", "clothing"), 0o755); err != nil {
+		log.Fatal(err)
+	}
 
 	db, err := store.Open(dbPath)
 	if err != nil {
@@ -45,19 +48,22 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	if err := seed.CopySampleGarmentPhotos(file, samplePath, filepath.Join(root, "storage")); err != nil {
+		log.Fatal(err)
+	}
 	counts, err := countRows(db)
 	if err != nil {
 		log.Fatal(err)
 	}
 	log.Printf("数据库文件：%s", dbPath)
 	log.Printf("示例数据：%s", samplePath)
-	log.Printf("库里现有：套餐 %d，可选加项 %d，造型 %d，造型项目 %d，合作地点 %d，景点 %d，地点可约套餐 %d",
-		counts.packages, counts.addOns, counts.looks, counts.lookItems, counts.partners, counts.spots, counts.links)
+	log.Printf("库里现有：套餐 %d，可选加项 %d，造型 %d，造型项目 %d，合作地点 %d，景点 %d，地点可约套餐 %d，租赁店 %d，衣服 %d",
+		counts.packages, counts.addOns, counts.looks, counts.lookItems, counts.partners, counts.spots, counts.links, counts.shops, counts.garments)
 	if written.Total() == 0 {
 		log.Printf("这一次没有新写入。已有的行保持原样，没有重复插入。")
 	} else {
-		log.Printf("这一次新写入：套餐 %d，可选加项 %d，造型 %d，造型项目 %d，合作地点 %d，景点 %d，地点可约套餐 %d",
-			written.Packages, written.AddOns, written.Looks, written.LookItems, written.Partners, written.PartnerSpots, written.PartnerPackages)
+		log.Printf("这一次新写入：套餐 %d，可选加项 %d，造型 %d，造型项目 %d，合作地点 %d，景点 %d，地点可约套餐 %d，租赁店 %d，衣服 %d",
+			written.Packages, written.AddOns, written.Looks, written.LookItems, written.Partners, written.PartnerSpots, written.PartnerPackages, written.Shops, written.Garments)
 	}
 
 	port := os.Getenv("PORT")
@@ -65,23 +71,19 @@ func main() {
 		port = "8080"
 	}
 	gin.SetMode(gin.ReleaseMode)
-	router := newRouter(db)
+	router := newRouterAt(db, filepath.Join(root, "storage"))
 
 	addr := "127.0.0.1:" + port
 	log.Printf("服务已启动：http://%s/health", addr)
 	log.Printf("获取首页走秀造型：http://%s%s", addr, homeLooksPath)
+	log.Printf("后台登录：http://%s/后台/登录", addr)
 	if err := router.Run(addr); err != nil {
 		log.Fatal(err)
 	}
 }
 
 func newRouter(db *sql.DB) *gin.Engine {
-	router := gin.New()
-	router.Use(gin.Recovery())
-	_ = router.SetTrustedProxies(nil)
-	router.GET("/health", health(db))
-	router.GET(homeLooksPath, homeLooks(db))
-	return router
+	return newRouterAt(db, "")
 }
 
 func health(db *sql.DB) gin.HandlerFunc {
@@ -102,6 +104,8 @@ type rowCounts struct {
 	partners  int
 	spots     int
 	links     int
+	shops     int
+	garments  int
 }
 
 func countRows(db *sql.DB) (rowCounts, error) {
@@ -113,9 +117,11 @@ func countRows(db *sql.DB) (rowCounts, error) {
 		(SELECT COUNT(*) FROM look_items),
 		(SELECT COUNT(*) FROM partners),
 		(SELECT COUNT(*) FROM partner_spots),
-		(SELECT COUNT(*) FROM partner_packages)`).Scan(
+		(SELECT COUNT(*) FROM partner_packages),
+		(SELECT COUNT(*) FROM rental_shops),
+		(SELECT COUNT(*) FROM rental_garments)`).Scan(
 		&counts.packages, &counts.addOns, &counts.looks, &counts.lookItems,
-		&counts.partners, &counts.spots, &counts.links,
+		&counts.partners, &counts.spots, &counts.links, &counts.shops, &counts.garments,
 	)
 	if err != nil {
 		return rowCounts{}, fmt.Errorf("统计示例数据: %w", err)

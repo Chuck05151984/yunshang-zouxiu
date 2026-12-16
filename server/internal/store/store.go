@@ -10,8 +10,9 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-// 这一步只建套餐、造型、合作地点／合作方，以及它们自己的明细。
+// 套餐、造型、合作地点／合作方，以及后台录入的租赁店和衣服。
 // 预约、订单、会员、剧集、客人都不建表。
+// 没有迁移版本表。表只在不存在时创建，已有表启动时不改结构。
 var schema = []string{
 	`CREATE TABLE IF NOT EXISTS packages (
 		id TEXT PRIMARY KEY,
@@ -91,6 +92,28 @@ var schema = []string{
 		package_id TEXT NOT NULL REFERENCES packages(id),
 		sort_order INTEGER NOT NULL,
 		PRIMARY KEY (partner_id, package_id)
+	)`,
+	// 后台录入的租赁店。名称唯一，避免同一家店被录两次。
+	`CREATE TABLE IF NOT EXISTS rental_shops (
+		id TEXT PRIMARY KEY,
+		name TEXT NOT NULL UNIQUE,
+		created_at TEXT NOT NULL
+	)`,
+	// 这家店已录入的衣服。照片文件名只是 storage/clothing 下的文件名，不是任意路径。
+	// 朝代款式由录入时检查，只允许唐制、宋制、明制、仪式。
+	`CREATE TABLE IF NOT EXISTS rental_garments (
+		id TEXT PRIMARY KEY,
+		shop_id TEXT NOT NULL REFERENCES rental_shops(id),
+		name TEXT NOT NULL,
+		dynasty TEXT NOT NULL,
+		color TEXT NOT NULL,
+		pattern TEXT NOT NULL,
+		accessories TEXT NOT NULL,
+		clothing_price_yuan INTEGER NOT NULL,
+		hair_price_yuan INTEGER NOT NULL,
+		makeup_price_yuan INTEGER NOT NULL,
+		photo_file TEXT NOT NULL,
+		created_at TEXT NOT NULL
 	)`,
 }
 
