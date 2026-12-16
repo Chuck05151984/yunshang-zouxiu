@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -21,6 +22,15 @@ import (
 	"github.com/Chuck05151984/yunshang-zouxiu/server/internal/store"
 	"github.com/gin-gonic/gin"
 )
+
+func TestMain(m *testing.M) {
+	// 原有后台测试走本机示例账号。正式账号的行为在 admin_auth_test.go 里单独设置环境变量。
+	_ = os.Setenv("YUNSHANG_ENV", "local")
+	_ = os.Unsetenv("YUNSHANG_PRODUCTION")
+	_ = os.Unsetenv("YUNSHANG_ADMIN_ACCOUNT")
+	_ = os.Unsetenv("YUNSHANG_ADMIN_PASSWORD")
+	os.Exit(m.Run())
+}
 
 func TestAdminRequiresLoginAndKeepsPublicRoutes(t *testing.T) {
 	gin.SetMode(gin.TestMode)
