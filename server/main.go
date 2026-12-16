@@ -78,7 +78,7 @@ func main() {
 	log.Printf("服务已启动：http://%s/health", addr)
 	log.Printf("获取首页走秀造型：http://%s%s", addr, homeLooksPath)
 	log.Printf("隐私政策：http://%s/privacy/", addr)
-	log.Printf("后台登录：http://%s/后台/登录", addr)
+	log.Printf("后台登录：http://%s/admin/login", addr)
 	if err := router.Run(addr); err != nil {
 		log.Fatal(err)
 	}

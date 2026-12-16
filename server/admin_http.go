@@ -6,7 +6,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -50,6 +49,33 @@ func (a *serverApp) router() *gin.Engine {
 	router.GET("/privacy/", a.privacy)
 	router.GET("/privacy/index.html", a.privacy)
 
+	a.mountAdmin(router, true)
+	a.mountAdmin(router, false)
+	return router
+}
+
+func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
+	if english {
+		router.GET("/admin/static/admin.css", a.adminCSS)
+		router.GET("/admin/login", a.loginPage)
+		router.POST("/admin/login", a.login)
+		router.POST("/admin/logout", a.logout)
+
+		api := router.Group("/admin", a.requireAPI)
+		api.GET("/rental-shops", a.listShopsAPI)
+		api.POST("/rental-shops", a.createShopAPI)
+		api.GET("/rental-shops/:id/garments", a.listGarmentsAPI)
+		api.POST("/rental-shops/:id/garments", a.createGarmentAPI)
+		api.GET("/garment-photos/:id", a.garmentPhoto)
+
+		pages := router.Group("/admin", a.requirePage)
+		pages.GET("", a.shopPage)
+		pages.GET("/shops/:id", a.shopPage)
+		pages.POST("/shops", a.createShopPage)
+		pages.POST("/shops/:id/garments", a.createGarmentPage)
+		return
+	}
+
 	router.GET("/后台/静态/admin.css", a.adminCSS)
 	router.GET("/后台/登录", a.loginPage)
 	router.POST("/后台/登录", a.login)
@@ -67,7 +93,6 @@ func (a *serverApp) router() *gin.Engine {
 	pages.GET("/店铺/:id", a.shopPage)
 	pages.POST("/店铺", a.createShopPage)
 	pages.POST("/店铺/:id/衣服", a.createGarmentPage)
-	return router
 }
 
 func (a *serverApp) requireAPI(c *gin.Context) {
@@ -80,7 +105,7 @@ func (a *serverApp) requireAPI(c *gin.Context) {
 
 func (a *serverApp) requirePage(c *gin.Context) {
 	if !a.sessions.valid(tokenFrom(c)) {
-		c.Redirect(http.StatusFound, "/后台/登录")
+		c.Redirect(http.StatusFound, adminPathsFrom(c).loginURL())
 		c.Abort()
 		return
 	}
@@ -116,14 +141,14 @@ func (a *serverApp) login(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"登录结果": "已登录", "后台登录信息": token})
 		return
 	}
-	c.Redirect(http.StatusSeeOther, "/后台")
+	c.Redirect(http.StatusSeeOther, adminPathsFrom(c).homeURL())
 }
 
 func (a *serverApp) logout(c *gin.Context) {
 	a.sessions.end(tokenFrom(c))
 	clearAdminCookie(c)
 	if c.PostForm("页面") == "1" {
-		c.Redirect(http.StatusSeeOther, "/后台/登录")
+		c.Redirect(http.StatusSeeOther, adminPathsFrom(c).loginURL())
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"登录结果": "已退出"})
@@ -170,7 +195,7 @@ func (a *serverApp) createShopAPI(c *gin.Context) {
 }
 
 func (a *serverApp) listGarmentsAPI(c *gin.Context) {
-	garments, err := listRentalGarments(c.Request.Context(), a.db, c.Param("id"))
+	garments, err := listRentalGarments(c.Request.Context(), a.db, c.Param("id"), adminPathsFrom(c).photoPrefix())
 	if err != nil {
 		writeAPIError(c, err)
 		return
@@ -188,7 +213,7 @@ func (a *serverApp) createGarmentAPI(c *gin.Context) {
 		writeAPIError(c, err)
 		return
 	}
-	garment, err := saveRentalGarment(c.Request.Context(), a.db, a.storage, c.Param("id"), in, photo)
+	garment, err := saveRentalGarment(c.Request.Context(), a.db, a.storage, c.Param("id"), in, photo, adminPathsFrom(c).photoPrefix())
 	if err != nil {
 		writeAPIError(c, err)
 		return
@@ -350,7 +375,7 @@ func (a *serverApp) createShopPage(c *gin.Context) {
 		}, status)
 		return
 	}
-	c.Redirect(http.StatusSeeOther, "/后台/店铺/"+url.PathEscape(shop.ID))
+	c.Redirect(http.StatusSeeOther, adminPathsFrom(c).shopURL(shop.ID))
 }
 
 func (a *serverApp) createGarmentPage(c *gin.Context) {
@@ -361,12 +386,12 @@ func (a *serverApp) createGarmentPage(c *gin.Context) {
 		a.renderShop(c, id, shopFormState{OpenGarment: true, GarmentError: hint, Draft: draft}, status)
 		return
 	}
-	if _, err := saveRentalGarment(c.Request.Context(), a.db, a.storage, id, in, photo); err != nil {
+	if _, err := saveRentalGarment(c.Request.Context(), a.db, a.storage, id, in, photo, adminPathsFrom(c).photoPrefix()); err != nil {
 		hint, status := explainAdmin(err)
 		a.renderShop(c, id, shopFormState{OpenGarment: true, GarmentError: hint, Draft: draft}, status)
 		return
 	}
-	c.Redirect(http.StatusSeeOther, "/后台/店铺/"+url.PathEscape(id))
+	c.Redirect(http.StatusSeeOther, adminPathsFrom(c).shopURL(id))
 }
 
 func explainAdmin(err error) (string, int) {

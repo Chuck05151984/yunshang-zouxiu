@@ -6,7 +6,6 @@ import (
 	"html/template"
 	"log"
 	"net/http"
-	"net/url"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -17,6 +16,7 @@ var webFS embed.FS
 
 var adminTemplates = template.Must(template.New("admin").Funcs(template.FuncMap{
 	"yuan": func(n int) string { return "¥" + strconv.Itoa(n) },
+	"attr": rawAttr,
 }).ParseFS(webFS, "web/layout.html", "web/login.html", "web/shop.html"))
 
 const adminFailureHTML = `<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><title>后台暂时不可用</title><p>暂时完不成这个操作。请稍后再打开后台。</p>`
@@ -27,6 +27,7 @@ type loginPageData struct {
 	Account     string
 	Placeholder string
 	Note        string
+	Links       adminLinks
 }
 
 type dynastyChoice struct {
@@ -45,6 +46,7 @@ type shopFormState struct {
 
 type shopPageData struct {
 	LoggedIn     bool
+	Links        adminLinks
 	Shops        []rentalShop
 	Current      *rentalShop
 	Missing      bool
@@ -69,7 +71,7 @@ func (a *serverApp) adminCSS(c *gin.Context) {
 
 func (a *serverApp) loginPage(c *gin.Context) {
 	if a.sessions.valid(tokenFrom(c)) {
-		c.Redirect(http.StatusFound, "/后台")
+		c.Redirect(http.StatusFound, adminPathsFrom(c).homeURL())
 		return
 	}
 	a.renderLogin(c, http.StatusOK, "", "")
@@ -78,17 +80,18 @@ func (a *serverApp) loginPage(c *gin.Context) {
 func (a *serverApp) renderLogin(c *gin.Context, status int, msg, account string) {
 	c.Header("Cache-Control", "no-store")
 	c.Status(status)
-	if err := adminTemplates.ExecuteTemplate(c.Writer, "login.html", a.loginPageData(msg, account)); err != nil {
+	if err := adminTemplates.ExecuteTemplate(c.Writer, "login.html", a.loginPageData(adminPathsFrom(c), msg, account)); err != nil {
 		log.Printf("渲染登录页失败: %v", err)
 	}
 }
 
-func (a *serverApp) loginPageData(msg, account string) loginPageData {
+func (a *serverApp) loginPageData(paths adminPaths, msg, account string) loginPageData {
 	data := loginPageData{
 		Error:       msg,
 		Account:     account,
 		Placeholder: "请输入账号",
 		Note:        "请使用运营账号登录",
+		Links:       paths.links(),
 	}
 	if !a.auth.ready {
 		data.Note = "后台暂未开放。请先在服务器上设置运营账号和密码。"
@@ -110,7 +113,7 @@ func (a *serverApp) shopPage(c *gin.Context) {
 			return
 		}
 		if len(shops) > 0 {
-			c.Redirect(http.StatusFound, "/后台/店铺/"+url.PathEscape(shops[0].ID))
+			c.Redirect(http.StatusFound, adminPathsFrom(c).shopURL(shops[0].ID))
 			return
 		}
 	}
@@ -118,7 +121,7 @@ func (a *serverApp) shopPage(c *gin.Context) {
 }
 
 func (a *serverApp) renderShop(c *gin.Context, shopID string, state shopFormState, status int) {
-	data, loaded, err := a.loadShopPage(c.Request.Context(), shopID, state)
+	data, loaded, err := a.loadShopPage(c.Request.Context(), shopID, state, adminPathsFrom(c))
 	if err != nil {
 		writePageFailure(c, err)
 		return
@@ -133,13 +136,14 @@ func (a *serverApp) renderShop(c *gin.Context, shopID string, state shopFormStat
 	}
 }
 
-func (a *serverApp) loadShopPage(ctx context.Context, shopID string, state shopFormState) (shopPageData, int, error) {
+func (a *serverApp) loadShopPage(ctx context.Context, shopID string, state shopFormState, paths adminPaths) (shopPageData, int, error) {
 	shops, err := listRentalShops(ctx, a.db)
 	if err != nil {
 		return shopPageData{}, http.StatusInternalServerError, err
 	}
 	data := shopPageData{
 		LoggedIn:     true,
+		Links:        paths.links(),
 		Shops:        shops,
 		Draft:        state.Draft,
 		GarmentError: state.GarmentError,
@@ -171,7 +175,7 @@ func (a *serverApp) loadShopPage(ctx context.Context, shopID string, state shopF
 		return data, http.StatusNotFound, nil
 	}
 	data.Current = &current
-	garments, err := listRentalGarments(ctx, a.db, shopID)
+	garments, err := listRentalGarments(ctx, a.db, shopID, paths.photoPrefix())
 	if err != nil {
 		return shopPageData{}, http.StatusInternalServerError, err
 	}
