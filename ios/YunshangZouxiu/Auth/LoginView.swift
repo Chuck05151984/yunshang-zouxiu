@@ -143,7 +143,7 @@ struct LoginView: View {
             .padding(.bottom, 12)
             hairline
 
-            Text("第一版使用示例验证码，不会发送真实短信。")
+            Text("获取验证码不会发送短信。")
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)
