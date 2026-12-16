@@ -5,18 +5,43 @@ package seed
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
 // File 是 sample/sample.json 的形状。键用简体中文，方便以后整份替换。
 type File struct {
-	Note     string    `json:"说明"`
-	AddOns   []AddOn   `json:"可选加项"`
-	Packages []Package `json:"套餐"`
-	Looks    []Look    `json:"造型"`
-	Places   []Place   `json:"合作地点"`
+	Note     string       `json:"说明"`
+	AddOns   []AddOn      `json:"可选加项"`
+	Packages []Package    `json:"套餐"`
+	Looks    []Look       `json:"造型"`
+	Places   []Place      `json:"合作地点"`
+	Shops    []RentalShop `json:"租赁店"`
+}
+
+// RentalShop 是后台示例里的租赁店。不是真实店家。
+type RentalShop struct {
+	ID       string          `json:"编号"`
+	Name     string          `json:"名称"`
+	Garments []SampleGarment `json:"衣服"`
+}
+
+// SampleGarment 是一家示例店里已经录入的衣服。
+// 照片是 sample/clothing 下的文件名。服装价格在一套有两件服装时，是这两件相加。
+type SampleGarment struct {
+	ID            string `json:"编号"`
+	Name          string `json:"名称"`
+	Dynasty       string `json:"朝代款式"`
+	Color         string `json:"颜色"`
+	Pattern       string `json:"纹样"`
+	Accessories   string `json:"配饰"`
+	ClothingPrice int    `json:"服装价格"`
+	HairPrice     int    `json:"发型价格"`
+	MakeupPrice   int    `json:"妆造价格"`
+	Photo         string `json:"照片"`
 }
 
 type AddOn struct {
@@ -100,10 +125,12 @@ type Result struct {
 	Partners        int
 	PartnerSpots    int
 	PartnerPackages int
+	Shops           int
+	Garments        int
 }
 
 func (r Result) Total() int {
-	return r.Packages + r.AddOns + r.Looks + r.LookItems + r.Partners + r.PartnerSpots + r.PartnerPackages
+	return r.Packages + r.AddOns + r.Looks + r.LookItems + r.Partners + r.PartnerSpots + r.PartnerPackages + r.Shops + r.Garments
 }
 
 var (
@@ -251,6 +278,44 @@ func Apply(db *sql.DB, file File) (Result, error) {
 			}
 			if inserted {
 				result.PartnerPackages++
+			}
+		}
+	}
+	shopSeq := 0
+	for _, shop := range file.Shops {
+		owner, err := shopNameOwner(tx, shop.Name)
+		if err != nil {
+			return Result{}, err
+		}
+		if owner != "" && owner != shop.ID {
+			return Result{}, fmt.Errorf("示例租赁店 %s 的名称已被其他店铺占用", shop.Name)
+		}
+		shopSeq++
+		inserted, err := insert(tx, `INSERT OR IGNORE INTO rental_shops (
+			id, name, created_at
+		) VALUES (?, ?, ?)`, shop.ID, shop.Name, sampleTime(shopSeq))
+		if err != nil {
+			return Result{}, fmt.Errorf("写入租赁店 %s: %w", shop.Name, err)
+		}
+		if inserted {
+			result.Shops++
+		}
+		for _, garment := range shop.Garments {
+			shopSeq++
+			inserted, err := insert(tx, `INSERT OR IGNORE INTO rental_garments (
+				id, shop_id, name, dynasty, color, pattern, accessories,
+				clothing_price_yuan, hair_price_yuan, makeup_price_yuan,
+				photo_file, created_at
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				garment.ID, shop.ID, garment.Name, garment.Dynasty, garment.Color, garment.Pattern, garment.Accessories,
+				garment.ClothingPrice, garment.HairPrice, garment.MakeupPrice,
+				sampleGarmentFile(garment), sampleTime(shopSeq),
+			)
+			if err != nil {
+				return Result{}, fmt.Errorf("写入衣服 %s: %w", garment.Name, err)
+			}
+			if inserted {
+				result.Garments++
 			}
 		}
 	}
@@ -407,7 +472,72 @@ func (file File) validate() error {
 			}
 		}
 	}
+	if err := file.validateShops(seen); err != nil {
+		return err
+	}
 	return nil
+}
+
+func (file File) validateShops(seen map[string]bool) error {
+	names := map[string]bool{}
+	for _, shop := range file.Shops {
+		if err := requireID("租赁店", shop.ID, shop.Name, seen); err != nil {
+			return err
+		}
+		if err := requireText("租赁店", shop.ID, "名称", shop.Name); err != nil {
+			return err
+		}
+		if names[shop.Name] {
+			return fmt.Errorf("租赁店名称 %s 重复", shop.Name)
+		}
+		names[shop.Name] = true
+		for _, garment := range shop.Garments {
+			if err := requireID("衣服", garment.ID, garment.Name, seen); err != nil {
+				return err
+			}
+			if err := requireText("衣服", garment.Name, "名称", garment.Name); err != nil {
+				return err
+			}
+			if !lookCategories[garment.Dynasty] {
+				return fmt.Errorf("衣服 %s 的朝代款式 %q 不在已定名称里", garment.Name, garment.Dynasty)
+			}
+			if err := requireText("衣服", garment.Name, "颜色", garment.Color); err != nil {
+				return err
+			}
+			if err := requireText("衣服", garment.Name, "纹样", garment.Pattern); err != nil {
+				return err
+			}
+			if err := requireText("衣服", garment.Name, "配饰", garment.Accessories); err != nil {
+				return err
+			}
+			if garment.ClothingPrice < 0 || garment.HairPrice < 0 || garment.MakeupPrice < 0 {
+				return fmt.Errorf("衣服 %s 的价格不能是负数", garment.Name)
+			}
+			if err := requireText("衣服", garment.Name, "照片", garment.Photo); err != nil {
+				return err
+			}
+			if filepath.Base(garment.Photo) != garment.Photo || strings.Contains(garment.Photo, "..") {
+				return fmt.Errorf("衣服 %s 的照片文件名不正确", garment.Name)
+			}
+		}
+	}
+	return nil
+}
+
+func shopNameOwner(tx *sql.Tx, name string) (string, error) {
+	var id string
+	err := tx.QueryRow(`SELECT id FROM rental_shops WHERE name = ?`, name).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("查找租赁店 %s: %w", name, err)
+	}
+	return id, nil
+}
+
+func sampleTime(seq int) string {
+	return fmt.Sprintf("2000-01-01T00:00:00.%09dZ", seq)
 }
 
 func requireID(kind, id, name string, seen map[string]bool) error {
