@@ -175,4 +175,12 @@ final class SessionMembership {
         lock.unlock()
         return current.withCurrentPlan(planName, validityLabel: validityLabel)
     }
+
+    /// 丢掉这次打开应用里确认过的开通或续费。下次打开会员中心仍是示例。
+    func clear() {
+        lock.lock()
+        planName = nil
+        validityLabel = nil
+        lock.unlock()
+    }
 }

@@ -9,6 +9,12 @@ import UIKit
 /// 保存后，这里的昵称、头像字，以及「昵称与手机号」右边的昵称，改成刚保存的。没保存就返回，这里不变。
 /// 「收货地址」打开收货地址，返回回到这里。这次改过的地址个数会显示在这一行。
 /// 「联系客服」打开联系客服，返回回到这里。
+/// 「联系客服」下面是「账号」，一行朱红色的「注销账号」。点了从底部弹出确认。
+/// 点「取消」、点变暗的地方，或把顶部灰条向下拖，只关掉确认层，什么都不清。
+/// 点「确认注销」后，清掉这次打开应用里的登录、保存过的昵称、改过的收货地址、会员开通或续费、这次提交的预约，以及预约单里还没提交的项目。
+/// 「我的」变成未登录：头像是「未」，名字是「未登录」，下面提示「账号已注销」。会员中心、个人信息、试妆、走秀和注销账号都不再显示。
+/// 「去登录」打开手机号登录。登录成功回到这里，重新显示资料。没登录就返回，仍停在未登录的「我的」。
+/// 还没确认过注销时，没登录也仍显示示例用户，和原来一样。
 /// 右上角预约单打开预约单。
 /// 查看「我的」这一版不要求登录，直接显示示例用户。底部「订单」由打开这一页的地方先确认登录。
 /// 底部「试妆」不带某一套套餐，返回回到这里。
@@ -19,6 +25,7 @@ struct ProfileView: View {
     var onOpenPackages: () -> Void
     var onOpenOrders: () -> Void
 
+    @Environment(\.guestSession) private var session
     @Environment(\.sessionNickname) private var sessionNickname
     @Environment(\.sessionShippingAddresses) private var sessionShippingAddresses
 
@@ -35,6 +42,8 @@ struct ProfileView: View {
     @State private var showShippingAddresses = false
     @State private var showContactSupport = false
     @State private var showReservationCart = false
+    @State private var showDeleteConfirm = false
+    @State private var pendingLogin: PendingLogin?
 
     init(
         client: GuestDataAccessing,
@@ -226,6 +235,26 @@ struct ProfileView: View {
                 showReservationCart = false
             }
         )
+        .overlay {
+            ZStack(alignment: .bottom) {
+                if showDeleteConfirm {
+                    Color.black.opacity(0.4)
+                        .ignoresSafeArea()
+                        .contentShape(Rectangle())
+                        .onTapGesture { showDeleteConfirm = false }
+                        .transition(.opacity)
+                        .accessibilityHidden(true)
+                    DeleteAccountConfirmCover(
+                        onConfirm: { confirmDeleteAccount() },
+                        onCancel: { showDeleteConfirm = false }
+                    )
+                    .transition(.move(edge: .bottom))
+                }
+            }
+            .allowsHitTesting(showDeleteConfirm)
+            .animation(.easeInOut(duration: 0.28), value: showDeleteConfirm)
+        }
+        .loginCover(pending: $pendingLogin, client: client)
         .task {
             await load()
         }
@@ -275,7 +304,9 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var content: some View {
-        if let profile, let addresses, let looks, let membership {
+        if session.didDeleteAccount {
+            loggedOutContent
+        } else if let profile, let addresses, let looks, let membership {
             let shownProfile = shown(profile)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -352,8 +383,10 @@ struct ProfileView: View {
                     ) {
                         showContactSupport = true
                     }
+
+                    accountSection
                 }
-                .padding(.bottom, 8)
+                .padding(.bottom, 16)
             }
             .scrollIndicators(.hidden)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -533,6 +566,137 @@ struct ProfileView: View {
         .background(Theme.placeholder)
     }
 
+    /// 确认注销之后的「我的」。帮助和联系客服还在，底部导航不变。
+    private var loggedOutContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                loggedOutHeader
+                    .padding(.top, 12)
+                Text("账号已注销")
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Theme.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 14)
+                    .background(Theme.placeholder)
+                    .padding(.horizontal, Theme.pageInset)
+                    .padding(.top, 20)
+                    .accessibilityAddTraits(.isStaticText)
+
+                sectionTitle("帮助")
+                    .padding(.top, 22)
+                linkRow(
+                    title: "联系客服",
+                    trailing: "工作日 9:00–18:00",
+                    hint: "打开联系客服"
+                ) {
+                    showContactSupport = true
+                }
+                Rectangle()
+                    .fill(Theme.line)
+                    .frame(height: 1)
+                    .padding(.horizontal, Theme.pageInset)
+            }
+            .padding(.bottom, 16)
+        }
+        .scrollIndicators(.hidden)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var loggedOutHeader: some View {
+        HStack(alignment: .center, spacing: 14) {
+            Circle()
+                .fill(Theme.line)
+                .frame(width: 68, height: 68)
+                .overlay {
+                    Text("未")
+                        .font(Theme.songti(26))
+                        .foregroundStyle(Theme.title)
+                }
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("未登录")
+                    .font(Theme.songti(22))
+                    .foregroundStyle(Theme.title)
+                    .lineLimit(1)
+                Text("登录后可以查看资料和保存的内容")
+                    .font(Theme.pingfang(12))
+                    .foregroundStyle(Theme.hint)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            Button {
+                pendingLogin = PendingLogin(resume: {})
+            } label: {
+                Text("去登录")
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Color.white)
+                    .lineLimit(1)
+                    .padding(.horizontal, 16)
+                    .frame(height: 36)
+                    .background(Capsule().fill(Theme.buttonBlack))
+            }
+            .buttonStyle(.plain)
+            .layoutPriority(1)
+            .accessibilityHint("打开手机号登录")
+        }
+        .padding(.horizontal, Theme.pageInset)
+    }
+
+    /// 联系客服下面的「账号」。确认注销之后不再显示，也不做「退出登录」。
+    private var accountSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle()
+                .fill(Theme.line)
+                .frame(height: 1)
+                .padding(.horizontal, Theme.pageInset)
+            sectionTitle("账号")
+                .padding(.top, 14)
+            Button {
+                showDeleteConfirm = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text("注销账号")
+                        .font(Theme.pingfang(16))
+                        .foregroundStyle(Theme.accent)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .regular))
+                        .foregroundStyle(Theme.hint)
+                }
+                .padding(.horizontal, Theme.pageInset)
+                .padding(.vertical, 15)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("打开确认注销")
+            Rectangle()
+                .fill(Theme.line)
+                .frame(height: 1)
+                .padding(.horizontal, Theme.pageInset)
+        }
+    }
+
+    /// 清掉这次打开应用里属于这个账号的内容，然后「我的」变成未登录。
+    /// 试妆和走秀的示例没有另一份内存记录，这里不改示例。页面在未登录时先不显示，再次登录后示例会重新出现。
+    /// 还开着的试妆照片和预约下单填写，由那两页自己丢掉。
+    private func confirmDeleteAccount() {
+        guard !session.didDeleteAccount else { return }
+        session.deleteAccount()
+        sessionNickname.nickname = nil
+        sessionShippingAddresses.addresses = nil
+        SessionMembership.shared.clear()
+        SubmittedReservations.clear()
+        draft.clear()
+        showReservationCart = false
+        showDeleteConfirm = false
+    }
+
     private var placeholder: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 14) {
@@ -644,6 +808,99 @@ struct ProfileView: View {
             membership = nil
             loadFailed = true
         }
+    }
+}
+
+/// 从底部弹出的注销确认。点「取消」、点变暗的地方，或把灰条向下拖，都不清资料。
+private struct DeleteAccountConfirmCover: View {
+    var onConfirm: () -> Void
+    var onCancel: () -> Void
+
+    var body: some View {
+        sheet
+            .accessibilityAddTraits(.isModal)
+    }
+
+    private var sheet: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            handle
+            Text("账号")
+                .font(Theme.pingfang(13))
+                .foregroundStyle(Theme.hint)
+            Text("确认注销账号")
+                .font(Theme.songti(26))
+                .foregroundStyle(Theme.title)
+                .padding(.top, 8)
+                .accessibilityAddTraits(.isHeader)
+            Text("注销后，这个账号在应用里的资料会被清除，包括昵称、收货地址、保存的试妆和走秀、会员记录，以及这次提交的预约。注销后不能恢复。")
+                .font(Theme.pingfang(15))
+                .foregroundStyle(Theme.body)
+                .lineSpacing(5)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 18)
+            Text("第一版的资料只保存在这次打开应用期间。")
+                .font(Theme.pingfang(12))
+                .foregroundStyle(Theme.hint)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+
+            Button(action: onConfirm) {
+                Text("确认注销")
+                    .font(Theme.pingfang(16))
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(Capsule().fill(Theme.buttonBlack))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 22)
+            .accessibilityHint("清除这次打开应用期间的登录和资料")
+
+            Button(action: onCancel) {
+                Text("取消")
+                    .font(Theme.pingfang(16))
+                    .foregroundStyle(Theme.title)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(Capsule().fill(Theme.background))
+                    .overlay {
+                        Capsule().stroke(Theme.hint, lineWidth: 1)
+                    }
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 12)
+            .accessibilityHint("不清除资料")
+        }
+        .padding(.horizontal, Theme.pageInset)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .background {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Theme.background)
+                .ignoresSafeArea(edges: .bottom)
+                .onTapGesture {}
+        }
+    }
+
+    /// 设计图顶部的灰色横条。向下拖一下，和点「取消」一样。
+    private var handle: some View {
+        Capsule()
+            .fill(Theme.hint.opacity(0.45))
+            .frame(width: 36, height: 5)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
+            .padding(.bottom, 14)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 20)
+                    .onEnded { value in
+                        if value.translation.height > 48 {
+                            onCancel()
+                        }
+                    }
+            )
+            .accessibilityHidden(true)
     }
 }
 

@@ -174,6 +174,11 @@ struct BookingOrderView: View {
                 notice = "这套已约满，暂时不能预约"
             }
         }
+        .onChange(of: session.didDeleteAccount) { _, deleted in
+            if deleted {
+                discardEnteredDetails()
+            }
+        }
     }
 
     private enum Field: Hashable {
@@ -573,6 +578,22 @@ struct BookingOrderView: View {
         case .profile:
             return "打开我的"
         }
+    }
+
+    /// 注销之后，这一页如果还开着，把这次填写的联系人、电话、地址和提交提示清掉。
+    /// 回到刚打开时的示例。不关掉这一页，也不改这一页原来的样子。
+    private func discardEnteredDetails() {
+        date = BookingSample.defaultDate()
+        timeSlot = .morning
+        size = .m
+        delivery = .hotel
+        contactName = BookingSample.contactName
+        phone = BookingSample.maskedPhone
+        address = BookingSample.address
+        showDatePicker = false
+        focusedField = nil
+        isSubmitting = false
+        notice = subject.isFullyBooked ? "这套已约满，暂时不能预约" : nil
     }
 
     /// 联系人和手机号跟「我的」用同一份示例。客人已经改过联系人时，不再盖掉。
