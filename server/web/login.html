@@ -15,7 +15,7 @@
     <form method="post" action="/后台/登录">
       <label class="line-field">
         <span>账号</span>
-        <input name="账号" value="{{.Account}}" placeholder="请输入示例账号" autocomplete="username" required>
+        <input name="账号" value="{{.Account}}" placeholder="{{.Placeholder}}" autocomplete="username" required>
       </label>
       <label class="line-field">
         <span>密码</span>
@@ -24,7 +24,7 @@
       {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
       <button type="submit" class="primary block">登录</button>
     </form>
-    <p class="login-note">第一版使用示例账号</p>
+    <p class="login-note">{{.Note}}</p>
   </main>
 </body>
 </html>

@@ -1,0 +1,32 @@
+[Unit]
+Description=云裳走秀服务
+After=network.target
+
+[Service]
+Type=simple
+User=yunshang
+Group=yunshang
+WorkingDirectory=/opt/yunshang-zouxiu
+ExecStart=/opt/yunshang-zouxiu/yunshang-zouxiu
+Restart=on-failure
+RestartSec=5
+
+# 正式服务器。这个开关优先于 YUNSHANG_ENV。
+# 账号文件里不要写 YUNSHANG_ENV，也不要写 YUNSHANG_PRODUCTION。
+Environment=YUNSHANG_ENV=production
+Environment=YUNSHANG_PRODUCTION=1
+Environment=PORT=8080
+Environment=YUNSHANG_DB=/var/lib/yunshang-zouxiu/yunshang.sqlite
+Environment=YUNSHANG_STORAGE=/var/lib/yunshang-zouxiu/storage
+Environment=YUNSHANG_SAMPLE=/opt/yunshang-zouxiu/sample/sample.json
+
+# 运营账号和密码只放在服务器上的这个文件里，不要写进本文件，也不要提交到仓库。
+# 文件里只放两行：YUNSHANG_ADMIN_ACCOUNT 和 YUNSHANG_ADMIN_PASSWORD。
+EnvironmentFile=-/etc/yunshang-zouxiu/admin.env
+
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

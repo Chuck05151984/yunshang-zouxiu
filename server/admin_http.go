@@ -18,13 +18,18 @@ type serverApp struct {
 	db       *sql.DB
 	storage  string
 	sessions *sessions
+	auth     adminCredentials
 }
 
-func newApp(db *sql.DB, storageDir string) *serverApp {
-	return &serverApp{db: db, storage: storageDir, sessions: newSessions()}
+func newApp(db *sql.DB, storageDir string, auth adminCredentials) *serverApp {
+	return &serverApp{db: db, storage: storageDir, sessions: newSessions(), auth: auth}
 }
 
 func newRouterAt(db *sql.DB, storageDir string) *gin.Engine {
+	return newRouterWithAuth(db, storageDir, loadAdminCredentials())
+}
+
+func newRouterWithAuth(db *sql.DB, storageDir string, auth adminCredentials) *gin.Engine {
 	if storageDir == "" {
 		dir, err := os.MkdirTemp("", "yunshang-admin-")
 		if err != nil {
@@ -32,7 +37,7 @@ func newRouterAt(db *sql.DB, storageDir string) *gin.Engine {
 		}
 		storageDir = dir
 	}
-	return newApp(db, storageDir).router()
+	return newApp(db, storageDir, auth).router()
 }
 
 func (a *serverApp) router() *gin.Engine {
@@ -41,6 +46,9 @@ func (a *serverApp) router() *gin.Engine {
 	_ = router.SetTrustedProxies(nil)
 	router.GET("/health", health(a.db))
 	router.GET(homeLooksPath, homeLooks(a.db))
+	router.GET("/privacy", a.privacy)
+	router.GET("/privacy/", a.privacy)
+	router.GET("/privacy/index.html", a.privacy)
 
 	router.GET("/后台/静态/admin.css", a.adminCSS)
 	router.GET("/后台/登录", a.loginPage)
@@ -81,12 +89,16 @@ func (a *serverApp) requirePage(c *gin.Context) {
 
 func (a *serverApp) login(c *gin.Context) {
 	account, password, asJSON := readCredentials(c)
-	if !exampleCredentials(account, password) {
+	if !a.auth.matches(account, password) {
+		hint := "账号或密码不正确"
+		if !a.auth.ready {
+			hint = "后台登录还没有设置"
+		}
 		if asJSON {
-			c.JSON(http.StatusUnauthorized, gin.H{"提示": "账号或密码不正确"})
+			c.JSON(http.StatusUnauthorized, gin.H{"提示": hint})
 			return
 		}
-		a.renderLogin(c, http.StatusUnauthorized, "账号或密码不正确", account)
+		a.renderLogin(c, http.StatusUnauthorized, hint, account)
 		return
 	}
 	token, err := a.sessions.start()

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/Chuck05151984/yunshang-zouxiu/server/internal/seed"
 	"github.com/Chuck05151984/yunshang-zouxiu/server/internal/store"
@@ -21,17 +22,14 @@ func main() {
 		log.Fatal(err)
 	}
 	dbPath := resolveDB(root)
-	if err := os.MkdirAll(filepath.Join(root, "storage", "photos"), 0o755); err != nil {
+	storageDir, err := resolveStorage(root)
+	if err != nil {
 		log.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(root, "storage", "effects"), 0o755); err != nil {
-		log.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(root, "storage", "videos"), 0o755); err != nil {
-		log.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(root, "storage", "clothing"), 0o755); err != nil {
-		log.Fatal(err)
+	for _, sub := range []string{"photos", "effects", "videos", "clothing"} {
+		if err := os.MkdirAll(filepath.Join(storageDir, sub), 0o755); err != nil {
+			log.Fatal(err)
+		}
 	}
 
 	db, err := store.Open(dbPath)
@@ -48,7 +46,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if err := seed.CopySampleGarmentPhotos(file, samplePath, filepath.Join(root, "storage")); err != nil {
+	if err := seed.CopySampleGarmentPhotos(file, samplePath, storageDir); err != nil {
 		log.Fatal(err)
 	}
 	counts, err := countRows(db)
@@ -56,6 +54,7 @@ func main() {
 		log.Fatal(err)
 	}
 	log.Printf("数据库文件：%s", dbPath)
+	log.Printf("衣服照片目录：%s", filepath.Join(storageDir, "clothing"))
 	log.Printf("示例数据：%s", samplePath)
 	log.Printf("库里现有：套餐 %d，可选加项 %d，造型 %d，造型项目 %d，合作地点 %d，景点 %d，地点可约套餐 %d，租赁店 %d，衣服 %d",
 		counts.packages, counts.addOns, counts.looks, counts.lookItems, counts.partners, counts.spots, counts.links, counts.shops, counts.garments)
@@ -71,11 +70,14 @@ func main() {
 		port = "8080"
 	}
 	gin.SetMode(gin.ReleaseMode)
-	router := newRouterAt(db, filepath.Join(root, "storage"))
+	auth := loadAdminCredentials()
+	logAdminCredentials(auth)
+	router := newRouterWithAuth(db, storageDir, auth)
 
 	addr := "127.0.0.1:" + port
 	log.Printf("服务已启动：http://%s/health", addr)
 	log.Printf("获取首页走秀造型：http://%s%s", addr, homeLooksPath)
+	log.Printf("隐私政策：http://%s/privacy/", addr)
 	log.Printf("后台登录：http://%s/后台/登录", addr)
 	if err := router.Run(addr); err != nil {
 		log.Fatal(err)
@@ -175,4 +177,17 @@ func resolveDB(root string) string {
 		return abs
 	}
 	return filepath.Join(root, "data", "yunshang.sqlite")
+}
+
+// resolveStorage 决定照片目录。正式服务器用 YUNSHANG_STORAGE 指到固定位置。
+// 不设置时仍放在示例数据旁边的 storage，和原来的本机启动方式一样。
+func resolveStorage(root string) (string, error) {
+	if given := strings.TrimSpace(os.Getenv("YUNSHANG_STORAGE")); given != "" {
+		abs, err := filepath.Abs(given)
+		if err != nil {
+			return "", err
+		}
+		return abs, nil
+	}
+	return filepath.Join(root, "storage"), nil
 }

@@ -22,9 +22,11 @@ var adminTemplates = template.Must(template.New("admin").Funcs(template.FuncMap{
 const adminFailureHTML = `<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><title>后台暂时不可用</title><p>暂时完不成这个操作。请稍后再打开后台。</p>`
 
 type loginPageData struct {
-	LoggedIn bool
-	Error    string
-	Account  string
+	LoggedIn    bool
+	Error       string
+	Account     string
+	Placeholder string
+	Note        string
 }
 
 type dynastyChoice struct {
@@ -76,9 +78,27 @@ func (a *serverApp) loginPage(c *gin.Context) {
 func (a *serverApp) renderLogin(c *gin.Context, status int, msg, account string) {
 	c.Header("Cache-Control", "no-store")
 	c.Status(status)
-	if err := adminTemplates.ExecuteTemplate(c.Writer, "login.html", loginPageData{Error: msg, Account: account}); err != nil {
+	if err := adminTemplates.ExecuteTemplate(c.Writer, "login.html", a.loginPageData(msg, account)); err != nil {
 		log.Printf("渲染登录页失败: %v", err)
 	}
+}
+
+func (a *serverApp) loginPageData(msg, account string) loginPageData {
+	data := loginPageData{
+		Error:       msg,
+		Account:     account,
+		Placeholder: "请输入账号",
+		Note:        "请使用运营账号登录",
+	}
+	if !a.auth.ready {
+		data.Note = "后台暂未开放。请先在服务器上设置运营账号和密码。"
+		return data
+	}
+	if a.auth.example {
+		data.Placeholder = "请输入示例账号"
+		data.Note = "第一版使用示例账号"
+	}
+	return data
 }
 
 func (a *serverApp) shopPage(c *gin.Context) {
