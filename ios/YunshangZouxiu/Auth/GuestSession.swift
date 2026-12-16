@@ -8,12 +8,26 @@ final class GuestSession {
     /// 登录成功后留下的凭证。未登录时是空的。
     private(set) var login: GuestLogin?
 
+    /// 客人点过「确认注销」之后是 true。
+    /// 这时「我的」显示未登录，不再显示示例「林晚」。
+    /// 还没确认注销时，没登录也仍显示示例，和原来一样。
+    /// 再次登录成功后变回 false，「我的」重新显示资料。关掉应用就没有了。
+    private(set) var didDeleteAccount = false
+
     var isLoggedIn: Bool {
         login != nil
     }
 
     func signIn(_ login: GuestLogin) {
         self.login = login
+        didDeleteAccount = false
+    }
+
+    /// 确认注销。清掉登录凭证，并记下这次已经注销。
+    /// 昵称、地址、会员、已提交的预约和预约单由「我的」一起清。不接服务端。
+    func deleteAccount() {
+        login = nil
+        didDeleteAccount = true
     }
 }
 

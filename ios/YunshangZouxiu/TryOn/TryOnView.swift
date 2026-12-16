@@ -19,6 +19,7 @@ struct TryOnView: View {
     var onOpenOrders: () -> Void
     var onOpenProfile: () -> Void
 
+    @Environment(\.guestSession) private var session
     @State private var options: TryOnOptions?
     @State private var loadFailed = false
     @State private var selection: TryOnSelection?
@@ -100,6 +101,11 @@ struct TryOnView: View {
         .preferredColorScheme(.light)
         .task {
             await loadOptions()
+        }
+        .onChange(of: session.didDeleteAccount) { _, deleted in
+            if deleted {
+                discardUploadedTryOn()
+            }
         }
         .sheet(isPresented: $showPrivacy) {
             TryOnPrivacySheet()
@@ -697,6 +703,30 @@ struct TryOnView: View {
         let looks = (try? await client.fetchHomeRunwayLooks(category: nil)) ?? []
         bookingSubject = .tryOn(effect, looks: looks)
         showBooking = true
+    }
+
+    /// 注销之后，还留在这一页上的照片和这次生成的效果一起丢掉。
+    /// 选中的款式不动。预约下单如果还开着，不在这里关掉，由那一页自己清掉填写的内容。
+    private func discardUploadedTryOn() {
+        generateTask?.cancel()
+        generateTask = nil
+        photoToken += 1
+        preview = nil
+        acceptedJPEG = nil
+        pickerItem = nil
+        photoMessage = nil
+        generateMessage = nil
+        isCheckingPhoto = false
+        isGenerating = false
+        effects = []
+        focusEffectID = nil
+        showResult = false
+        showRunway = false
+        runwaySample = nil
+        showCamera = false
+        Task {
+            try? await client.deleteTryOnPhoto()
+        }
     }
 
     private func deletePhoto() {
