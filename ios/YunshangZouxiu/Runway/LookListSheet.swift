@@ -14,8 +14,8 @@ struct LookListSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var content: LookListContent?
     @State private var loadFailed = false
-    @State private var showBooking = false
-    @State private var bookingSubject: BookingSubject?
+    /// 预约页只由这一份内容打开。再配一个布尔开关时，第一次点「预约这套」会先打开空白页。
+    @State private var presentedBooking: PresentedBooking?
     @State private var closeLookListAfterBooking = false
 
     var body: some View {
@@ -62,29 +62,27 @@ struct LookListSheet: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(Theme.background)
         .presentationCornerRadius(22)
-        .fullScreenCover(isPresented: $showBooking, onDismiss: {
+        .fullScreenCover(item: $presentedBooking, onDismiss: {
             guard closeLookListAfterBooking else { return }
             closeLookListAfterBooking = false
             Task { @MainActor in
                 dismiss()
             }
-        }) {
-            if let bookingSubject {
-                BookingOrderView(
-                    subject: bookingSubject,
-                    client: client,
-                    draft: draft,
-                    onBack: { showBooking = false },
-                    onGoHome: {
-                        closeLookListAfterBooking = true
-                        showBooking = false
-                    },
-                    onOpenPackages: {
-                        showBooking = false
-                        onOpenPackages()
-                    }
-                )
-            }
+        }) { presented in
+            BookingOrderView(
+                subject: presented.subject,
+                client: client,
+                draft: draft,
+                onBack: { presentedBooking = nil },
+                onGoHome: {
+                    closeLookListAfterBooking = true
+                    presentedBooking = nil
+                },
+                onOpenPackages: {
+                    presentedBooking = nil
+                    onOpenPackages()
+                }
+            )
         }
     }
 
@@ -245,8 +243,7 @@ struct LookListSheet: View {
 
                 Button {
                     draft.addWholeSetIfLookAbsent(content)
-                    bookingSubject = .look(look, content: content)
-                    showBooking = true
+                    presentedBooking = PresentedBooking(subject: .look(look, content: content))
                 } label: {
                     Text("预约这套")
                         .font(Theme.pingfang(15))
@@ -277,6 +274,12 @@ struct LookListSheet: View {
             loadFailed = true
         }
     }
+}
+
+/// 一次「预约这套」。用新的标识打开全屏页，避免和上一次预约当成同一页。
+private struct PresentedBooking: Identifiable {
+    let id = UUID()
+    let subject: BookingSubject
 }
 
 private struct ItemThumbnail: View {
