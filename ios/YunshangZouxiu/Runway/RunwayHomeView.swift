@@ -16,8 +16,8 @@ struct RunwayHomeView: View {
     @State private var showTryOn = false
     @State private var showOrders = false
     @State private var showProfile = false
-    @State private var showLookList = false
     @State private var showReservationCart = false
+    /// 造型清单只由这一套造型打开。再配一个布尔开关时，系统会先把弹层画出来，第一次点开是空白页。
     @State private var listedLook: RunwayLook?
     @State private var pressWatch = PressWatch()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -49,20 +49,18 @@ struct RunwayHomeView: View {
             pressWatch.task?.cancel()
             pressWatch.task = nil
         }
-        .sheet(isPresented: $showLookList, onDismiss: {
+        .sheet(item: $listedLook, onDismiss: {
             model.resumeAfterClosingLookList()
-        }) {
-            if let listedLook {
-                LookListSheet(
-                    look: listedLook,
-                    client: client,
-                    draft: draft,
-                    onOpenPackages: {
-                        showLookList = false
-                        showPackages = true
-                    }
-                )
-            }
+        }) { look in
+            LookListSheet(
+                look: look,
+                client: client,
+                draft: draft,
+                onOpenPackages: {
+                    listedLook = nil
+                    showPackages = true
+                }
+            )
         }
         .overlay {
             if showPackages {
@@ -551,7 +549,6 @@ struct RunwayHomeView: View {
         guard let look = model.currentLook else { return }
         model.freezeForLookList()
         listedLook = look
-        showLookList = true
     }
 }
 
