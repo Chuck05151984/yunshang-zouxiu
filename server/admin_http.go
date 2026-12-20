@@ -48,6 +48,7 @@ func (a *serverApp) router() *gin.Engine {
 	router.GET("/privacy", a.privacy)
 	router.GET("/privacy/", a.privacy)
 	router.GET("/privacy/index.html", a.privacy)
+	a.mountAPI(router)
 
 	a.mountAdmin(router, true)
 	a.mountAdmin(router, false)
@@ -67,12 +68,20 @@ func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
 		api.GET("/rental-shops/:id/garments", a.listGarmentsAPI)
 		api.POST("/rental-shops/:id/garments", a.createGarmentAPI)
 		api.GET("/garment-photos/:id", a.garmentPhoto)
+		api.GET("/delivery/:id", a.adminDeliveryFile)
 
 		pages := router.Group("/admin", a.requirePage)
 		pages.GET("", a.shopPage)
 		pages.GET("/shops/:id", a.shopPage)
 		pages.POST("/shops", a.createShopPage)
 		pages.POST("/shops/:id/garments", a.createGarmentPage)
+		pages.GET("/orders", a.ordersPage)
+		pages.GET("/orders/:id", a.orderDetailPage)
+		pages.POST("/orders/:id/schedule", a.saveOrderSchedulePage)
+		pages.POST("/orders/:id/status", a.saveOrderStatusPage)
+		pages.POST("/orders/:id/delivery", a.uploadDeliveryPage)
+		pages.POST("/orders/:id/delivery/:item/delete", a.deleteDeliveryPage)
+		pages.POST("/orders/:id/deliver", a.markDeliveredPage)
 		return
 	}
 
@@ -87,12 +96,20 @@ func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
 	api.GET("/租赁店/:id/衣服", a.listGarmentsAPI)
 	api.POST("/租赁店/:id/衣服", a.createGarmentAPI)
 	api.GET("/衣服照片/:id", a.garmentPhoto)
+	api.GET("/成片/:id", a.adminDeliveryFile)
 
 	pages := router.Group("/后台", a.requirePage)
 	pages.GET("", a.shopPage)
 	pages.GET("/店铺/:id", a.shopPage)
 	pages.POST("/店铺", a.createShopPage)
 	pages.POST("/店铺/:id/衣服", a.createGarmentPage)
+	pages.GET("/预约", a.ordersPage)
+	pages.GET("/预约/:id", a.orderDetailPage)
+	pages.POST("/预约/:id/排班", a.saveOrderSchedulePage)
+	pages.POST("/预约/:id/状态", a.saveOrderStatusPage)
+	pages.POST("/预约/:id/成片", a.uploadDeliveryPage)
+	pages.POST("/预约/:id/成片/:item/删除", a.deleteDeliveryPage)
+	pages.POST("/预约/:id/交付", a.markDeliveredPage)
 }
 
 func (a *serverApp) requireAPI(c *gin.Context) {

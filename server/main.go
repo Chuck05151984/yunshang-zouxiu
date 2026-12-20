@@ -26,7 +26,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	for _, sub := range []string{"photos", "effects", "videos", "clothing"} {
+	for _, sub := range []string{"photos", "effects", "videos", "clothing", "delivery"} {
 		if err := os.MkdirAll(filepath.Join(storageDir, sub), 0o755); err != nil {
 			log.Fatal(err)
 		}
@@ -79,6 +79,8 @@ func main() {
 	log.Printf("获取首页走秀造型：http://%s%s", addr, homeLooksPath)
 	log.Printf("隐私政策：http://%s/privacy/", addr)
 	log.Printf("后台登录：http://%s/admin/login", addr)
+	log.Printf("造型列表：http://%s/api/looks", addr)
+	log.Printf("预约与排班：http://%s/admin/orders", addr)
 	if err := router.Run(addr); err != nil {
 		log.Fatal(err)
 	}

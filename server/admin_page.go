@@ -7,17 +7,24 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
 
-//go:embed web/admin.css web/login.html web/shop.html web/layout.html
+//go:embed web/admin.css web/login.html web/shop.html web/layout.html web/orders.html web/order.html
 var webFS embed.FS
 
 var adminTemplates = template.Must(template.New("admin").Funcs(template.FuncMap{
 	"yuan": func(n int) string { return "¥" + strconv.Itoa(n) },
 	"attr": rawAttr,
-}).ParseFS(webFS, "web/layout.html", "web/login.html", "web/shop.html"))
+	"deleteAction": func(paths adminLinks, orderID, itemID string) string {
+		if strings.HasPrefix(paths.Orders, "/admin/") {
+			return "/admin/orders/" + orderID + "/delivery/" + itemID + "/delete"
+		}
+		return "/后台/预约/" + orderID + "/成片/" + itemID + "/删除"
+	},
+}).ParseFS(webFS, "web/layout.html", "web/login.html", "web/shop.html", "web/orders.html", "web/order.html"))
 
 const adminFailureHTML = `<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><title>后台暂时不可用</title><p>暂时完不成这个操作。请稍后再打开后台。</p>`
 
@@ -47,6 +54,7 @@ type shopFormState struct {
 type shopPageData struct {
 	LoggedIn     bool
 	Links        adminLinks
+	Nav          string
 	Shops        []rentalShop
 	Current      *rentalShop
 	Missing      bool
@@ -144,6 +152,7 @@ func (a *serverApp) loadShopPage(ctx context.Context, shopID string, state shopF
 	data := shopPageData{
 		LoggedIn:     true,
 		Links:        paths.links(),
+		Nav:          "shops",
 		Shops:        shops,
 		Draft:        state.Draft,
 		GarmentError: state.GarmentError,

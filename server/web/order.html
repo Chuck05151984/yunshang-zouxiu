@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>预约详情 · 云裳走秀</title>
+  <link rel="stylesheet" {{attr "href" .Links.CSS}}>
+</head>
+<body>
+  {{template "topbar" .}}
+  <main class="content order-detail">
+    <p class="back-link"><a {{attr "href" .Links.Orders}}>返回预约与排班</a></p>
+    {{if .Missing}}
+    <h1>没有这笔预约</h1>
+    <p class="sub">请回到列表重新选择。</p>
+    {{else}}
+    <div class="content-head">
+      <div>
+        <h1>预约详情</h1>
+        <p class="sub">订单号 {{.Order.OrderNo}} · {{.Order.StatusLabel}}</p>
+      </div>
+      <form method="post" {{attr "action" .Actions.Deliver}}>
+        <button type="submit" class="primary">成片已交付</button>
+      </form>
+    </div>
+    {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+
+    <section class="detail-card">
+      <h2>客人与拍摄</h2>
+      <dl class="detail-grid">
+        <div><dt>姓名</dt><dd>{{.Order.GuestName}}</dd></div>
+        <div><dt>手机号</dt><dd>{{.Order.GuestPhone}}</dd></div>
+        <div><dt>造型编号</dt><dd>{{.Order.LookNumber}}</dd></div>
+        <div><dt>预约模式</dt><dd>{{.Order.BookingModeLabel}}</dd></div>
+        <div><dt>拍摄日期</dt><dd>{{.Order.ShootDate}}</dd></div>
+        <div><dt>黄金光线场次</dt><dd>{{.Order.SessionLabel}}</dd></div>
+        <div><dt>横店景点</dt><dd>{{.Order.ScenicSpot}}</dd></div>
+        <div><dt>服务方式</dt><dd>{{.Order.ServiceModeLabel}}</dd></div>
+        {{if .Order.HotelName}}
+        <div><dt>酒店名称</dt><dd>{{.Order.HotelName}}</dd></div>
+        <div><dt>房间备注</dt><dd>{{.Order.HotelRoomNote}}</dd></div>
+        {{end}}
+        <div><dt>身高</dt><dd>{{.Order.HeightCM}} 厘米</dd></div>
+        <div><dt>体重</dt><dd>{{.Order.WeightKG}} 公斤</dd></div>
+        <div><dt>服装尺码</dt><dd>{{.Order.ClothingSize}}</dd></div>
+      </dl>
+    </section>
+
+    <section class="detail-card">
+      <h2>透明价格</h2>
+      <dl class="detail-grid">
+        <div><dt>基础价格</dt><dd>{{yuan .Order.BasePrice}}</dd></div>
+        <div><dt>加项合计</dt><dd>{{yuan .Order.AddOnsTotal}}</dd></div>
+        <div><dt>总价</dt><dd>{{yuan .Order.TotalPrice}}</dd></div>
+        <div><dt>成片交付</dt><dd>{{.Order.DeliverablesSummary}}</dd></div>
+      </dl>
+      {{if .Order.AddOns}}
+      <ul class="addon-list">
+        {{range .Order.AddOns}}
+        <li>{{.Name}} · {{yuan .Price}}</li>
+        {{end}}
+      </ul>
+      {{end}}
+    </section>
+
+    <section class="detail-card">
+      <h2>确认与排班</h2>
+      <form method="post" {{attr "action" .Actions.Schedule}}>
+        <div class="form-grid">
+          <label class="box-field">
+            <span>订单状态</span>
+            <select name="状态">
+              {{range .Statuses}}
+              <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+              {{end}}
+            </select>
+          </label>
+          <label class="box-field">
+            <span>妆造工作室</span>
+            <input name="妆造工作室" value="{{.Schedule.StudioHubName}}" maxlength="40" required>
+          </label>
+          <label class="box-field span-2">
+            <span>工作室地址</span>
+            <input name="工作室地址" value="{{.Schedule.StudioHubAddress}}" maxlength="80" required>
+          </label>
+          <label class="box-field">
+            <span>合作店备注</span>
+            <input name="合作店备注" value="{{.Schedule.PartnerShopNote}}" maxlength="80">
+          </label>
+          <label class="box-field">
+            <span>妆造师备注</span>
+            <input name="妆造师备注" value="{{.Schedule.StylistNote}}" maxlength="80">
+          </label>
+          <label class="box-field span-2">
+            <span>接驳备注</span>
+            <input name="接驳备注" value="{{.Schedule.ShuttleNote}}" maxlength="80">
+          </label>
+          <label class="box-field">
+            <span>集合时间</span>
+            <input name="集合时间" value="{{.Schedule.MeetTime}}" placeholder="05:40">
+          </label>
+          <label class="box-field">
+            <span>出发时间</span>
+            <input name="出发时间" value="{{.Schedule.DepartTime}}" placeholder="06:10">
+          </label>
+          <label class="box-field">
+            <span>开拍时间</span>
+            <input name="开拍时间" value="{{.Schedule.ShootTime}}" placeholder="06:30">
+          </label>
+          <label class="box-field">
+            <span>返回时间</span>
+            <input name="返回时间" value="{{.Schedule.ReturnTime}}" placeholder="10:30">
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button type="submit" class="primary">保存排班</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="detail-card">
+      <h2>成片交付</h2>
+      <p class="sub">可上传原片底片、精修图或走秀短视频，也可以只填写外部地址。照片不超过 8MB，视频不超过 50MB。</p>
+      <form method="post" enctype="multipart/form-data" {{attr "action" .Actions.Delivery}}>
+        <div class="form-grid">
+          <label class="box-field">
+            <span>类别</span>
+            <select name="类别">
+              <option value="原片底片">原片底片</option>
+              <option value="精修图">精修图</option>
+              <option value="走秀短视频">走秀短视频</option>
+            </select>
+          </label>
+          <label class="box-field">
+            <span>标题</span>
+            <input name="标题" maxlength="40" placeholder="例如：秦王宫原片">
+          </label>
+          <label class="box-field span-2">
+            <span>说明</span>
+            <input name="说明" maxlength="80" placeholder="可选">
+          </label>
+          <div class="box-field">
+            <span>文件</span>
+            <button type="button" class="photo-pick" id="delivery-file-button">选择文件</button>
+            <p class="photo-caption" id="delivery-file-caption">还没有选择文件</p>
+            <input id="delivery-file-input" type="file" name="文件" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime">
+          </div>
+          <label class="box-field">
+            <span>外部地址</span>
+            <input name="外部地址" placeholder="https://">
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button type="submit" class="primary">保存成片</button>
+        </div>
+      </form>
+
+      <div class="album-block">
+        <h3>原片底片</h3>
+        {{if .Order.Delivery.Original}}
+        <ul class="album-list">
+          {{range .Order.Delivery.Original}}
+          <li>
+            {{if .URL}}<a {{attr "href" .URL}} target="_blank" rel="noreferrer">{{.Title}}</a>{{else}}{{.Title}}{{end}}
+            <form method="post" {{attr "action" (deleteAction $.Links $.Order.ID .ID)}}>
+              <button type="submit" class="ghost small">删除</button>
+            </form>
+          </li>
+          {{end}}
+        </ul>
+        {{else}}<p class="muted">还没有原片底片。</p>{{end}}
+
+        <h3>精修图</h3>
+        {{if .Order.Delivery.Retouched}}
+        <ul class="album-list">
+          {{range .Order.Delivery.Retouched}}
+          <li>
+            {{if .URL}}<a {{attr "href" .URL}} target="_blank" rel="noreferrer">{{.Title}}</a>{{else}}{{.Title}}{{end}}
+            <form method="post" {{attr "action" (deleteAction $.Links $.Order.ID .ID)}}>
+              <button type="submit" class="ghost small">删除</button>
+            </form>
+          </li>
+          {{end}}
+        </ul>
+        {{else}}<p class="muted">还没有精修图。</p>{{end}}
+
+        <h3>走秀短视频</h3>
+        {{if .Order.Delivery.Video}}
+        <ul class="album-list">
+          {{range .Order.Delivery.Video}}
+          <li>
+            {{if .URL}}<a {{attr "href" .URL}} target="_blank" rel="noreferrer">{{.Title}}</a>{{else}}{{.Title}}{{end}}
+            <form method="post" {{attr "action" (deleteAction $.Links $.Order.ID .ID)}}>
+              <button type="submit" class="ghost small">删除</button>
+            </form>
+          </li>
+          {{end}}
+        </ul>
+        {{else}}<p class="muted">还没有走秀短视频。</p>{{end}}
+      </div>
+    </section>
+    {{end}}
+  </main>
+  <script>
+    (function () {
+      var input = document.getElementById("delivery-file-input");
+      var button = document.getElementById("delivery-file-button");
+      var caption = document.getElementById("delivery-file-caption");
+      if (button && input) {
+        button.addEventListener("click", function () { input.click(); });
+      }
+      if (input && caption) {
+        input.addEventListener("change", function () {
+          var file = input.files && input.files[0];
+          caption.textContent = file ? file.name : "还没有选择文件";
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
