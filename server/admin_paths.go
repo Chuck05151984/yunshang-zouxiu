@@ -37,6 +37,8 @@ type adminLinks struct {
 	OrderPrefix  string
 	ShopsHome    string
 	DeliveryFile string
+	BuddyGroups  string
+	BuddyPrefix  string
 }
 
 // rawAttr 把程序自己生成的地址原样写成属性。
@@ -62,6 +64,8 @@ func (p adminPaths) links() adminLinks {
 			OrderPrefix:  "/admin/orders/",
 			ShopsHome:    "/admin",
 			DeliveryFile: "/admin/delivery/",
+			BuddyGroups:  "/admin/buddy-groups",
+			BuddyPrefix:  "/admin/buddy-groups/",
 		}
 	}
 	return adminLinks{
@@ -76,6 +80,8 @@ func (p adminPaths) links() adminLinks {
 		OrderPrefix:  "/后台/预约/",
 		ShopsHome:    "/后台",
 		DeliveryFile: "/后台/成片/",
+		BuddyGroups:  "/后台/拼团",
+		BuddyPrefix:  "/后台/拼团/",
 	}
 }
 
@@ -149,4 +155,22 @@ func (p adminPaths) deliverAction(id string) string {
 		return "/admin/orders/" + url.PathEscape(id) + "/deliver"
 	}
 	return "/后台/预约/" + url.PathEscape(id) + "/交付"
+}
+
+func (p adminPaths) buddyGroupURL(id string) string {
+	return p.links().BuddyPrefix + url.PathEscape(id)
+}
+
+func (p adminPaths) buddyScheduleAction(id string) string {
+	if p.english {
+		return "/admin/buddy-groups/" + url.PathEscape(id) + "/schedule"
+	}
+	return "/后台/拼团/" + url.PathEscape(id) + "/排班"
+}
+
+func (p adminPaths) buddyStatusAction(id string) string {
+	if p.english {
+		return "/admin/buddy-groups/" + url.PathEscape(id) + "/status"
+	}
+	return "/后台/拼团/" + url.PathEscape(id) + "/状态"
 }

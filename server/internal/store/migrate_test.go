@@ -88,11 +88,15 @@ func TestMigrateExistingDatabaseKeepsRows(t *testing.T) {
 			t.Fatalf("套餐表缺少列 %s: %v", col, err)
 		}
 	}
-	for _, table := range []string{"booking_orders", "delivery_items"} {
+	for _, table := range []string{"booking_orders", "delivery_items", "buddy_groups", "buddy_group_members", "sms_verification_codes", "user_sessions"} {
 		ok, err := TableExists(db, table)
 		if err != nil || !ok {
 			t.Fatalf("缺少表 %s: %v", table, err)
 		}
+	}
+	ok, err := HasColumn(db, "booking_orders", "buddy_group_id")
+	if err != nil || !ok {
+		t.Fatalf("预约表缺少列 buddy_group_id: %v", err)
 	}
 
 	again, err := Open(path)
@@ -100,4 +104,127 @@ func TestMigrateExistingDatabaseKeepsRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = again.Close()
+}
+
+func TestMigrateKeepsBookingOrdersAndDelivery(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "yunshang.sqlite")
+	old, err := sql.Open("sqlite", "file:"+path+"?_pragma=foreign_keys(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, stmt := range schema {
+		if _, err := old.Exec(stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := old.Exec(`INSERT INTO looks (
+		number, name, category, item_count, starting_price_yuan, image_name, package_id
+	) VALUES ('01', '齐胸春罗', '唐制', 5, 720, 'look-01', NULL)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.Exec(`CREATE TABLE booking_orders (
+		id TEXT PRIMARY KEY,
+		order_no TEXT NOT NULL UNIQUE,
+		guest_phone TEXT NOT NULL,
+		guest_name TEXT NOT NULL,
+		look_number TEXT,
+		package_id TEXT,
+		look_snapshot TEXT NOT NULL,
+		package_snapshot TEXT NOT NULL DEFAULT '',
+		booking_mode TEXT NOT NULL DEFAULT 'solo',
+		shoot_date TEXT NOT NULL,
+		session TEXT NOT NULL,
+		scenic_spot TEXT NOT NULL,
+		service_mode TEXT NOT NULL DEFAULT 'studio_hub',
+		hotel_name TEXT NOT NULL DEFAULT '',
+		hotel_room_note TEXT NOT NULL DEFAULT '',
+		height_cm INTEGER NOT NULL,
+		weight_kg INTEGER NOT NULL,
+		clothing_size TEXT NOT NULL,
+		base_price_yuan INTEGER NOT NULL,
+		addons_json TEXT NOT NULL DEFAULT '[]',
+		addons_total_yuan INTEGER NOT NULL DEFAULT 0,
+		total_price_yuan INTEGER NOT NULL,
+		deliverables_summary TEXT NOT NULL,
+		status TEXT NOT NULL DEFAULT 'pending',
+		studio_hub_name TEXT NOT NULL DEFAULT '',
+		studio_hub_address TEXT NOT NULL DEFAULT '',
+		partner_shop_note TEXT NOT NULL DEFAULT '',
+		stylist_note TEXT NOT NULL DEFAULT '',
+		shuttle_note TEXT NOT NULL DEFAULT '',
+		meet_time TEXT NOT NULL DEFAULT '',
+		depart_time TEXT NOT NULL DEFAULT '',
+		shoot_time TEXT NOT NULL DEFAULT '',
+		return_time TEXT NOT NULL DEFAULT '',
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL
+	)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.Exec(`CREATE TABLE delivery_items (
+		id TEXT PRIMARY KEY,
+		order_id TEXT NOT NULL REFERENCES booking_orders(id),
+		category TEXT NOT NULL,
+		title TEXT NOT NULL DEFAULT '',
+		caption TEXT NOT NULL DEFAULT '',
+		file_name TEXT NOT NULL DEFAULT '',
+		external_url TEXT NOT NULL DEFAULT '',
+		sort_order INTEGER NOT NULL DEFAULT 0,
+		created_at TEXT NOT NULL
+	)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.Exec(`INSERT INTO booking_orders (
+		id, order_no, guest_phone, guest_name, look_number, look_snapshot, package_snapshot,
+		booking_mode, shoot_date, session, scenic_spot, service_mode, height_cm, weight_kg, clothing_size,
+		base_price_yuan, total_price_yuan, deliverables_summary, status, created_at, updated_at
+	) VALUES (
+		'order-keep', 'YSKEEP001', '13800138000', '阿宁', '01', '{}', '{}',
+		'solo', '2026-12-25', 'morning_0630', '秦王宫', 'studio_hub', 165, 52, 'M',
+		1280, 1280, '原片底片、精修图、走秀短视频', 'pending', '2000-01-01T00:00:00Z', '2000-01-01T00:00:00Z'
+	)`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := old.Exec(`INSERT INTO delivery_items (
+		id, order_id, category, title, caption, file_name, created_at
+	) VALUES ('delivery-keep', 'order-keep', 'original', '秦王宫原片', '', 'keep.png', '2000-01-01T00:00:00Z')`); err != nil {
+		t.Fatal(err)
+	}
+	if err := old.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	db, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+
+	var name, phone, status string
+	var total int
+	if err := db.QueryRow(`SELECT guest_name, guest_phone, status, total_price_yuan FROM booking_orders WHERE id = 'order-keep'`).
+		Scan(&name, &phone, &status, &total); err != nil {
+		t.Fatal(err)
+	}
+	if name != "阿宁" || phone != "13800138000" || status != "pending" || total != 1280 {
+		t.Fatalf("原有预约单被改动: %s %s %s %d", name, phone, status, total)
+	}
+	var title string
+	if err := db.QueryRow(`SELECT title FROM delivery_items WHERE id = 'delivery-keep'`).Scan(&title); err != nil {
+		t.Fatal(err)
+	}
+	if title != "秦王宫原片" {
+		t.Fatalf("原有成片被改动: %s", title)
+	}
+	ok, err := HasColumn(db, "booking_orders", "buddy_group_id")
+	if err != nil || !ok {
+		t.Fatalf("旧预约表未补列 buddy_group_id: %v", err)
+	}
+	var groupID string
+	if err := db.QueryRow(`SELECT buddy_group_id FROM booking_orders WHERE id = 'order-keep'`).Scan(&groupID); err != nil {
+		t.Fatal(err)
+	}
+	if groupID != "" {
+		t.Fatalf("旧预约单被写入拼团编号: %q", groupID)
+	}
 }

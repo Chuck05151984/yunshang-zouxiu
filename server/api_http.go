@@ -18,6 +18,13 @@ func (a *serverApp) mountAPI(router *gin.Engine) {
 	router.GET("/api/orders/mine", a.apiMyOrders)
 	router.GET("/api/orders/:id", a.apiOrder)
 	router.GET("/api/delivery/:id", a.apiDeliveryFile)
+	router.GET("/api/buddy-groups", a.apiBuddyGroups)
+	router.GET("/api/buddy-groups/:id", a.apiBuddyGroup)
+	router.POST("/api/buddy-groups", a.apiCreateBuddyGroup)
+	router.POST("/api/buddy-groups/:id/join", a.apiJoinBuddyGroup)
+	router.POST("/api/buddy-groups/:id/leave", a.apiLeaveBuddyGroup)
+	router.POST("/api/auth/sms/send", a.apiSMSSend)
+	router.POST("/api/auth/sms/verify", a.apiSMSVerify)
 }
 
 func (a *serverApp) apiLooks(c *gin.Context) {

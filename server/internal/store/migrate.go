@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// migrate 给已有库补上 1.1a 需要的列和新表。
+// migrate 给已有库补上 1.1a / 1.1b 需要的列和新表。
 // 只 ADD COLUMN 或 CREATE TABLE IF NOT EXISTS，不删表、不改已有行里原来的列。
 func migrate(db *sql.DB) error {
 	lookCols := []columnDef{
@@ -34,6 +34,21 @@ func migrate(db *sql.DB) error {
 	for _, stmt := range bookingSchema {
 		if _, err := db.Exec(stmt); err != nil {
 			return fmt.Errorf("建预约表: %w", err)
+		}
+	}
+	if err := addMissingColumns(db, "booking_orders", []columnDef{
+		{name: "buddy_group_id", decl: "TEXT NOT NULL DEFAULT ''"},
+	}); err != nil {
+		return err
+	}
+	for _, stmt := range buddySchema {
+		if _, err := db.Exec(stmt); err != nil {
+			return fmt.Errorf("建拼图表: %w", err)
+		}
+	}
+	for _, stmt := range smsSchema {
+		if _, err := db.Exec(stmt); err != nil {
+			return fmt.Errorf("建短信登录表: %w", err)
 		}
 	}
 	return nil
@@ -123,6 +138,7 @@ var bookingSchema = []string{
 		depart_time TEXT NOT NULL DEFAULT '',
 		shoot_time TEXT NOT NULL DEFAULT '',
 		return_time TEXT NOT NULL DEFAULT '',
+		buddy_group_id TEXT NOT NULL DEFAULT '',
 		created_at TEXT NOT NULL,
 		updated_at TEXT NOT NULL
 	)`,
@@ -140,6 +156,71 @@ var bookingSchema = []string{
 		created_at TEXT NOT NULL
 	)`,
 	`CREATE INDEX IF NOT EXISTS delivery_items_order ON delivery_items (order_id, sort_order, created_at)`,
+}
+
+// buddySchema 是 1.1b 约拍搭子广场用的新表。
+var buddySchema = []string{
+	`CREATE TABLE IF NOT EXISTS buddy_groups (
+		id TEXT PRIMARY KEY,
+		group_no TEXT NOT NULL UNIQUE,
+		initiator_name TEXT NOT NULL,
+		initiator_display_name TEXT NOT NULL,
+		initiator_phone TEXT NOT NULL,
+		look_number TEXT NOT NULL,
+		look_name TEXT NOT NULL,
+		scenic_spot TEXT NOT NULL,
+		shoot_date TEXT NOT NULL,
+		session TEXT NOT NULL,
+		target_size INTEGER NOT NULL DEFAULT 2,
+		current_size INTEGER NOT NULL DEFAULT 1,
+		buddy_price_yuan INTEGER NOT NULL,
+		solo_price_yuan INTEGER NOT NULL DEFAULT 0,
+		savings_yuan INTEGER NOT NULL DEFAULT 0,
+		requirements TEXT NOT NULL DEFAULT '',
+		status TEXT NOT NULL DEFAULT '招募中',
+		studio_hub_name TEXT NOT NULL DEFAULT '',
+		studio_hub_address TEXT NOT NULL DEFAULT '',
+		meet_time TEXT NOT NULL DEFAULT '',
+		photographer TEXT NOT NULL DEFAULT '',
+		shuttle_note TEXT NOT NULL DEFAULT '',
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL
+	)`,
+	`CREATE INDEX IF NOT EXISTS buddy_groups_plaza ON buddy_groups (status, shoot_date, scenic_spot, session)`,
+	`CREATE TABLE IF NOT EXISTS buddy_group_members (
+		id TEXT PRIMARY KEY,
+		group_id TEXT NOT NULL REFERENCES buddy_groups(id),
+		order_id TEXT NOT NULL REFERENCES booking_orders(id),
+		role TEXT NOT NULL,
+		guest_name TEXT NOT NULL,
+		display_name TEXT NOT NULL,
+		guest_phone TEXT NOT NULL,
+		status TEXT NOT NULL DEFAULT '已加入',
+		joined_at TEXT NOT NULL
+	)`,
+	`CREATE INDEX IF NOT EXISTS buddy_group_members_group ON buddy_group_members (group_id, status, joined_at)`,
+	`CREATE INDEX IF NOT EXISTS buddy_group_members_phone ON buddy_group_members (guest_phone, group_id)`,
+}
+
+// smsSchema 是 1.1b 短信验证码登录用的新表。验证码只存哈希，不存明文。
+var smsSchema = []string{
+	`CREATE TABLE IF NOT EXISTS sms_verification_codes (
+		id TEXT PRIMARY KEY,
+		phone TEXT NOT NULL,
+		code_hash TEXT NOT NULL,
+		expires_at TEXT NOT NULL,
+		used INTEGER NOT NULL DEFAULT 0,
+		sent_at TEXT NOT NULL,
+		attempt_count INTEGER NOT NULL DEFAULT 0
+	)`,
+	`CREATE INDEX IF NOT EXISTS sms_verification_codes_phone ON sms_verification_codes (phone, sent_at)`,
+	`CREATE TABLE IF NOT EXISTS user_sessions (
+		token TEXT PRIMARY KEY,
+		phone TEXT NOT NULL,
+		created_at TEXT NOT NULL,
+		expires_at TEXT NOT NULL
+	)`,
+	`CREATE INDEX IF NOT EXISTS user_sessions_phone ON user_sessions (phone, expires_at)`,
 }
 
 // HasColumn 给测试确认迁移后的列是否存在。

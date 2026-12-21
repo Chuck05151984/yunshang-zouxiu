@@ -18,10 +18,15 @@ type serverApp struct {
 	storage  string
 	sessions *sessions
 	auth     adminCredentials
+	sms      smsSender
 }
 
 func newApp(db *sql.DB, storageDir string, auth adminCredentials) *serverApp {
-	return &serverApp{db: db, storage: storageDir, sessions: newSessions(), auth: auth}
+	app := &serverApp{db: db, storage: storageDir, sessions: newSessions(), auth: auth}
+	if cfg := loadAliyunSMSConfig(); cfg.ready() {
+		app.sms = newAliyunSMSClient(cfg)
+	}
+	return app
 }
 
 func newRouterAt(db *sql.DB, storageDir string) *gin.Engine {
@@ -82,6 +87,10 @@ func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
 		pages.POST("/orders/:id/delivery", a.uploadDeliveryPage)
 		pages.POST("/orders/:id/delivery/:item/delete", a.deleteDeliveryPage)
 		pages.POST("/orders/:id/deliver", a.markDeliveredPage)
+		pages.GET("/buddy-groups", a.buddyGroupsPage)
+		pages.GET("/buddy-groups/:id", a.buddyGroupDetailPage)
+		pages.POST("/buddy-groups/:id/schedule", a.saveBuddySchedulePage)
+		pages.POST("/buddy-groups/:id/status", a.saveBuddyStatusPage)
 		return
 	}
 
@@ -110,6 +119,10 @@ func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
 	pages.POST("/预约/:id/成片", a.uploadDeliveryPage)
 	pages.POST("/预约/:id/成片/:item/删除", a.deleteDeliveryPage)
 	pages.POST("/预约/:id/交付", a.markDeliveredPage)
+	pages.GET("/拼团", a.buddyGroupsPage)
+	pages.GET("/拼团/:id", a.buddyGroupDetailPage)
+	pages.POST("/拼团/:id/排班", a.saveBuddySchedulePage)
+	pages.POST("/拼团/:id/状态", a.saveBuddyStatusPage)
 }
 
 func (a *serverApp) requireAPI(c *gin.Context) {

@@ -49,6 +49,10 @@ func main() {
 	if err := seed.CopySampleGarmentPhotos(file, samplePath, storageDir); err != nil {
 		log.Fatal(err)
 	}
+	buddyWritten, err := seedBuddyGroups(db)
+	if err != nil {
+		log.Fatal(err)
+	}
 	counts, err := countRows(db)
 	if err != nil {
 		log.Fatal(err)
@@ -81,6 +85,18 @@ func main() {
 	log.Printf("后台登录：http://%s/admin/login", addr)
 	log.Printf("造型列表：http://%s/api/looks", addr)
 	log.Printf("预约与排班：http://%s/admin/orders", addr)
+	log.Printf("约拍拼团：http://%s/admin/buddy-groups", addr)
+	log.Printf("拼拍广场：http://%s/api/buddy-groups", addr)
+	if buddyWritten == 0 {
+		log.Printf("示例拼拍团：库里已有拼团，没有重复插入。")
+	} else {
+		log.Printf("示例拼拍团：这一次新写入 %d 条。", buddyWritten)
+	}
+	if loadAliyunSMSConfig().ready() {
+		log.Printf("短信验证码：已读取阿里云短信配置。")
+	} else {
+		log.Printf("短信验证码：未配置阿里云短信，当前为安全测试模式。")
+	}
 	if err := router.Run(addr); err != nil {
 		log.Fatal(err)
 	}

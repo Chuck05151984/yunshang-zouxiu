@@ -63,8 +63,8 @@ var (
 	}
 	modeLabels = map[string]string{
 		bookingModeSolo:      "单人",
-		bookingModeBuddyInit: "双人同行发起",
-		bookingModeBuddyJoin: "双人同行加入",
+		bookingModeBuddyInit: "拼拍发起",
+		bookingModeBuddyJoin: "拼拍加入",
 	}
 	categoryLabels = map[string]string{
 		categoryOriginal:  "原片底片",
@@ -177,6 +177,7 @@ type bookingOrder struct {
 	DepartTime          string         `json:"出发时间"`
 	ShootTime           string         `json:"开拍时间"`
 	ReturnTime          string         `json:"返回时间"`
+	BuddyGroupID        string         `json:"拼团编号"`
 	CreatedAt           string         `json:"提交时间"`
 	UpdatedAt           string         `json:"更新时间"`
 	Timeline            []timelineStep `json:"拍摄日行程"`
@@ -397,18 +398,12 @@ func createBookingOrder(ctx context.Context, db *sql.DB, in orderCreateInput) (b
 	if deliver == "" {
 		deliver = defaultDeliverables
 	}
-	_, err = db.ExecContext(ctx, `INSERT INTO booking_orders (
-		id, order_no, guest_phone, guest_name, look_number, package_id, look_snapshot, package_snapshot,
-		booking_mode, shoot_date, session, scenic_spot, service_mode, hotel_name, hotel_room_note,
-		height_cm, weight_kg, clothing_size, base_price_yuan, addons_json, addons_total_yuan, total_price_yuan,
-		deliverables_summary, status, studio_hub_name, studio_hub_address, partner_shop_note, stylist_note, shuttle_note,
-		meet_time, depart_time, shoot_time, return_time, created_at, updated_at
-	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	_, err = db.ExecContext(ctx, insertOrderSQL,
 		id, orderNo, cleaned.Phone, cleaned.Name, cleaned.LookNumber, nullIfEmpty(cleaned.PackageID), string(lookJSON), string(pkgJSON),
 		cleaned.BookingMode, cleaned.ShootDate, cleaned.Session, cleaned.ScenicSpot, cleaned.ServiceMode, cleaned.HotelName, cleaned.HotelRoom,
 		cleaned.HeightCM, cleaned.WeightKG, cleaned.ClothingSize, base, string(addonsJSON), addonsTotal, base+addonsTotal,
 		deliver, statusPending, defaultStudioHubName, defaultStudioHubAddress, "", "", "景区接驳车往返妆造工作室与拍摄景点",
-		meet, depart, shoot, ret, now, now,
+		meet, depart, shoot, ret, "", now, now,
 	)
 	if err != nil {
 		return bookingOrder{}, err
@@ -618,12 +613,20 @@ func loadOrder(ctx context.Context, db *sql.DB, id, mediaPrefix string) (booking
 	return order, nil
 }
 
+const insertOrderSQL = `INSERT INTO booking_orders (
+		id, order_no, guest_phone, guest_name, look_number, package_id, look_snapshot, package_snapshot,
+		booking_mode, shoot_date, session, scenic_spot, service_mode, hotel_name, hotel_room_note,
+		height_cm, weight_kg, clothing_size, base_price_yuan, addons_json, addons_total_yuan, total_price_yuan,
+		deliverables_summary, status, studio_hub_name, studio_hub_address, partner_shop_note, stylist_note, shuttle_note,
+		meet_time, depart_time, shoot_time, return_time, buddy_group_id, created_at, updated_at
+	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+
 const orderSelect = `SELECT id, order_no, guest_phone, guest_name, COALESCE(look_number, ''), COALESCE(package_id, ''),
 	look_snapshot, package_snapshot, booking_mode, shoot_date, session, scenic_spot, service_mode,
 	hotel_name, hotel_room_note, height_cm, weight_kg, clothing_size, base_price_yuan, addons_json,
 	addons_total_yuan, total_price_yuan, deliverables_summary, status, studio_hub_name, studio_hub_address,
 	partner_shop_note, stylist_note, shuttle_note, meet_time, depart_time, shoot_time, return_time,
-	created_at, updated_at FROM booking_orders`
+	COALESCE(buddy_group_id, ''), created_at, updated_at FROM booking_orders`
 
 func scanOrder(row lookScanner) (bookingOrder, error) {
 	var order bookingOrder
@@ -634,7 +637,7 @@ func scanOrder(row lookScanner) (bookingOrder, error) {
 		&order.HotelName, &order.HotelRoomNote, &order.HeightCM, &order.WeightKG, &order.ClothingSize, &order.BasePrice, &addonsJSON,
 		&order.AddOnsTotal, &order.TotalPrice, &order.DeliverablesSummary, &order.Status, &order.StudioHubName, &order.StudioHubAddress,
 		&order.PartnerShopNote, &order.StylistNote, &order.ShuttleNote, &order.MeetTime, &order.DepartTime, &order.ShootTime, &order.ReturnTime,
-		&order.CreatedAt, &order.UpdatedAt,
+		&order.BuddyGroupID, &order.CreatedAt, &order.UpdatedAt,
 	)
 	if err != nil {
 		return bookingOrder{}, err
