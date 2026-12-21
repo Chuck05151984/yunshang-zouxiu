@@ -92,8 +92,12 @@ func main() {
 	} else {
 		log.Printf("示例拼拍团：这一次新写入 %d 条。", buddyWritten)
 	}
-	if loadAliyunSMSConfig().ready() {
-		log.Printf("短信验证码：已读取阿里云短信配置。")
+	if cfg := loadAliyunSMSConfig(); cfg.ready() {
+		if cfg.Provider == aliyunSMSProviderDypns {
+			log.Printf("短信验证码：已读取阿里云短信认证服务配置。")
+		} else {
+			log.Printf("短信验证码：已读取阿里云传统短信服务配置。")
+		}
 	} else {
 		log.Printf("短信验证码：未配置阿里云短信，当前为安全测试模式。")
 	}

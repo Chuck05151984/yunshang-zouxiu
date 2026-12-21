@@ -195,14 +195,20 @@ curl -H 'Content-Type: application/json' -d '{
 
 | 变量 | 作用 |
 |---|---|
+| `ALIYUN_SMS_PROVIDER` | 短信通道。`dypnsapi` 走号码认证里的短信认证服务，`dysmsapi` 走传统短信服务。不设置时默认 `dysmsapi` |
 | `ALIYUN_SMS_ACCESS_KEY_ID` | 阿里云 AccessKey ID |
 | `ALIYUN_SMS_ACCESS_KEY_SECRET` | 阿里云 AccessKey Secret |
-| `ALIYUN_SMS_SIGN_NAME` | 短信签名 |
-| `ALIYUN_SMS_TEMPLATE_CODE` | 验证码模板编号，模板变量名为 `code` |
+| `ALIYUN_SMS_SIGN_NAME` | 短信签名。个人账号开通短信认证服务时，填控制台赠送的签名 |
+| `ALIYUN_SMS_TEMPLATE_CODE` | 验证码模板编号。短信认证服务填赠送模板编号 |
+| `ALIYUN_SMS_TEMPLATE_MIN` | 仅 `dypnsapi` 使用，对应赠送模板里的 `min` 占位符。不设置时默认 `5` |
 
-四个变量都设置后才会真实发送。未配置时进入安全测试模式：默认不返回验证码。只有显式设置 `SMS_DEV_ECHO=1` 时，发送接口才会在「测试提示」里给出验证码，方便本机调试。正式服务器不要设置 `SMS_DEV_ECHO`。
+个人阿里云账号可直接开通「号码认证服务 → 短信认证服务」，使用平台赠送签名和模板。这时把 `ALIYUN_SMS_PROVIDER` 设为 `dypnsapi`。程序会请求 `https://dypnsapi.aliyuncs.com/` 的 `SendSmsVerifyCode`，模板参数默认是 `{"code":"<6位验证码>","min":"5"}`。验证码仍由本服务生成并校验，发送和校验接口、限流、5 分钟有效期，以及审核演示号都不变。
 
-上线时请在 `/etc/yunshang-zouxiu/admin.env` 补齐上述四个阿里云变量。密钥不要写进仓库、拉取请求或这份说明。
+企业账号如果已经开通传统短信服务，保持 `ALIYUN_SMS_PROVIDER=dysmsapi`，或不设置这一项。程序继续请求 `https://dysmsapi.aliyuncs.com/` 的 `SendSms`。
+
+`ALIYUN_SMS_ACCESS_KEY_ID`、`ALIYUN_SMS_ACCESS_KEY_SECRET`、`ALIYUN_SMS_SIGN_NAME`、`ALIYUN_SMS_TEMPLATE_CODE` 都设置后才会真实发送。未配置时进入安全测试模式：默认不返回验证码。只有显式设置 `SMS_DEV_ECHO=1` 时，发送接口才会在「测试提示」里给出验证码，方便本机调试。正式服务器不要设置 `SMS_DEV_ECHO`。
+
+上线时请在 `/etc/yunshang-zouxiu/admin.env` 补齐上述阿里云变量。密钥不要写进仓库、拉取请求或这份说明。
 
 提交预约示例：
 
