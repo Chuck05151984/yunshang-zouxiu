@@ -4,8 +4,8 @@ import SwiftUI
 /// 两处打开的是同一页。左上角返回回到「我的」。
 /// 文档没写这一页有哪些项，只放「我的」上已经显示的头像、昵称和手机号。
 /// 头像仍是圆圈里的一个字，不能上传照片。昵称可以改。手机号是登录用的，只显示。
-/// 点「保存」才写回「我的」。没保存就返回，不改「我的」。昵称空着时不保存。
-/// 保存的昵称只在这次打开应用里有效。这一页不另加登录。
+/// 点「保存」才写回「我的」。没保存就返回，不改「我的」。昵称须为 1 到 20 个字。
+/// 保存会提交到服务端。失败时留在这一页，并给出中文提示。
 /// 右上角预约单打开预约单，数字是当前已加入的项数。刚打开是 0。
 /// 底部五项当前是「我的」。
 struct EditProfileView: View {
@@ -18,8 +18,10 @@ struct EditProfileView: View {
     var onOpenPackages: () -> Void
     var onOpenOrders: () -> Void
 
+    @Environment(\.guestSession) private var session
     @State private var nickname: String
     @State private var notice: String?
+    @State private var isSaving = false
     @State private var showTryOn = false
     @State private var showReservationCart = false
     @FocusState private var nicknameFocused: Bool
@@ -265,7 +267,7 @@ struct EditProfileView: View {
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             Spacer(minLength: 8)
-            Text(profile.maskedPhone)
+            Text(displayedMaskedPhone)
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .multilineTextAlignment(.trailing)
@@ -294,8 +296,10 @@ struct EditProfileView: View {
     }
 
     private var saveButton: some View {
-        Button(action: save) {
-            Text("保存")
+        Button {
+            Task { await save() }
+        } label: {
+            Text(isSaving ? "正在保存" : "保存")
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity)
@@ -303,17 +307,42 @@ struct EditProfileView: View {
                 .background(Capsule().fill(Theme.buttonBlack))
         }
         .buttonStyle(.plain)
+        .disabled(isSaving)
         .accessibilityHint("保存后回到我的")
     }
 
-    private func save() {
+    private var displayedMaskedPhone: String {
+        if !session.maskedPhone.isEmpty { return session.maskedPhone }
+        return profile.maskedPhone
+    }
+
+    private func save() async {
         nicknameFocused = false
         let name = Self.normalized(nickname)
         guard !name.isEmpty else {
             notice = "请填写昵称"
             return
         }
-        onSave(name)
+        guard name.count <= 20 else {
+            notice = "昵称请不要超过 20 个字"
+            return
+        }
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            let remote = try await TravelAPIClient.shared.updateProfile(nickname: name)
+            let saved = remote.nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+            onSave(saved.isEmpty ? name : saved)
+        } catch let TravelAPIError.hint(hint) {
+            notice = hint
+        } catch {
+            if session.phoneDigits == BuddyReviewAccount.phone {
+                onSave(name)
+                return
+            }
+            notice = "暂时无法保存昵称，请稍后再试"
+        }
     }
 
     private static func normalized(_ raw: String) -> String {

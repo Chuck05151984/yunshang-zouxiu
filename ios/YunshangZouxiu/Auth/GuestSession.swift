@@ -1,7 +1,7 @@
 import Observation
 import SwiftUI
 
-/// 登录状态。成功后把手机号和会话令牌写入钥匙串，关掉应用后再打开仍保持登录。
+/// 登录状态。成功后把手机号、会话令牌和昵称写入钥匙串，关掉应用后再打开仍保持登录。
 /// 页面用它判断要不要再打开登录页。
 @Observable
 final class GuestSession {
@@ -9,9 +9,8 @@ final class GuestSession {
     private(set) var login: GuestLogin?
 
     /// 客人点过「确认注销」之后是 true。
-    /// 这时「我的」显示未登录，不再显示示例「林晚」。
-    /// 还没确认注销时，没登录也仍显示示例，和原来一样。
-    /// 再次登录成功后变回 false，「我的」重新显示资料。
+    /// 「我的」在未登录时一律显示未登录态，不再假装成示例用户。
+    /// 再次登录成功后变回 false。
     private(set) var didDeleteAccount = false
 
     init() {
@@ -22,10 +21,46 @@ final class GuestSession {
         login != nil
     }
 
+    var nickname: String {
+        login?.nickname ?? ""
+    }
+
+    var phoneDigits: String {
+        login?.phoneDigits ?? ""
+    }
+
+    var maskedPhone: String {
+        login?.maskedPhone ?? ""
+    }
+
     func signIn(_ login: GuestLogin) {
         self.login = login
         didDeleteAccount = false
         GuestSessionStore.save(login)
+    }
+
+    func applyProfile(nickname: String, maskedPhone: String, phoneDigits: String? = nil) {
+        guard let current = login else { return }
+        let phone = (phoneDigits?.isEmpty == false) ? phoneDigits! : current.phoneDigits
+        let updated = GuestLogin(
+            phoneDigits: phone,
+            token: current.token,
+            nickname: nickname,
+            maskedPhone: maskedPhone
+        )
+        login = updated
+        GuestSessionStore.save(updated)
+    }
+
+    func updateNickname(_ nickname: String) {
+        guard let current = login else { return }
+        applyProfile(nickname: nickname, maskedPhone: current.maskedPhone, phoneDigits: current.phoneDigits)
+    }
+
+    /// 退出登录。清掉钥匙串里的手机号、令牌和昵称。
+    func signOut() {
+        login = nil
+        GuestSessionStore.clear()
     }
 
     /// 确认注销。清掉登录凭证，并记下这次已经注销。
@@ -83,6 +118,12 @@ enum MainlandMobile {
     /// 第一版按大陆手机号：11 位，并且以 1 开头。
     static func isValid(_ digits: String) -> Bool {
         digits.count == 11 && digits.hasPrefix("1")
+    }
+
+    /// 17557280909 显示成「175****0909」。
+    static func masked(_ digits: String) -> String {
+        guard digits.count == 11 else { return digits }
+        return "\(digits.prefix(3))****\(digits.suffix(4))"
     }
 
     /// 13800002610 显示成「138 0000 2610」。

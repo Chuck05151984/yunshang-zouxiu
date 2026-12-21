@@ -501,12 +501,18 @@ struct SMSVerifyResult: Codable {
     let session: String
     let phone: String
     let sessionToken: String
+    let nickname: String
+    let maskedPhone: String
+    let isNewUser: Bool
 
     enum CodingKeys: String, CodingKey {
         case result = "登录结果"
         case session = "登录会话"
         case phone = "手机号"
         case sessionToken = "登录会话令牌"
+        case nickname = "昵称"
+        case maskedPhone = "脱敏手机号"
+        case isNewUser = "是否新用户"
     }
 
     init(from decoder: Decoder) throws {
@@ -515,11 +521,69 @@ struct SMSVerifyResult: Codable {
         session = try container.decodeIfPresent(String.self, forKey: .session) ?? ""
         phone = try container.decodeIfPresent(String.self, forKey: .phone) ?? ""
         sessionToken = try container.decodeIfPresent(String.self, forKey: .sessionToken) ?? ""
+        nickname = try container.decodeIfPresent(String.self, forKey: .nickname) ?? ""
+        maskedPhone = try container.decodeIfPresent(String.self, forKey: .maskedPhone) ?? ""
+        isNewUser = try container.decodeIfPresent(Bool.self, forKey: .isNewUser) ?? false
     }
 
     var token: String {
         if !sessionToken.isEmpty { return sessionToken }
         return session
+    }
+}
+
+struct GuestRemoteProfile: Codable, Equatable {
+    let phone: String
+    let maskedPhone: String
+    let nickname: String
+
+    enum CodingKeys: String, CodingKey {
+        case phone = "手机号"
+        case maskedPhone = "脱敏手机号"
+        case nickname = "昵称"
+    }
+
+    init(phone: String, maskedPhone: String, nickname: String) {
+        self.phone = phone
+        self.maskedPhone = maskedPhone
+        self.nickname = nickname
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        phone = try container.decodeIfPresent(String.self, forKey: .phone) ?? ""
+        maskedPhone = try container.decodeIfPresent(String.self, forKey: .maskedPhone) ?? ""
+        nickname = try container.decodeIfPresent(String.self, forKey: .nickname) ?? ""
+    }
+}
+
+struct ProfileUpdateBody: Encodable {
+    let nickname: String
+
+    enum CodingKeys: String, CodingKey {
+        case nickname = "昵称"
+    }
+}
+
+enum GuestProfileIdentity {
+    static func defaultNickname(phone: String) -> String {
+        if phone == BuddyReviewAccount.phone {
+            return "林晚"
+        }
+        let tail = String(phone.suffix(4))
+        return tail.isEmpty ? "云裳客" : "云裳客\(tail)"
+    }
+
+    static func resolvedNickname(phone: String, serverNickname: String) -> String {
+        let trimmed = serverNickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { return trimmed }
+        return defaultNickname(phone: phone)
+    }
+
+    static func resolvedMaskedPhone(phone: String, serverMasked: String) -> String {
+        let trimmed = serverMasked.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { return trimmed }
+        return MainlandMobile.masked(phone)
     }
 }
 

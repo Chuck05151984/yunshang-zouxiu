@@ -18,10 +18,19 @@ enum GuestLoginError: Error {
     case unavailable
 }
 
-/// 登录成功后交给 App 的凭证。会话令牌和手机号会写入钥匙串。
+/// 登录成功后交给 App 的凭证。会话令牌、手机号和昵称会写入钥匙串。
 struct GuestLogin: Equatable {
     let phoneDigits: String
     let token: String
+    let nickname: String
+    let maskedPhone: String
+
+    init(phoneDigits: String, token: String, nickname: String? = nil, maskedPhone: String? = nil) {
+        self.phoneDigits = phoneDigits
+        self.token = token
+        self.nickname = GuestProfileIdentity.resolvedNickname(phone: phoneDigits, serverNickname: nickname ?? "")
+        self.maskedPhone = GuestProfileIdentity.resolvedMaskedPhone(phone: phoneDigits, serverMasked: maskedPhone ?? "")
+    }
 }
 
 protocol GuestDataAccessing {
@@ -238,10 +247,15 @@ struct SampleGuestDataAccess: GuestDataAccessing {
                 throw GuestLoginError.unavailable
             }
             let phone = result.phone.isEmpty ? phoneDigits : result.phone
-            return GuestLogin(phoneDigits: phone, token: token)
+            return GuestLogin(
+                phoneDigits: phone,
+                token: token,
+                nickname: result.nickname,
+                maskedPhone: result.maskedPhone
+            )
         } catch let TravelAPIError.hint(hint) {
             if phoneDigits == BuddyReviewAccount.phone, entered == BuddyReviewAccount.code {
-                return GuestLogin(phoneDigits: phoneDigits, token: "review-\(phoneDigits)")
+                return GuestLogin(phoneDigits: phoneDigits, token: "review-\(phoneDigits)", nickname: "林晚")
             }
             if hint.contains("验证码不正确") {
                 throw GuestLoginError.incorrectCode
@@ -249,7 +263,7 @@ struct SampleGuestDataAccess: GuestDataAccessing {
             throw GuestLoginError.hint(hint)
         } catch {
             if phoneDigits == BuddyReviewAccount.phone, entered == BuddyReviewAccount.code {
-                return GuestLogin(phoneDigits: phoneDigits, token: "review-\(phoneDigits)")
+                return GuestLogin(phoneDigits: phoneDigits, token: "review-\(phoneDigits)", nickname: "林晚")
             }
             throw GuestLoginError.unavailable
         }
@@ -260,7 +274,21 @@ struct SampleGuestDataAccess: GuestDataAccessing {
     }
 
     func fetchPersonalProfile() async throws -> GuestProfile {
-        SampleData.guestProfile
+        if let token = GuestAuthToken.current, !token.isEmpty {
+            do {
+                let remote = try await TravelAPIClient.shared.fetchProfile()
+                let phone = remote.phone.isEmpty ? (GuestSessionStore.load()?.phoneDigits ?? "") : remote.phone
+                return GuestProfile(
+                    nickname: GuestProfileIdentity.resolvedNickname(phone: phone, serverNickname: remote.nickname),
+                    maskedPhone: GuestProfileIdentity.resolvedMaskedPhone(phone: phone, serverMasked: remote.maskedPhone)
+                )
+            } catch {
+                if let login = GuestSessionStore.load() {
+                    return GuestProfile(nickname: login.nickname, maskedPhone: login.maskedPhone)
+                }
+            }
+        }
+        return SampleData.guestProfile
     }
 
     func fetchShippingAddresses() async throws -> [ShippingAddress] {

@@ -35,8 +35,8 @@ actor TravelAPIClient {
 
     private static func makeSession() -> URLSession {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 4
-        config.timeoutIntervalForResource = 20
+        config.timeoutIntervalForRequest = 10
+        config.timeoutIntervalForResource = 30
         config.waitsForConnectivity = false
         return URLSession(configuration: config)
     }
@@ -103,6 +103,14 @@ actor TravelAPIClient {
         try await post("/api/auth/sms/verify", body: SMSVerifyBody(phone: phone, code: code), as: SMSVerifyResult.self)
     }
 
+    func fetchProfile() async throws -> GuestRemoteProfile {
+        try await get("/api/profile", as: GuestRemoteProfile.self)
+    }
+
+    func updateProfile(nickname: String) async throws -> GuestRemoteProfile {
+        try await put("/api/profile", body: ProfileUpdateBody(nickname: nickname), as: GuestRemoteProfile.self)
+    }
+
     /// 成片地址可能是相对路径 `/api/delivery/{编号}`，读取时要带上当前手机号。
     func mediaURL(for item: TravelDeliveryItem, phone: String) async -> URL? {
         let raw = item.url.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -145,6 +153,11 @@ actor TravelAPIClient {
         return try await send(path: path, method: "POST", body: data, as: type)
     }
 
+    private func put<Body: Encodable, T: Decodable>(_ path: String, body: Body, as type: T.Type) async throws -> T {
+        let data = try JSONEncoder().encode(body)
+        return try await send(path: path, method: "PUT", body: data, as: type)
+    }
+
     private func send<T: Decodable>(path: String, method: String, body: Data?, as type: T.Type) async throws -> T {
         var lastError: Error = TravelAPIError.unavailable
         let bases: [URL]
@@ -185,7 +198,6 @@ actor TravelAPIClient {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let token = GuestAuthToken.current, !token.isEmpty {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            request.setValue(token, forHTTPHeaderField: "登录会话")
         }
         if let body {
             request.httpBody = body

@@ -679,7 +679,9 @@ struct TravelBookingView: View {
             phone = digits
         }
         if guestName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            guestName = SampleData.guestProfile.nickname
+            if let nickname = session.login?.nickname, !nickname.isEmpty {
+                guestName = nickname
+            }
         }
     }
 

@@ -1,15 +1,19 @@
 import Foundation
 import Security
 
-/// 登录成功后把手机号和会话令牌放进钥匙串，关掉应用后再打开仍保持登录。
+/// 登录成功后把手机号、会话令牌和昵称放进钥匙串，关掉应用后再打开仍保持登录。
 enum GuestSessionStore {
     private static let service = "live.yunshang.zouxiu.session"
     private static let phoneAccount = "phone"
     private static let tokenAccount = "token"
+    private static let nicknameAccount = "nickname"
+    private static let maskedPhoneAccount = "maskedPhone"
 
     static func save(_ login: GuestLogin) {
         write(account: phoneAccount, value: login.phoneDigits)
         write(account: tokenAccount, value: login.token)
+        write(account: nicknameAccount, value: login.nickname)
+        write(account: maskedPhoneAccount, value: login.maskedPhone)
         GuestAuthToken.current = login.token
     }
 
@@ -22,12 +26,19 @@ enum GuestSessionStore {
             return nil
         }
         GuestAuthToken.current = token
-        return GuestLogin(phoneDigits: phone, token: token)
+        return GuestLogin(
+            phoneDigits: phone,
+            token: token,
+            nickname: read(account: nicknameAccount),
+            maskedPhone: read(account: maskedPhoneAccount)
+        )
     }
 
     static func clear() {
         delete(account: phoneAccount)
         delete(account: tokenAccount)
+        delete(account: nicknameAccount)
+        delete(account: maskedPhoneAccount)
         GuestAuthToken.current = nil
     }
 
