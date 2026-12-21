@@ -43,6 +43,13 @@
 		A1B200000000000000000096 /* MyTravelBookingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTravelBookingsView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000098 /* TravelBookingDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelBookingDetailView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000009A /* DeliveryAlbumViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryAlbumViews.swift; sourceTree = "<group>"; };
+		A1B20000000000000000009C /* BuddyAPIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyAPIModels.swift; sourceTree = "<group>"; };
+		A1B20000000000000000009E /* BuddySampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddySampleData.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000A0 /* GuestSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestSessionStore.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000A2 /* BuddyPosterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyPosterView.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000A4 /* BuddyPlazaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyPlazaView.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000A6 /* BuddyGroupDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyGroupDetailView.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000A8 /* BuddyCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyCreateView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000062 /* Booking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Booking.swift; sourceTree = "<group>"; };
 		A1B200000000000000000064 /* BookingOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingOrderView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000007E /* ReservationCartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationCartView.swift; sourceTree = "<group>"; };
@@ -97,6 +104,13 @@
 		A1B200000000000000000097 /* MyTravelBookingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000096 /* MyTravelBookingsView.swift */; };
 		A1B200000000000000000099 /* TravelBookingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000098 /* TravelBookingDetailView.swift */; };
 		A1B20000000000000000009B /* DeliveryAlbumViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000009A /* DeliveryAlbumViews.swift */; };
+		A1B20000000000000000009D /* BuddyAPIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000009C /* BuddyAPIModels.swift */; };
+		A1B20000000000000000009F /* BuddySampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000009E /* BuddySampleData.swift */; };
+		A1B2000000000000000000A1 /* GuestSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000A0 /* GuestSessionStore.swift */; };
+		A1B2000000000000000000A3 /* BuddyPosterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000A2 /* BuddyPosterView.swift */; };
+		A1B2000000000000000000A5 /* BuddyPlazaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000A4 /* BuddyPlazaView.swift */; };
+		A1B2000000000000000000A7 /* BuddyGroupDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000A6 /* BuddyGroupDetailView.swift */; };
+		A1B2000000000000000000A9 /* BuddyCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000A8 /* BuddyCreateView.swift */; };
 		A1B200000000000000000063 /* Booking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000062 /* Booking.swift */; };
 		A1B200000000000000000065 /* BookingOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000064 /* BookingOrderView.swift */; };
 		A1B20000000000000000007F /* ReservationCartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000007E /* ReservationCartView.swift */; };
@@ -150,6 +164,8 @@
 				A1B20000000000000000003C /* GuestDataAccess.swift */,
 				A1B200000000000000000090 /* TravelAPIModels.swift */,
 				A1B200000000000000000092 /* TravelAPIClient.swift */,
+				A1B20000000000000000009C /* BuddyAPIModels.swift */,
+				A1B20000000000000000009E /* BuddySampleData.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -254,10 +270,22 @@
 			path = Booking;
 			sourceTree = "<group>";
 		};
+		A1B2000000000000000000AA /* Buddy */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2000000000000000000A4 /* BuddyPlazaView.swift */,
+				A1B2000000000000000000A6 /* BuddyGroupDetailView.swift */,
+				A1B2000000000000000000A8 /* BuddyCreateView.swift */,
+				A1B2000000000000000000A2 /* BuddyPosterView.swift */,
+			);
+			path = Buddy;
+			sourceTree = "<group>";
+		};
 		A1B200000000000000000027 /* Auth */ = {
 			isa = PBXGroup;
 			children = (
 				A1B200000000000000000066 /* GuestSession.swift */,
+				A1B2000000000000000000A0 /* GuestSessionStore.swift */,
 				A1B200000000000000000068 /* LoginView.swift */,
 			);
 			path = Auth;
@@ -277,6 +305,7 @@
 				A1B200000000000000000023 /* TryOn */,
 				A1B200000000000000000024 /* Orders */,
 				A1B200000000000000000026 /* Booking */,
+				A1B2000000000000000000AA /* Buddy */,
 				A1B200000000000000000027 /* Auth */,
 				A1B20000000000000000002B /* Membership */,
 				A1B200000000000000000025 /* Profile */,
@@ -357,6 +386,13 @@
 				A1B200000000000000000097 /* MyTravelBookingsView.swift in Sources */,
 				A1B200000000000000000099 /* TravelBookingDetailView.swift in Sources */,
 				A1B20000000000000000009B /* DeliveryAlbumViews.swift in Sources */,
+				A1B20000000000000000009D /* BuddyAPIModels.swift in Sources */,
+				A1B20000000000000000009F /* BuddySampleData.swift in Sources */,
+				A1B2000000000000000000A1 /* GuestSessionStore.swift in Sources */,
+				A1B2000000000000000000A3 /* BuddyPosterView.swift in Sources */,
+				A1B2000000000000000000A5 /* BuddyPlazaView.swift in Sources */,
+				A1B2000000000000000000A7 /* BuddyGroupDetailView.swift in Sources */,
+				A1B2000000000000000000A9 /* BuddyCreateView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -17,6 +17,7 @@ struct LookListSheet: View {
     @State private var loadFailed = false
     /// 预约页只由这一份内容打开。再配一个布尔开关时，第一次点「预约这套」会先打开空白页。
     @State private var presentedBooking: PresentedBooking?
+    @State private var presentedBuddyCreate: BuddyCreateSeed?
     @State private var closeLookListAfterBooking = false
 
     var body: some View {
@@ -82,6 +83,17 @@ struct LookListSheet: View {
                 onOpenPackages: {
                     presentedBooking = nil
                     onOpenPackages()
+                }
+            )
+        }
+        .fullScreenCover(item: $presentedBuddyCreate) { seed in
+            BuddyCreateView(
+                seed: seed,
+                client: client,
+                draft: draft,
+                onBack: { presentedBuddyCreate = nil },
+                onCreated: { _ in
+                    presentedBuddyCreate = nil
                 }
             )
         }
@@ -220,6 +232,16 @@ struct LookListSheet: View {
             .accessibilityElement(children: .combine)
 
             footerButtons(content, wholeTitle: wholeTitle)
+            Button {
+                presentedBuddyCreate = BuddyCreateSeed(lookNumber: look.number)
+            } label: {
+                Text("发起拼拍")
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("用这套造型发起横店拼拍")
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 14)

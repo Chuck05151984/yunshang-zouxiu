@@ -14,9 +14,11 @@ enum GuestDataError: Error {
 enum GuestLoginError: Error {
     case invalidPhone
     case incorrectCode
+    case hint(String)
+    case unavailable
 }
 
-/// 登录成功后交给 App 的凭证。第一版不接服务端，关掉应用就没有了。
+/// 登录成功后交给 App 的凭证。会话令牌和手机号会写入钥匙串。
 struct GuestLogin: Equatable {
     let phoneDigits: String
     let token: String
@@ -70,7 +72,7 @@ protocol GuestDataAccessing {
     /// 删除已上传的照片和生成的效果在服务端的副本。第一版照片留在页面上，这里先把接口留出来。
     func deleteTryOnPhoto() async throws
 
-    /// 获取验证码。第一版不发真实短信，返回给页面的是示例验证码提示。
+    /// 获取验证码。对接短信发送接口，返回给页面的是中文提示。
     func requestVerificationCode(phoneDigits: String) async throws -> String
 
     /// 客人登录。手机号加验证码。成功时返回登录凭证。
@@ -207,7 +209,18 @@ struct SampleGuestDataAccess: GuestDataAccessing {
         guard MainlandMobile.isValid(phoneDigits) else {
             throw GuestLoginError.invalidPhone
         }
-        return "请使用示例验证码 \(SampleData.sampleVerificationCode)"
+        do {
+            let result = try await TravelAPIClient.shared.sendSMSCode(phone: phoneDigits)
+            let hint = result.displayHint
+            return hint.isEmpty ? "验证码已发送" : hint
+        } catch let TravelAPIError.hint(hint) {
+            throw GuestLoginError.hint(hint)
+        } catch {
+            if phoneDigits == BuddyReviewAccount.phone {
+                return "演示账号可直接使用固定验证码登录"
+            }
+            throw GuestLoginError.unavailable
+        }
     }
 
     func login(phoneDigits: String, code: String) async throws -> GuestLogin {
@@ -215,10 +228,31 @@ struct SampleGuestDataAccess: GuestDataAccessing {
             throw GuestLoginError.invalidPhone
         }
         let entered = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard entered == SampleData.sampleVerificationCode else {
-            throw GuestLoginError.incorrectCode
+        guard !entered.isEmpty else {
+            throw GuestLoginError.hint("请填写验证码")
         }
-        return GuestLogin(phoneDigits: phoneDigits, token: "sample-\(phoneDigits)")
+        do {
+            let result = try await TravelAPIClient.shared.verifySMSCode(phone: phoneDigits, code: entered)
+            let token = result.token
+            guard !token.isEmpty else {
+                throw GuestLoginError.unavailable
+            }
+            let phone = result.phone.isEmpty ? phoneDigits : result.phone
+            return GuestLogin(phoneDigits: phone, token: token)
+        } catch let TravelAPIError.hint(hint) {
+            if phoneDigits == BuddyReviewAccount.phone, entered == BuddyReviewAccount.code {
+                return GuestLogin(phoneDigits: phoneDigits, token: "review-\(phoneDigits)")
+            }
+            if hint.contains("验证码不正确") {
+                throw GuestLoginError.incorrectCode
+            }
+            throw GuestLoginError.hint(hint)
+        } catch {
+            if phoneDigits == BuddyReviewAccount.phone, entered == BuddyReviewAccount.code {
+                return GuestLogin(phoneDigits: phoneDigits, token: "review-\(phoneDigits)")
+            }
+            throw GuestLoginError.unavailable
+        }
     }
 
     func fetchMyOrders() async throws -> [GuestOrder] {

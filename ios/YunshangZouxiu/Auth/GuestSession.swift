@@ -1,8 +1,8 @@
 import Observation
 import SwiftUI
 
-/// 这次打开应用期间的登录状态。第一版只记在内存里，关掉应用就要重新登录。
-/// 不接服务端。凭证是示例，页面用它判断要不要再打开登录页。
+/// 登录状态。成功后把手机号和会话令牌写入钥匙串，关掉应用后再打开仍保持登录。
+/// 页面用它判断要不要再打开登录页。
 @Observable
 final class GuestSession {
     /// 登录成功后留下的凭证。未登录时是空的。
@@ -11,8 +11,12 @@ final class GuestSession {
     /// 客人点过「确认注销」之后是 true。
     /// 这时「我的」显示未登录，不再显示示例「林晚」。
     /// 还没确认注销时，没登录也仍显示示例，和原来一样。
-    /// 再次登录成功后变回 false，「我的」重新显示资料。关掉应用就没有了。
+    /// 再次登录成功后变回 false，「我的」重新显示资料。
     private(set) var didDeleteAccount = false
+
+    init() {
+        login = GuestSessionStore.load()
+    }
 
     var isLoggedIn: Bool {
         login != nil
@@ -21,13 +25,18 @@ final class GuestSession {
     func signIn(_ login: GuestLogin) {
         self.login = login
         didDeleteAccount = false
+        GuestSessionStore.save(login)
     }
 
     /// 确认注销。清掉登录凭证，并记下这次已经注销。
-    /// 昵称、地址、会员、已提交的预约和预约单由「我的」一起清。不接服务端。
+    /// 昵称、地址、会员、已提交的预约和预约单由「我的」一起清。
     func deleteAccount() {
+        if let phone = login?.phoneDigits {
+            BuddyMembershipStore.clear(phone: phone)
+        }
         login = nil
         didDeleteAccount = true
+        GuestSessionStore.clear()
     }
 }
 

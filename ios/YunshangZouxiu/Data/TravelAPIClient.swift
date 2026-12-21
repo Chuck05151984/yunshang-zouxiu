@@ -72,6 +72,37 @@ actor TravelAPIClient {
         return try await get("/api/orders/\(encodedID)?phone=\(encodedPhone)", as: TravelBookingOrder.self)
     }
 
+    func fetchBuddyGroups(shootDate: String?, scenicSpot: String?, session: String?) async throws -> [BuddyGroupCard] {
+        try await get(BuddyPlazaFilter.query(shootDate: shootDate, scenicSpot: scenicSpot, session: session), as: [BuddyGroupCard].self)
+    }
+
+    func fetchBuddyGroup(id: String) async throws -> BuddyGroupDetail {
+        let encodedID = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        return try await get("/api/buddy-groups/\(encodedID)", as: BuddyGroupDetail.self)
+    }
+
+    func createBuddyGroup(_ body: BuddyCreateBody) async throws -> BuddyMutationResult {
+        try await post("/api/buddy-groups", body: body, as: BuddyMutationResult.self)
+    }
+
+    func joinBuddyGroup(id: String, body: BuddyJoinBody) async throws -> BuddyMutationResult {
+        let encodedID = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        return try await post("/api/buddy-groups/\(encodedID)/join", body: body, as: BuddyMutationResult.self)
+    }
+
+    func leaveBuddyGroup(id: String, phone: String) async throws -> BuddyMutationResult {
+        let encodedID = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        return try await post("/api/buddy-groups/\(encodedID)/leave", body: BuddyLeaveBody(phone: phone), as: BuddyMutationResult.self)
+    }
+
+    func sendSMSCode(phone: String) async throws -> SMSSendResult {
+        try await post("/api/auth/sms/send", body: SMSSendBody(phone: phone), as: SMSSendResult.self)
+    }
+
+    func verifySMSCode(phone: String, code: String) async throws -> SMSVerifyResult {
+        try await post("/api/auth/sms/verify", body: SMSVerifyBody(phone: phone, code: code), as: SMSVerifyResult.self)
+    }
+
     /// 成片地址可能是相对路径 `/api/delivery/{编号}`，读取时要带上当前手机号。
     func mediaURL(for item: TravelDeliveryItem, phone: String) async -> URL? {
         let raw = item.url.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -152,6 +183,10 @@ actor TravelAPIClient {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let token = GuestAuthToken.current, !token.isEmpty {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue(token, forHTTPHeaderField: "登录会话")
+        }
         if let body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")

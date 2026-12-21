@@ -10,6 +10,7 @@ struct RunwayHomeView: View {
     @State private var draft = ReservationDraft()
     @State private var showMenu = false
     @State private var showPackages = false
+    @State private var showBuddyPlaza = false
     @State private var showCeremonies = false
     @State private var showPlaces = false
     @State private var showDramas = false
@@ -71,6 +72,17 @@ struct RunwayHomeView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: showPackages)
+        .overlay {
+            if showBuddyPlaza {
+                BuddyPlazaView(
+                    client: client,
+                    draft: draft,
+                    onBack: { showBuddyPlaza = false }
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showBuddyPlaza)
         .overlay {
             if showCeremonies {
                 CeremonyZoneView(
@@ -245,6 +257,8 @@ struct RunwayHomeView: View {
                 .padding(.top, 28)
             titleBlock
                 .padding(.top, 14)
+            buddyEntry
+                .padding(.top, 12)
             runwayStage
                 .layoutPriority(1)
                 .padding(.top, 8)
@@ -270,6 +284,9 @@ struct RunwayHomeView: View {
                     case .packages:
                         showMenu = false
                         showPackages = true
+                    case .buddyPlaza:
+                        showMenu = false
+                        showBuddyPlaza = true
                     case .ceremonies:
                         showMenu = false
                         showCeremonies = true
@@ -352,6 +369,32 @@ struct RunwayHomeView: View {
         }
         .font(Theme.songti(34))
         .foregroundStyle(Theme.title)
+    }
+
+    private var buddyEntry: some View {
+        Button {
+            showBuddyPlaza = true
+        } label: {
+            HStack(spacing: 8) {
+                Text("约拍搭子")
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Theme.title)
+                Text("横店找同行")
+                    .font(Theme.pingfang(12))
+                    .foregroundStyle(Theme.hint)
+                Spacer()
+                Text("去广场")
+                    .font(Theme.pingfang(13))
+                    .foregroundStyle(Theme.accent)
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 40)
+            .background(Theme.placeholder)
+            .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("约拍搭子")
+        .accessibilityHint("打开横店约拍搭子广场")
     }
 
     private var hintText: some View {
