@@ -25,6 +25,8 @@ func (a *serverApp) mountAPI(router *gin.Engine) {
 	router.POST("/api/buddy-groups/:id/leave", a.apiLeaveBuddyGroup)
 	router.POST("/api/auth/sms/send", a.apiSMSSend)
 	router.POST("/api/auth/sms/verify", a.apiSMSVerify)
+	router.GET("/api/profile", a.apiGetProfile)
+	router.PUT("/api/profile", a.apiUpdateProfile)
 }
 
 func (a *serverApp) apiLooks(c *gin.Context) {

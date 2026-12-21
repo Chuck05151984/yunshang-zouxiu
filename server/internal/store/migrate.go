@@ -51,6 +51,11 @@ func migrate(db *sql.DB) error {
 			return fmt.Errorf("建短信登录表: %w", err)
 		}
 	}
+	for _, stmt := range guestProfileSchema {
+		if _, err := db.Exec(stmt); err != nil {
+			return fmt.Errorf("建个人资料表: %w", err)
+		}
+	}
 	return nil
 }
 
@@ -221,6 +226,16 @@ var smsSchema = []string{
 		expires_at TEXT NOT NULL
 	)`,
 	`CREATE INDEX IF NOT EXISTS user_sessions_phone ON user_sessions (phone, expires_at)`,
+}
+
+// guestProfileSchema 保存短信登录后的客人昵称。已有行不会被启动覆盖。
+var guestProfileSchema = []string{
+	`CREATE TABLE IF NOT EXISTS guest_profiles (
+		phone TEXT PRIMARY KEY,
+		nickname TEXT NOT NULL DEFAULT '',
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL
+	)`,
 }
 
 // HasColumn 给测试确认迁移后的列是否存在。

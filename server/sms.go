@@ -204,10 +204,17 @@ func issueUserSession(ctx context.Context, db *sql.DB, phone string, now time.Ti
 	if err != nil {
 		return nil, err
 	}
+	profile, created, err := ensureGuestProfile(ctx, db, phone, now)
+	if err != nil {
+		return nil, err
+	}
 	return map[string]any{
 		"登录结果":   "已登录",
 		"登录会话":   token,
 		"手机号":    phone,
 		"登录会话令牌": token,
+		"脱敏手机号":  profile.MaskedPhone,
+		"昵称":     profile.Nickname,
+		"是否新用户":  created,
 	}, nil
 }
