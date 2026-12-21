@@ -51,6 +51,8 @@ struct BookingSubject: Equatable {
     let addOns: [PackageAddOn]
     /// 已约满仍可打开这一页看，不能提交。
     let isFullyBooked: Bool
+    /// 从造型清单进来时带上造型编号，预约页走 1.1a 横店旅拍单。套餐等入口为空，仍用原来的预约下单。
+    let lookNumber: String?
 
     /// 套餐详情进来：费用是起步价加上已选加项。没选加项就是起步价。
     static func package(_ package: ExperiencePackage, addOns: [PackageAddOn]) -> BookingSubject {
@@ -63,7 +65,8 @@ struct BookingSubject: Equatable {
             depositAmount: DepositQuote.amount(for: package),
             packageID: package.id,
             addOns: addOns,
-            isFullyBooked: package.isFullyBooked
+            isFullyBooked: package.isFullyBooked,
+            lookNumber: nil
         )
     }
 
@@ -77,7 +80,8 @@ struct BookingSubject: Equatable {
             depositAmount: DepositQuote.amount(for: look.category),
             packageID: nil,
             addOns: [],
-            isFullyBooked: false
+            isFullyBooked: false,
+            lookNumber: look.number
         )
     }
 
@@ -105,7 +109,8 @@ struct BookingSubject: Equatable {
             depositAmount: DepositQuote.amount(for: first.category),
             packageID: nil,
             addOns: [],
-            isFullyBooked: false
+            isFullyBooked: false,
+            lookNumber: groups.count == 1 ? first.id.replacingOccurrences(of: "-package", with: "") : nil
         )
     }
 
@@ -121,7 +126,8 @@ struct BookingSubject: Equatable {
             depositAmount: look.map { DepositQuote.amount(for: $0.category) } ?? 200,
             packageID: nil,
             addOns: [],
-            isFullyBooked: false
+            isFullyBooked: false,
+            lookNumber: look?.number
         )
     }
 }

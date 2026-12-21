@@ -51,6 +51,22 @@ struct BookingOrderView: View {
     }
 
     var body: some View {
+        if let lookNumber = subject.lookNumber, !lookNumber.isEmpty {
+            TravelBookingView(
+                subject: subject,
+                lookNumber: lookNumber,
+                client: client,
+                draft: draft,
+                onBack: onBack,
+                onGoHome: onGoHome,
+                onOpenPackages: onOpenPackages
+            )
+        } else {
+            rentalBody
+        }
+    }
+
+    private var rentalBody: some View {
         VStack(spacing: 0) {
             topBar
             ScrollView {

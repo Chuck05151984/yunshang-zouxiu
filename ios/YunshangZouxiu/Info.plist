@@ -7,7 +7,12 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>用于从相册选择试妆照片。照片仅用于生成试妆效果。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>用于把试妆效果图保存到相册。</string>
+	<string>用于把试妆效果图和横店旅拍成片保存到相册。</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>CFBundleDisplayName</key>
 	<string>云裳走秀</string>
 	<key>CFBundleName</key>

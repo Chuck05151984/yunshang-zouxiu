@@ -41,6 +41,7 @@ struct ProfileView: View {
     @State private var showEditProfile = false
     @State private var showShippingAddresses = false
     @State private var showContactSupport = false
+    @State private var showMyBookings = false
     @State private var showReservationCart = false
     @State private var showDeleteConfirm = false
     @State private var pendingLogin: PendingLogin?
@@ -198,6 +199,21 @@ struct ProfileView: View {
         }
         .animation(.easeInOut(duration: 0.22), value: showShippingAddresses)
         .overlay {
+            if showMyBookings {
+                MyTravelBookingsView(
+                    client: client,
+                    draft: draft,
+                    onBack: { showMyBookings = false },
+                    onGoHome: {
+                        showMyBookings = false
+                        onGoHome()
+                    }
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showMyBookings)
+        .overlay {
             if showContactSupport {
                 ContactSupportView(
                     client: client,
@@ -321,6 +337,19 @@ struct ProfileView: View {
                         showMemberCenter = true
                     }
                     .padding(.top, 6)
+                    Rectangle()
+                        .fill(Theme.line)
+                        .frame(height: 1)
+                        .padding(.horizontal, Theme.pageInset)
+                    linkRow(
+                        title: "我的预约",
+                        trailing: "横店旅拍",
+                        hint: "打开我的预约"
+                    ) {
+                        LoginGate.enter(session: session, pending: $pendingLogin) {
+                            showMyBookings = true
+                        }
+                    }
                     Rectangle()
                         .fill(Theme.line)
                         .frame(height: 1)
@@ -582,6 +611,17 @@ struct ProfileView: View {
                     .padding(.horizontal, Theme.pageInset)
                     .padding(.top, 20)
                     .accessibilityAddTraits(.isStaticText)
+
+                linkRow(
+                    title: "我的预约",
+                    trailing: "登录后查看",
+                    hint: "打开我的预约"
+                ) {
+                    LoginGate.enter(session: session, pending: $pendingLogin) {
+                        showMyBookings = true
+                    }
+                }
+                .padding(.top, 10)
 
                 sectionTitle("帮助")
                     .padding(.top, 22)

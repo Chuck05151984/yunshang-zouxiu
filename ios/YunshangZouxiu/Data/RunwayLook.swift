@@ -17,6 +17,7 @@ enum RunwayCategory: String, CaseIterable, Identifiable {
 }
 
 /// 首页走秀里的一套造型。字段对应数据规范里的首页走秀造型。
+/// 1.1a 若服务端返回妆造时长、推荐景点和旅拍参考价，一并带上；本地兜底时这些值为空。
 struct RunwayLook: Identifiable, Equatable {
     let number: String
     let name: String
@@ -24,6 +25,41 @@ struct RunwayLook: Identifiable, Equatable {
     let itemCount: Int
     let startingPrice: Int
     let imageName: String
+    let durationMinutes: Int?
+    let recommendedSpots: [String]
+    let soloPrice: Int?
+    let buddyPrice: Int?
+    let hotelVIPPrice: Int?
 
     var id: String { number }
+
+    init(
+        number: String,
+        name: String,
+        category: RunwayCategory,
+        itemCount: Int,
+        startingPrice: Int,
+        imageName: String,
+        durationMinutes: Int? = nil,
+        recommendedSpots: [String] = [],
+        soloPrice: Int? = nil,
+        buddyPrice: Int? = nil,
+        hotelVIPPrice: Int? = nil
+    ) {
+        self.number = number
+        self.name = name
+        self.category = category
+        self.itemCount = itemCount
+        self.startingPrice = startingPrice
+        self.imageName = imageName
+        self.durationMinutes = durationMinutes
+        self.recommendedSpots = recommendedSpots
+        self.soloPrice = soloPrice
+        self.buddyPrice = buddyPrice
+        self.hotelVIPPrice = hotelVIPPrice
+    }
+
+    var hasTravelInfo: Bool {
+        durationMinutes != nil || !recommendedSpots.isEmpty || soloPrice != nil || buddyPrice != nil
+    }
 }
