@@ -261,9 +261,11 @@ struct RunwayHomeView: View {
                 .padding(.top, 14)
             buddyEntry
                 .padding(.top, 12)
+            hintText
+                .padding(.top, 10)
             runwayStage
                 .layoutPriority(1)
-                .padding(.top, 8)
+                .padding(.top, 6)
             if let look = model.currentLook, model.hasLooks {
                 lookInfo(look)
                     .padding(.top, 8)
@@ -383,23 +385,22 @@ struct RunwayHomeView: View {
     }
 
     private var hintText: some View {
-        Text(L("按住放慢，点击定格，\n挑选这一套。"))
-            .font(Theme.pingfang(13))
+        Text(L("按住放慢 · 点击定格挑选"))
+            .font(Theme.pingfang(12))
             .foregroundStyle(Theme.whisper)
-            .lineSpacing(4)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
             .allowsHitTesting(false)
     }
 
     private var runwayStage: some View {
-        ZStack(alignment: .topLeading) {
-            stageContent
-            hintText
-                .padding(.top, 12)
-        }
-        .frame(maxWidth: .infinity, minHeight: 220, maxHeight: .infinity)
-        .contentShape(Rectangle())
-        .gesture(runwayGesture)
-        .accessibilityElement(children: .contain)
+        stageContent
+            .frame(maxWidth: .infinity, minHeight: 220, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(runwayGesture)
+            .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder

@@ -76,6 +76,8 @@ struct LocalizationLinuxTests {
             && L10n.display("招募中", language: .english) == "Recruiting"
             && L10n.display("这是一段未知原文", language: .english) == "这是一段未知原文"
             && L10n.display("翠色临风", language: .english) == "Jade Breeze"
+            && L10n.display("按住放慢 · 点击定格挑选", language: .english) == "Hold to slow · Tap to pause & choose"
+            && L10n.display("按住放慢 · 点击定格挑选", language: .zhHans) == "按住放慢 · 点击定格挑选"
     }
 
     static func testFormattedCopyAndDatePatterns() -> Bool {

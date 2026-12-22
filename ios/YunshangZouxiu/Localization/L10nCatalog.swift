@@ -710,7 +710,7 @@ extension L10n {
         "已记入我的试妆，但相册没有保存成功": "Saved to My Try-On, but Photos could not save it.",
         "已记入我的走秀，但相册没有保存成功": "Saved to My Runway, but Photos could not save it.",
         "找一位同行的搭子，一起拍黄金光线。": "Find a partner and shoot in the golden-hour light.",
-        "按住放慢，点击定格，\n挑选这一套。": "Hold to slow down, tap to pause,\nthen choose this look.",
+        "按住放慢 · 点击定格挑选": "Hold to slow · Tap to pause & choose",
         "按城市看合作的景区、酒店和旅拍点。": "Browse partner scenic areas, hotels, and photo spots by city.",
         "景区接驳车往返妆造工作室与拍摄景点": "A scenic-area shuttle between the styling studio and the shoot location",
         "婚服、成人礼和节日的高价款、定制款。": "Premium and custom looks for weddings, coming of age, and festivals.",

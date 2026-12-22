@@ -62,6 +62,8 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.display("招募中", language: .english), "Recruiting")
         XCTAssertEqual(L10n.display("这是一段未知原文", language: .english), "这是一段未知原文")
         XCTAssertEqual(L10n.display("翠色临风", language: .english), "Jade Breeze")
+        XCTAssertEqual(L10n.display("按住放慢 · 点击定格挑选", language: .english), "Hold to slow · Tap to pause & choose")
+        XCTAssertEqual(L10n.display("按住放慢 · 点击定格挑选", language: .zhHans), "按住放慢 · 点击定格挑选")
         XCTAssertEqual(L10n.backend("已确认"), L10n.display("已确认"))
     }
 
