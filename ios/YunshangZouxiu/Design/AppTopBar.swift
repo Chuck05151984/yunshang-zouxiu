@@ -27,7 +27,7 @@ struct AppTopBar<Leading: View, Center: View, Trailing: View>: View {
     }
 }
 
-extension AppTopBar where Trailing == Color {
+extension AppTopBar where Trailing == EmptyView {
     init(
         height: CGFloat = 44,
         horizontalPadding: CGFloat = 0,
@@ -38,7 +38,7 @@ extension AppTopBar where Trailing == Color {
         self.horizontalPadding = horizontalPadding
         self.leading = leading
         self.center = center
-        self.trailing = { Color.clear.frame(width: 32, height: 20) }
+        self.trailing = { EmptyView() }
     }
 }
 
