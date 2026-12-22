@@ -53,6 +53,14 @@
 		A1B2000000000000000000AC /* AccountLookStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountLookStore.swift; sourceTree = "<group>"; };
 		A1B2000000000000000000AE /* ProfileLooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileLooks.swift; sourceTree = "<group>"; };
 		A1B2000000000000000000B0 /* AccountLookStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountLookStoreTests.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000C0 /* LanguageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageStore.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000C2 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000C4 /* L10nCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10nCatalog.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000C6 /* LanguageRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageRuntime.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000C8 /* LanguageSwitchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSwitchViews.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000CA /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000CC /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1B2000000000000000000CD /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		A1B2000000000000000000B2 /* YunshangZouxiuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YunshangZouxiuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200000000000000000062 /* Booking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Booking.swift; sourceTree = "<group>"; };
 		A1B200000000000000000064 /* BookingOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingOrderView.swift; sourceTree = "<group>"; };
@@ -118,6 +126,13 @@
 		A1B2000000000000000000AD /* AccountLookStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000AC /* AccountLookStore.swift */; };
 		A1B2000000000000000000AF /* ProfileLooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000AE /* ProfileLooks.swift */; };
 		A1B2000000000000000000B1 /* AccountLookStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000B0 /* AccountLookStoreTests.swift */; };
+		A1B2000000000000000000C1 /* LanguageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000C0 /* LanguageStore.swift */; };
+		A1B2000000000000000000C3 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000C2 /* L10n.swift */; };
+		A1B2000000000000000000C5 /* L10nCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000C4 /* L10nCatalog.swift */; };
+		A1B2000000000000000000C7 /* LanguageRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000C6 /* LanguageRuntime.swift */; };
+		A1B2000000000000000000C9 /* LanguageSwitchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000C8 /* LanguageSwitchViews.swift */; };
+		A1B2000000000000000000CB /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000CA /* LocalizationTests.swift */; };
+		A1B2000000000000000000CE /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000CF /* InfoPlist.strings */; };
 		A1B200000000000000000063 /* Booking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000062 /* Booking.swift */; };
 		A1B200000000000000000065 /* BookingOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000064 /* BookingOrderView.swift */; };
 		A1B20000000000000000007F /* ReservationCartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000007E /* ReservationCartView.swift */; };
@@ -304,6 +319,7 @@
 			isa = PBXGroup;
 			children = (
 				A1B20000000000000000001E /* App */,
+				A1B2000000000000000000D0 /* Localization */,
 				A1B20000000000000000001F /* Design */,
 				A1B200000000000000000020 /* Data */,
 				A1B200000000000000000021 /* Runway */,
@@ -319,14 +335,37 @@
 				A1B20000000000000000002B /* Membership */,
 				A1B200000000000000000025 /* Profile */,
 				A1B200000000000000000010 /* Assets.xcassets */,
+				A1B2000000000000000000CF /* InfoPlist.strings */,
 			);
 			path = YunshangZouxiu;
+			sourceTree = "<group>";
+		};
+		A1B2000000000000000000CF /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1B2000000000000000000CC /* en */,
+				A1B2000000000000000000CD /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		A1B2000000000000000000D0 /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2000000000000000000C0 /* LanguageStore.swift */,
+				A1B2000000000000000000C2 /* L10n.swift */,
+				A1B2000000000000000000C4 /* L10nCatalog.swift */,
+				A1B2000000000000000000C6 /* LanguageRuntime.swift */,
+				A1B2000000000000000000C8 /* LanguageSwitchViews.swift */,
+			);
+			path = Localization;
 			sourceTree = "<group>";
 		};
 		A1B2000000000000000000B3 /* YunshangZouxiuTests */ = {
 			isa = PBXGroup;
 			children = (
 				A1B2000000000000000000B0 /* AccountLookStoreTests.swift */,
+				A1B2000000000000000000CA /* LocalizationTests.swift */,
 			);
 			path = YunshangZouxiuTests;
 			sourceTree = "<group>";
@@ -336,6 +375,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B2000000000000000000B1 /* AccountLookStoreTests.swift in Sources */,
+				A1B2000000000000000000CB /* LocalizationTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -451,6 +491,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */,
+				A1B2000000000000000000C1 /* LanguageStore.swift in Sources */,
+				A1B2000000000000000000C3 /* L10n.swift in Sources */,
+				A1B2000000000000000000C5 /* L10nCatalog.swift in Sources */,
+				A1B2000000000000000000C7 /* LanguageRuntime.swift in Sources */,
+				A1B2000000000000000000C9 /* LanguageSwitchViews.swift in Sources */,
 				A1B200000000000000000035 /* Theme.swift in Sources */,
 				A1B200000000000000000037 /* PrimaryCapsuleButton.swift in Sources */,
 				A1B200000000000000000039 /* RunwayLook.swift in Sources */,
@@ -526,6 +571,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1B200000000000000000011 /* Assets.xcassets in Resources */,
+				A1B2000000000000000000CE /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -564,6 +610,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				"zh-Hans",
+				en,
 				Base,
 			);
 			mainGroup = A1B200000000000000000002;

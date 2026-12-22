@@ -6,6 +6,7 @@ import UIKit
 /// 「预约咨询」打开已有的预约下单，带上仪式礼服，不加项。返回回到这里。
 /// 底部五项按其他页面接通。这一页按设计图，五项都不高亮。
 struct CeremonyZoneView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onGoHome: () -> Void
@@ -44,6 +45,7 @@ struct CeremonyZoneView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             header
@@ -128,17 +130,17 @@ struct CeremonyZoneView: View {
                     .fill(Theme.accent)
                     .frame(width: 24, height: 24)
                     .overlay {
-                        Text("云")
+                        Text(L("云"))
                             .font(Theme.songti(16))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(15))
                     .tracking(3)
                     .foregroundStyle(Theme.title)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
+            .accessibilityLabel(L("云裳"))
 
             HStack(spacing: 0) {
                 Button(action: onGoHome) {
@@ -149,7 +151,7 @@ struct CeremonyZoneView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
 
                 Spacer()
 
@@ -157,7 +159,7 @@ struct CeremonyZoneView: View {
                     showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
-                        Text("预约单")
+                        Text(L("预约单"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.body)
                         Text("\(draft.count)")
@@ -169,7 +171,7 @@ struct CeremonyZoneView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
             }
         }
         .padding(.horizontal, Theme.pageInset)
@@ -178,19 +180,19 @@ struct CeremonyZoneView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("仪式专区")
+            Text(L("仪式专区"))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
             VStack(alignment: .leading, spacing: 2) {
-                Text("重要的日子，")
-                Text("穿成一场仪式。")
+                Text(L("重要的日子，"))
+                Text(L("穿成一场仪式。"))
             }
             .font(Theme.songti(26))
             .tracking(2)
             .foregroundStyle(Theme.title)
             .padding(.top, 4)
-            Text("婚服、成人礼和节日的高价款、定制款。")
+            Text(L("婚服、成人礼和节日的高价款、定制款。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 6)
@@ -219,7 +221,7 @@ struct CeremonyZoneView: View {
         return Button {
             filter = item
         } label: {
-            Text(item.rawValue)
+            Text(L(item.rawValue))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(selected ? Theme.title : Theme.hint)
                 .padding(.bottom, 9)
@@ -237,7 +239,7 @@ struct CeremonyZoneView: View {
     private var list: some View {
         if let offerings {
             if offerings.isEmpty {
-                Text("这一类暂时没有礼服")
+                Text(L("这一类暂时没有礼服"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -254,7 +256,7 @@ struct CeremonyZoneView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else if loadFailed {
-            Text("仪式专区暂时没有加载出来")
+            Text(L("仪式专区暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -281,12 +283,12 @@ struct CeremonyZoneView: View {
                     .font(Theme.pingfang(11))
                     .tracking(1)
                     .foregroundStyle(Theme.hint)
-                Text(offering.name)
+                Text(L(offering.name))
                     .font(Theme.songti(18))
                     .tracking(1)
                     .foregroundStyle(Theme.title)
                     .padding(.top, 3)
-                Text(offering.detail)
+                Text(L(offering.detail))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
                     .lineSpacing(4)
@@ -300,7 +302,7 @@ struct CeremonyZoneView: View {
                     Text(PriceFormat.yuan(offering.startingPrice))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.title)
-                    Text("起")
+                    Text(L("起"))
                         .font(Theme.pingfang(11))
                         .foregroundStyle(Theme.hint)
                         .padding(.leading, 2)
@@ -327,7 +329,7 @@ struct CeremonyZoneView: View {
             Button {
                 openedPackageID = packageID
             } label: {
-                Text("查看")
+                Text(L("查看"))
                     .font(Theme.pingfang(11))
                     .tracking(1)
                     .foregroundStyle(Theme.accent)
@@ -336,10 +338,10 @@ struct CeremonyZoneView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(CeremonyPressStyle())
-            .accessibilityLabel("查看\(offering.name)")
-            .accessibilityHint("打开套餐详情")
+            .accessibilityLabel(Lf("查看%@", String(describing: offering.name)))
+            .accessibilityHint(L("打开套餐详情"))
         } else {
-            Text("查看")
+            Text(L("查看"))
                 .font(Theme.pingfang(11))
                 .tracking(1)
                 .foregroundStyle(Theme.accent)
@@ -372,7 +374,7 @@ struct CeremonyZoneView: View {
         } else {
             ZStack {
                 Theme.placeholder
-                Text(offering.name)
+                Text(L(offering.name))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
@@ -386,7 +388,7 @@ struct CeremonyZoneView: View {
         Button {
             Task { await openConsult() }
         } label: {
-            Text("预约咨询")
+            Text(L("预约咨询"))
                 .font(Theme.pingfang(15))
                 .tracking(2)
                 .foregroundStyle(Color.white)
@@ -396,8 +398,8 @@ struct CeremonyZoneView: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Theme.pageInset)
-        .accessibilityLabel("预约咨询")
-        .accessibilityHint("打开预约下单")
+        .accessibilityLabel(L("预约咨询"))
+        .accessibilityHint(L("打开预约下单"))
     }
 
     private var bottomBar: some View {
@@ -423,14 +425,14 @@ struct CeremonyZoneView: View {
                             onOpenProfile()
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.hint)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -441,15 +443,15 @@ struct CeremonyZoneView: View {
     private func tabHint(_ tab: CeremonyTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 

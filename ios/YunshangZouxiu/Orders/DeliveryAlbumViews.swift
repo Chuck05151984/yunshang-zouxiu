@@ -5,24 +5,26 @@ import UIKit
 
 /// 成片交付相册。按原片、精修图、走秀短视频分类。
 struct DeliveryAlbumSection: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let album: TravelDeliveryAlbum
     let phone: String
 
     @State private var preview: DeliveryPreview?
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(alignment: .leading, spacing: 16) {
-            Text("成片交付相册")
+            Text(L("成片交付相册"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             if album.isEmpty {
-                Text("成片还在制作中，交付后会出现在这里。")
+                Text(L("成片还在制作中，交付后会出现在这里。"))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.hint)
             } else {
-                albumGroup(title: "原片底片", items: album.original)
-                albumGroup(title: "精修图", items: album.retouched)
-                albumGroup(title: "走秀短视频", items: album.video)
+                albumGroup(title: L("原片底片"), items: album.original)
+                albumGroup(title: L("精修图"), items: album.retouched)
+                albumGroup(title: L("走秀短视频"), items: album.video)
             }
         }
         .fullScreenCover(item: $preview) { item in
@@ -34,7 +36,7 @@ struct DeliveryAlbumSection: View {
     private func albumGroup(title: String, items: [TravelDeliveryItem]) -> some View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Text(title)
+                Text(L(title))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
@@ -58,11 +60,13 @@ private struct DeliveryPreview: Identifiable {
 }
 
 private struct DeliveryThumb: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let item: TravelDeliveryItem
     let phone: String
     @State private var image: UIImage?
 
     var body: some View {
+        let _ = languageRuntime.revision
         ZStack {
             Theme.placeholder
             if let image {
@@ -74,7 +78,7 @@ private struct DeliveryThumb: View {
                     .font(.system(size: 28))
                     .foregroundStyle(Theme.title)
             } else {
-                Text(item.title.isEmpty ? "成片" : item.title)
+                Text(L(item.title.isEmpty ? "成片" : item.title))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
@@ -100,7 +104,7 @@ private struct DeliveryThumb: View {
         .task {
             await loadThumb()
         }
-        .accessibilityLabel(item.title.isEmpty ? item.categoryLabel : item.title)
+        .accessibilityLabel(L(item.title.isEmpty ? item.categoryLabel : item.title))
     }
 
     private func loadThumb() async {
@@ -115,6 +119,7 @@ private struct DeliveryThumb: View {
 }
 
 private struct DeliveryPreviewCover: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let preview: DeliveryPreview
     let phone: String
     var onClose: () -> Void
@@ -125,13 +130,14 @@ private struct DeliveryPreviewCover: View {
     @State private var isSaving = false
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             HStack {
-                Button("关闭", action: onClose)
+                Button(L("关闭"), action: onClose)
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                 Spacer()
-                Button(isSaving ? "正在保存" : "保存到相册") {
+                Button(isSaving ? L("正在保存") : L("保存到相册")) {
                     Task { await save() }
                 }
                 .font(Theme.pingfang(16))
@@ -147,7 +153,7 @@ private struct DeliveryPreviewCover: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .onAppear { player.play() }
                 } else {
-                    ProgressView("正在打开短视频")
+                    ProgressView(L("正在打开短视频"))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             } else if let image {
@@ -157,12 +163,12 @@ private struct DeliveryPreviewCover: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.black)
             } else {
-                ProgressView("正在打开成片")
+                ProgressView(L("正在打开成片"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
 
             if let notice {
-                Text(notice)
+                Text(L(notice))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .padding(.bottom, 16)
@@ -181,7 +187,7 @@ private struct DeliveryPreviewCover: View {
         do {
             if preview.item.isVideo {
                 guard let url = await TravelAPIClient.shared.mediaURL(for: preview.item, phone: phone) else {
-                    notice = "暂时无法打开这份成片"
+                    notice = L("暂时无法打开这份成片")
                     return
                 }
                 player = AVPlayer(url: url)
@@ -189,11 +195,11 @@ private struct DeliveryPreviewCover: View {
                 let (data, _) = try await TravelAPIClient.shared.downloadMedia(for: preview.item, phone: phone)
                 image = UIImage(data: data)
                 if image == nil {
-                    notice = "暂时无法打开这份成片"
+                    notice = L("暂时无法打开这份成片")
                 }
             }
         } catch {
-            notice = "暂时无法打开这份成片"
+            notice = L("暂时无法打开这份成片")
         }
     }
 
@@ -203,7 +209,7 @@ private struct DeliveryPreviewCover: View {
         defer { isSaving = false }
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            notice = "需要允许访问相册。可以在手机设置中开启权限。"
+            notice = L("需要允许访问相册。可以在手机设置中开启权限。")
             return
         }
         do {
@@ -218,14 +224,14 @@ private struct DeliveryPreviewCover: View {
             } else {
                 let (data, _) = try await TravelAPIClient.shared.downloadMedia(for: preview.item, phone: phone)
                 guard let image = UIImage(data: data) else {
-                    notice = "暂时无法保存"
+                    notice = L("暂时无法保存")
                     return
                 }
                 try await saveImage(image)
             }
-            notice = "已保存到相册"
+            notice = L("已保存到相册")
         } catch {
-            notice = "暂时无法保存"
+            notice = L("暂时无法保存")
         }
     }
 

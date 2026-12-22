@@ -5,6 +5,7 @@ import SwiftUI
 /// 登录成功后关掉这一页，继续原来的操作。
 /// 对接短信验证码。审核演示号在线上还没升级时仍可本地通过。没有底部导航，右边也没有预约单。
 struct LoginView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     var onBack: () -> Void
     var onLoggedIn: () -> Void
@@ -31,6 +32,7 @@ struct LoginView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             ScrollView {
@@ -62,7 +64,7 @@ struct LoginView: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(18))
                     .foregroundStyle(Theme.title)
             }
@@ -77,7 +79,7 @@ struct LoginView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
 
                 Spacer()
             }
@@ -88,27 +90,27 @@ struct LoginView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("登录")
+            Text(L("登录"))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
                 .padding(.top, 28)
-            Text("手机号登录")
+            Text(L("手机号登录"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 8)
-            Text("提交预约、加入拼拍、查看订单、保存试妆和走秀时，需要先登录。")
+            Text(L("提交预约、加入拼拍、查看订单、保存试妆和走秀时，需要先登录。"))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.secondary)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
 
-            fieldLabel("手机号")
+            fieldLabel(L("手机号"))
                 .padding(.top, 36)
             TextField(
                 "",
                 text: phoneText,
-                prompt: Text("请输入手机号")
+                prompt: Text(L("请输入手机号"))
                     .font(Theme.pingfang(20))
                     .foregroundStyle(Theme.hint)
             )
@@ -120,16 +122,16 @@ struct LoginView: View {
             .autocorrectionDisabled()
             .padding(.top, 8)
             .padding(.bottom, 12)
-            .accessibilityLabel("手机号")
+            .accessibilityLabel(L("手机号"))
             hairline
 
-            fieldLabel("验证码")
+            fieldLabel(L("验证码"))
                 .padding(.top, 18)
             HStack(alignment: .center, spacing: 12) {
                 TextField(
                     "",
                     text: codeText,
-                    prompt: Text("请输入验证码")
+                    prompt: Text(L("请输入验证码"))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.hint)
                 )
@@ -139,21 +141,21 @@ struct LoginView: View {
                 .textContentType(.oneTimeCode)
                 .focused($focused, equals: .code)
                 .autocorrectionDisabled()
-                .accessibilityLabel("验证码")
+                .accessibilityLabel(L("验证码"))
                 codeButton
             }
             .padding(.top, 4)
             .padding(.bottom, 12)
             hairline
 
-            Text("验证码会发送到这个手机号。审核演示号可直接使用固定验证码登录。")
+            Text(L("验证码会发送到这个手机号。审核演示号可直接使用固定验证码登录。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
 
             if let codeHint {
-                Text(codeHint)
+                Text(L(codeHint))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .fixedSize(horizontal: false, vertical: true)
@@ -162,7 +164,7 @@ struct LoginView: View {
             }
 
             if let notice {
-                Text(notice)
+                Text(L(notice))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .fixedSize(horizontal: false, vertical: true)
@@ -176,7 +178,7 @@ struct LoginView: View {
     }
 
     private func fieldLabel(_ title: String) -> some View {
-        Text(title)
+        Text(L(title))
             .font(Theme.pingfang(13))
             .foregroundStyle(Theme.hint)
     }
@@ -192,7 +194,7 @@ struct LoginView: View {
             focused = nil
             Task { await requestCode() }
         } label: {
-            Text(codeButtonTitle)
+            Text(L(codeButtonTitle))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(countdown > 0 || isSendingCode ? Theme.hint : Theme.body)
                 .padding(.horizontal, 12)
@@ -204,13 +206,13 @@ struct LoginView: View {
         }
         .buttonStyle(.plain)
         .disabled(countdown > 0 || isSendingCode)
-        .accessibilityHint("向这个手机号发送验证码")
+        .accessibilityHint(L("向这个手机号发送验证码"))
     }
 
     private var codeButtonTitle: String {
-        if isSendingCode { return "正在发送" }
-        if countdown > 0 { return "\(countdown) 秒后重发" }
-        return "获取验证码"
+        if isSendingCode { return L("正在发送") }
+        if countdown > 0 { return Lf("%@ 秒后重发", String(describing: countdown)) }
+        return L("获取验证码")
     }
 
     private var loginButton: some View {
@@ -218,7 +220,7 @@ struct LoginView: View {
             focused = nil
             Task { await submitLogin() }
         } label: {
-            Text("登录")
+            Text(L("登录"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity)
@@ -246,7 +248,7 @@ struct LoginView: View {
         notice = nil
         let digits = phoneDigits
         if digits.isEmpty {
-            notice = "请输入手机号"
+            notice = L("请输入手机号")
             return
         }
         guard countdown == 0, !isSendingCode else { return }
@@ -257,13 +259,13 @@ struct LoginView: View {
             startCountdown()
         } catch GuestLoginError.invalidPhone {
             codeHint = nil
-            notice = "请输入 11 位手机号"
+            notice = L("请输入 11 位手机号")
         } catch GuestLoginError.hint(let hint) {
             codeHint = nil
             notice = hint
         } catch {
             codeHint = nil
-            notice = "暂时无法获取验证码"
+            notice = L("暂时无法获取验证码")
         }
     }
 
@@ -284,11 +286,11 @@ struct LoginView: View {
         notice = nil
         let digits = phoneDigits
         if digits.isEmpty {
-            notice = "请输入手机号"
+            notice = L("请输入手机号")
             return
         }
         if code.isEmpty {
-            notice = "请输入验证码"
+            notice = L("请输入验证码")
             return
         }
         isSubmitting = true
@@ -298,23 +300,25 @@ struct LoginView: View {
             session.signIn(login)
             onLoggedIn()
         } catch GuestLoginError.invalidPhone {
-            notice = "请输入 11 位手机号"
+            notice = L("请输入 11 位手机号")
         } catch GuestLoginError.incorrectCode {
-            notice = "验证码不正确"
+            notice = L("验证码不正确")
         } catch GuestLoginError.hint(let hint) {
             notice = hint
         } catch {
-            notice = "暂时无法登录"
+            notice = L("暂时无法登录")
         }
     }
 }
 
 /// 把登录页盖在当前这一页上。返回就拿掉，不继续原来的操作。
 private struct LoginCover: ViewModifier {
+    @Environment(\.languageRuntime) private var languageRuntime
     @Binding var pending: PendingLogin?
     let client: GuestDataAccessing
 
     func body(content: Content) -> some View {
+        let _ = languageRuntime.revision
         content
             .overlay {
                 if let pending {

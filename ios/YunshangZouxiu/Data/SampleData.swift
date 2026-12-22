@@ -628,7 +628,9 @@ enum SampleData {
         let sorted = dramas.sorted { $0.heat > $1.heat }
         let keyword = nameKeyword?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !keyword.isEmpty else { return sorted }
-        return sorted.filter { $0.name.localizedStandardContains(keyword) }
+        return sorted.filter {
+            $0.name.localizedStandardContains(keyword) || L($0.name).localizedStandardContains(keyword)
+        }
     }
 
     static func drama(id: String) -> DramaSeries? {

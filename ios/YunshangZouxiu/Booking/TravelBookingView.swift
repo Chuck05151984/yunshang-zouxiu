@@ -4,6 +4,7 @@ import UIKit
 /// 1.1a 横店旅拍预约单。从造型清单「预约这套」进来。
 /// 字段与服务端提交预约一致。提交成功后展示订单号和待确认，并可打开「我的预约」。
 struct TravelBookingView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let subject: BookingSubject
     let lookNumber: String
     let client: GuestDataAccessing
@@ -36,6 +37,7 @@ struct TravelBookingView: View {
     @FocusState private var focusedField: Field?
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             if let submittedOrder {
@@ -54,7 +56,7 @@ struct TravelBookingView: View {
                 .scrollDismissesKeyboard(.interactively)
 
                 if let notice {
-                    Text(notice)
+                    Text(L(notice))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.body)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -177,7 +179,7 @@ struct TravelBookingView: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(18))
                     .foregroundStyle(Theme.title)
             }
@@ -192,7 +194,7 @@ struct TravelBookingView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
                 Spacer()
             }
         }
@@ -202,14 +204,14 @@ struct TravelBookingView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("横店旅拍")
+            Text(L("横店旅拍"))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
-            Text("填写预约")
+            Text(L("填写预约"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
             HStack(spacing: 10) {
-                Text("单人预约")
+                Text(L("单人预约"))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 12)
@@ -218,7 +220,7 @@ struct TravelBookingView: View {
                 Button {
                     buddyCreate = BuddyCreateSeed(lookNumber: lookNumber)
                 } label: {
-                    Text("发起拼拍")
+                    Text(L("发起拼拍"))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.title)
                         .padding(.horizontal, 12)
@@ -226,7 +228,7 @@ struct TravelBookingView: View {
                         .background(Capsule().stroke(Theme.buttonBlack, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("切换到拼拍模式")
+                .accessibilityHint(L("切换到拼拍模式"))
             }
             .padding(.top, 8)
         }
@@ -237,12 +239,12 @@ struct TravelBookingView: View {
         HStack(alignment: .center, spacing: 12) {
             thumbnail
             VStack(alignment: .leading, spacing: 4) {
-                Text(lookCard?.name ?? subject.name)
+                Text(L(lookCard?.name ?? subject.name))
                     .font(Theme.pingfang(16))
                     .fontWeight(.medium)
                     .foregroundStyle(Theme.title)
                     .lineLimit(2)
-                Text(summaryLine)
+                Text(L(summaryLine))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
                     .lineLimit(3)
@@ -260,7 +262,7 @@ struct TravelBookingView: View {
     private var summaryLine: String {
         var parts: [String] = []
         if let minutes = lookCard?.durationMinutes, minutes > 0 {
-            parts.append("妆造约 \(minutes) 分钟")
+            parts.append(Lf("妆造约 %@ 分钟", String(describing: minutes)))
         }
         if let spots = lookCard?.recommendedSpots, !spots.isEmpty {
             parts.append(spots.joined(separator: "、"))
@@ -295,44 +297,44 @@ struct TravelBookingView: View {
             dateRow
                 .padding(.top, 18)
             hairline
-            sectionTitle("黄金光线场次")
+            sectionTitle(L("黄金光线场次"))
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(TravelSession.allCases) { item in
                     sessionRow(item)
                 }
             }
-            Text("建议避开中午高温暴晒，选择清晨或日落前后拍摄。")
+            Text(L("建议避开中午高温暴晒，选择清晨或日落前后拍摄。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 14)
             hairline
-            sectionTitle("横店景点")
+            sectionTitle(L("横店景点"))
             FlexibleChipWrap(items: spots, selected: scenicSpot) { scenicSpot = $0 }
                 .padding(.bottom, 14)
             hairline
-            sectionTitle("服务方式")
+            sectionTitle(L("服务方式"))
             VStack(alignment: .leading, spacing: 10) {
-                serviceRow(.studioHub, note: "妆造工作室集合，专车接驳往返景区")
-                serviceRow(.hotelVIP, note: hotelVIPPrice > 0 ? "上门妆造，加价 \(PriceFormat.yuan(hotelVIPPrice))" : "上门妆造")
+                serviceRow(.studioHub, note: L("妆造工作室集合，专车接驳往返景区"))
+                serviceRow(.hotelVIP, note: hotelVIPPrice > 0 ? Lf("上门妆造，加价 %@", String(describing: PriceFormat.yuan(hotelVIPPrice))) : L("上门妆造"))
             }
             .padding(.bottom, 8)
             if serviceMode == .hotelVIP {
                 hairline
-                textRow("酒店名称", text: $hotelName, field: .hotel, placeholder: "请填写酒店名称", keyboard: .default)
+                textRow(L("酒店名称"), text: $hotelName, field: .hotel, placeholder: L("请填写酒店名称"), keyboard: .default)
                 hairline
-                textRow("房间备注", text: $hotelRoom, field: .room, placeholder: "选填", keyboard: .default)
+                textRow(L("房间备注"), text: $hotelRoom, field: .room, placeholder: L("选填"), keyboard: .default)
             }
             hairline
-            textRow("姓名", text: $guestName, field: .name, placeholder: "请填写姓名", keyboard: .default)
+            textRow(L("姓名"), text: $guestName, field: .name, placeholder: L("请填写姓名"), keyboard: .default)
             hairline
-            textRow("手机号", text: $phone, field: .phone, placeholder: "请填写手机号", keyboard: .numberPad)
+            textRow(L("手机号"), text: $phone, field: .phone, placeholder: L("请填写手机号"), keyboard: .numberPad)
             hairline
-            textRow("身高", text: $heightText, field: .height, placeholder: "厘米", keyboard: .numberPad)
+            textRow(L("身高"), text: $heightText, field: .height, placeholder: L("厘米"), keyboard: .numberPad)
             hairline
-            textRow("体重", text: $weightText, field: .weight, placeholder: "公斤", keyboard: .numberPad)
+            textRow(L("体重"), text: $weightText, field: .weight, placeholder: L("公斤"), keyboard: .numberPad)
             hairline
-            sectionTitle("服装尺码")
+            sectionTitle(L("服装尺码"))
             HStack(spacing: 12) {
                 ForEach(ClothingSize.allCases) { item in
                     sizeCircle(item)
@@ -341,7 +343,7 @@ struct TravelBookingView: View {
             }
             .padding(.bottom, 14)
             hairline
-            sectionTitle("可选加项")
+            sectionTitle(L("可选加项"))
             VStack(spacing: 0) {
                 ForEach(addOns) { item in
                     addOnRow(item)
@@ -360,11 +362,11 @@ struct TravelBookingView: View {
             showDatePicker = true
         } label: {
             HStack(spacing: 12) {
-                Text("拍摄日期")
+                Text(L("拍摄日期"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                 Spacer(minLength: 8)
-                Text(BookingSample.dateLabel(for: date))
+                Text(L(BookingSample.dateLabel(for: date)))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.title)
                 Image(systemName: "chevron.right")
@@ -375,7 +377,7 @@ struct TravelBookingView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("拍摄日期 \(BookingSample.dateLabel(for: date))")
+        .accessibilityLabel(Lf("拍摄日期 %@", String(describing: BookingSample.dateLabel(for: date))))
     }
 
     private func sessionRow(_ item: TravelSession) -> some View {
@@ -384,7 +386,7 @@ struct TravelBookingView: View {
             sessionChoice = item
         } label: {
             HStack {
-                Text(item.label)
+                Text(L(item.label))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.title)
                 Spacer()
@@ -408,10 +410,10 @@ struct TravelBookingView: View {
                     .foregroundStyle(selected ? Theme.buttonBlack : Theme.hint)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(mode == .studioHub ? "妆造工作室集合 + 专车接驳" : mode.label)
+                    Text(L(mode == .studioHub ? "妆造工作室集合 + 专车接驳" : mode.label))
                         .font(Theme.pingfang(15))
                         .foregroundStyle(Theme.title)
-                    Text(note)
+                    Text(L(note))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                 }
@@ -433,7 +435,7 @@ struct TravelBookingView: View {
             }
         } label: {
             HStack {
-                Text(item.name)
+                Text(L(item.name))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.title)
                 Spacer()
@@ -452,19 +454,19 @@ struct TravelBookingView: View {
 
     private var priceCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("透明全包价")
+            Text(L("透明全包价"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
-            priceLine("基础价", soloPrice)
+            priceLine(L("基础价"), soloPrice)
             if serviceMode == .hotelVIP, hotelVIPPrice > 0 {
-                priceLine("酒店上门妆造", hotelVIPPrice)
+                priceLine(L("酒店上门妆造"), hotelVIPPrice)
             }
             ForEach(selectedAddOns) { item in
                 priceLine(item.name, item.price)
             }
             Rectangle().fill(Theme.line).frame(height: 1)
             HStack {
-                Text("总价")
+                Text(L("总价"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                 Spacer()
@@ -472,11 +474,11 @@ struct TravelBookingView: View {
                     .font(Theme.pingfang(18))
                     .foregroundStyle(Theme.title)
             }
-            Text("包含汉服租赁、妆造、专车接驳、拍摄与成片。")
+            Text(L("包含汉服租赁、妆造、专车接驳、拍摄与成片。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("1.1a 暂不在线收款，提交后锁定档期等待顾问确认。")
+            Text(L("1.1a 暂不在线收款，提交后锁定档期等待顾问确认。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)
@@ -488,7 +490,7 @@ struct TravelBookingView: View {
 
     private func priceLine(_ title: String, _ value: Int) -> some View {
         HStack {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
             Spacer()
@@ -500,20 +502,20 @@ struct TravelBookingView: View {
 
     private func successContent(_ order: TravelBookingOrder) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("预约已提交")
+            Text(L("预约已提交"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 24)
-            Text("订单号 \(order.orderNo)")
+            Text(Lf("订单号 %@", String(describing: order.orderNo)))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
-            Text(order.displayStatusLabel)
+            Text(L(order.displayStatusLabel))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Capsule().fill(Theme.accent))
-            Text("顾问确认档期后，会安排妆造工作室集合和拍摄行程。")
+            Text(L("顾问确认档期后，会安排妆造工作室集合和拍摄行程。"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -523,7 +525,7 @@ struct TravelBookingView: View {
                     showMyBookings = true
                 }
             } label: {
-                Text("查看我的预约")
+                Text(L("查看我的预约"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -537,7 +539,7 @@ struct TravelBookingView: View {
     }
 
     private func sectionTitle(_ title: String) -> some View {
-        Text(title)
+        Text(L(title))
             .font(Theme.pingfang(16))
             .foregroundStyle(Theme.title)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -550,7 +552,7 @@ struct TravelBookingView: View {
         return Button {
             clothingSize = item
         } label: {
-            Text(item.rawValue)
+            Text(L(item.rawValue))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(selected ? Color.white : Theme.title)
                 .frame(width: 40, height: 40)
@@ -562,7 +564,7 @@ struct TravelBookingView: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("尺码 \(item.rawValue)")
+        .accessibilityLabel(Lf("尺码 %@", String(describing: item.rawValue)))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -574,13 +576,13 @@ struct TravelBookingView: View {
         keyboard: UIKeyboardType
     ) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             TextField(
                 "",
                 text: text,
-                prompt: Text(placeholder)
+                prompt: Text(L(placeholder))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.hint)
             )
@@ -610,7 +612,7 @@ struct TravelBookingView: View {
                 Task { await submit() }
             }
         } label: {
-            Text(isSubmitting ? "正在提交" : "提交预约")
+            Text(L(isSubmitting ? "正在提交" : L("提交预约")))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity)
@@ -624,7 +626,7 @@ struct TravelBookingView: View {
     private var dateSheet: some View {
         NavigationStack {
             DatePicker(
-                "拍摄日期",
+                L("拍摄日期"),
                 selection: $date,
                 in: BookingSample.startOfToday...,
                 displayedComponents: .date
@@ -634,11 +636,11 @@ struct TravelBookingView: View {
             .tint(Theme.buttonBlack)
             .environment(\.locale, Locale(identifier: "zh_CN"))
             .padding()
-            .navigationTitle("选择拍摄日期")
+            .navigationTitle(L("选择拍摄日期"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(L("完成")) {
                         showDatePicker = false
                     }
                     .font(Theme.pingfang(16))
@@ -711,23 +713,23 @@ struct TravelBookingView: View {
         let weight = Int(weightText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
         let hotel = hotelName.trimmingCharacters(in: .whitespacesAndNewlines)
         if name.isEmpty {
-            notice = "请填写姓名"
+            notice = L("请填写姓名")
             return
         }
         if !MainlandMobile.isValid(digits) {
-            notice = "请填写正确的手机号"
+            notice = L("请填写正确的手机号")
             return
         }
         if height < 100 || height > 220 {
-            notice = "请填写身高，单位厘米"
+            notice = L("请填写身高，单位厘米")
             return
         }
         if weight < 30 || weight > 150 {
-            notice = "请填写体重，单位公斤"
+            notice = L("请填写体重，单位公斤")
             return
         }
         if serviceMode == .hotelVIP && hotel.isEmpty {
-            notice = "酒店上门妆造请填写酒店名称"
+            notice = L("酒店上门妆造请填写酒店名称")
             return
         }
         isSubmitting = true
@@ -756,18 +758,20 @@ struct TravelBookingView: View {
         } catch let TravelAPIError.hint(hint) {
             notice = hint
         } catch {
-            notice = "暂时无法提交预约，请稍后再试"
+            notice = L("暂时无法提交预约，请稍后再试")
         }
     }
 }
 
 /// 景点选项可能超过一行，按行排开。
 private struct FlexibleChipWrap: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let items: [String]
     let selected: String
     var onSelect: (String) -> Void
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(alignment: .leading, spacing: 8) {
             ForEach(rows, id: \.self) { row in
                 HStack(spacing: 8) {
@@ -775,7 +779,7 @@ private struct FlexibleChipWrap: View {
                         Button {
                             onSelect(item)
                         } label: {
-                            Text(item)
+                            Text(L(item))
                                 .font(Theme.pingfang(14))
                                 .foregroundStyle(selected == item ? Color.white : Theme.title)
                                 .padding(.horizontal, 14)

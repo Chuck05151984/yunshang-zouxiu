@@ -3,6 +3,7 @@ import UIKit
 
 /// 我的预约。按当前登录手机号读取横店旅拍预约单。
 struct MyTravelBookingsView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let client: GuestDataAccessing
     let draft: ReservationDraft
     var onBack: () -> Void
@@ -15,6 +16,7 @@ struct MyTravelBookingsView: View {
     @State private var pendingLogin: PendingLogin?
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             content
@@ -52,7 +54,7 @@ struct MyTravelBookingsView: View {
 
     private var topBar: some View {
         ZStack {
-            Text("我的预约")
+            Text(L("我的预约"))
                 .font(Theme.songti(18))
                 .foregroundStyle(Theme.title)
             HStack {
@@ -64,7 +66,7 @@ struct MyTravelBookingsView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
                 Spacer()
             }
         }
@@ -76,7 +78,7 @@ struct MyTravelBookingsView: View {
     private var content: some View {
         if !session.isLoggedIn {
             VStack(spacing: 16) {
-                Text("登录后可以查看自己的横店旅拍预约")
+                Text(L("登录后可以查看自己的横店旅拍预约"))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.secondary)
                     .multilineTextAlignment(.center)
@@ -85,7 +87,7 @@ struct MyTravelBookingsView: View {
                         Task { await load() }
                     })
                 } label: {
-                    Text("去登录")
+                    Text(L("去登录"))
                         .font(Theme.pingfang(15))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 22)
@@ -98,7 +100,7 @@ struct MyTravelBookingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let orders {
             if orders.isEmpty {
-                Text("还没有横店旅拍预约")
+                Text(L("还没有横店旅拍预约"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -127,10 +129,10 @@ struct MyTravelBookingsView: View {
             }
         } else if loadFailed {
             VStack(spacing: 12) {
-                Text("预约暂时没有加载出来")
+                Text(L("预约暂时没有加载出来"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
-                Button("再试一次") {
+                Button(L("再试一次")) {
                     Task { await load() }
                 }
                 .font(Theme.pingfang(14))
@@ -158,12 +160,12 @@ struct MyTravelBookingsView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(order.displayLookName)
+                    Text(L(order.displayLookName))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.title)
                         .lineLimit(1)
                     Spacer()
-                    Text(order.displayStatusLabel)
+                    Text(L(order.displayStatusLabel))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.accent)
                 }
@@ -173,7 +175,7 @@ struct MyTravelBookingsView: View {
                 Text("\(order.shootDateLabel) · \(order.displaySessionLabel)")
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.secondary)
-                Text(order.scenicSpot)
+                Text(L(order.scenicSpot))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.secondary)
                 Text(PriceFormat.yuan(order.totalPrice))

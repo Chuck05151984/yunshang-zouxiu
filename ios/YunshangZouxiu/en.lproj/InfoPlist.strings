@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Yunshang Runway";
+"CFBundleName" = "Yunshang Runway";
+"NSCameraUsageDescription" = "Used to take a try-on photo. Photos are used only to create the try-on preview.";
+"NSPhotoLibraryUsageDescription" = "Used to choose a try-on photo. Photos are used only to create the try-on preview.";
+"NSPhotoLibraryAddUsageDescription" = "Used to save try-on previews, Hengdian shoot photos, and recruiting posters to your album.";

@@ -22,19 +22,21 @@ struct PresentedBuddyPoster: Identifiable {
 
 /// 海报预览。保存、分享、复制文案都在这一层完成。
 struct BuddyPosterPreview: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let presented: PresentedBuddyPoster
     var onClose: () -> Void
 
     @State private var notice: String?
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             HStack {
-                Button("关闭", action: onClose)
+                Button(L("关闭"), action: onClose)
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.body)
                 Spacer()
-                Text("招募海报")
+                Text(L("招募海报"))
                     .font(Theme.songti(18))
                     .foregroundStyle(Theme.title)
                 Spacer()
@@ -50,12 +52,12 @@ struct BuddyPosterPreview: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .padding(.horizontal, 28)
                     .padding(.top, 8)
-                    .accessibilityLabel("招募海报预览")
+                    .accessibilityLabel(L("招募海报预览"))
             }
             .scrollIndicators(.hidden)
 
             if let notice {
-                Text(notice)
+                Text(L(notice))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .multilineTextAlignment(.center)
@@ -64,13 +66,13 @@ struct BuddyPosterPreview: View {
             }
 
             VStack(spacing: 10) {
-                posterButton("保存海报到相册", filled: true) {
+                posterButton(L("保存海报到相册"), filled: true) {
                     Task { await savePoster() }
                 }
-                posterButton("分享到微信或小红书", filled: false) {
+                posterButton(L("分享到微信或小红书"), filled: false) {
                     sharePoster()
                 }
-                posterButton("复制招募文案", filled: false) {
+                posterButton(L("复制招募文案"), filled: false) {
                     copyCopywriting()
                 }
             }
@@ -84,7 +86,7 @@ struct BuddyPosterPreview: View {
 
     private func posterButton(_ title: String, filled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(filled ? Color.white : Theme.title)
                 .frame(maxWidth: .infinity)
@@ -102,7 +104,7 @@ struct BuddyPosterPreview: View {
     private func savePoster() async {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            notice = "需要允许访问相册。可以在手机设置中开启权限。"
+            notice = L("需要允许访问相册。可以在手机设置中开启权限。")
             return
         }
         do {
@@ -117,15 +119,15 @@ struct BuddyPosterPreview: View {
                     }
                 }
             }
-            notice = "已保存到相册"
+            notice = L("已保存到相册")
         } catch {
-            notice = "暂时无法保存海报"
+            notice = L("暂时无法保存海报")
         }
     }
 
     private func sharePoster() {
         guard let presenter = topViewController() else {
-            notice = "暂时无法分享"
+            notice = L("暂时无法分享")
             return
         }
         let controller = UIActivityViewController(
@@ -137,7 +139,7 @@ struct BuddyPosterPreview: View {
 
     private func copyCopywriting() {
         UIPasteboard.general.string = presented.detail.shareCopy
-        notice = "已复制文案，去小红书/微信粘贴即可"
+        notice = L("已复制文案，去小红书/微信粘贴即可")
     }
 
     private func topViewController() -> UIViewController? {
@@ -154,9 +156,11 @@ struct BuddyPosterPreview: View {
 
 /// 国风竖版海报画面。标题、造型、日期场次、景点、拼拍价、剩余名额、团号和搭子要求都画在这一张上。
 struct BuddyPosterCanvas: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let detail: BuddyGroupDetail
 
     var body: some View {
+        let _ = languageRuntime.revision
         let card = detail.card
         ZStack {
             LinearGradient(
@@ -173,11 +177,11 @@ struct BuddyPosterCanvas: View {
                         .fill(Theme.accent)
                         .frame(width: 22, height: 22)
                         .overlay {
-                            Text("云")
+                            Text(L("云"))
                                 .font(Theme.songti(12))
                                 .foregroundStyle(Color.white)
                         }
-                    Text("云裳走秀 · 横店约拍找搭子")
+                    Text(L("云裳走秀 · 横店约拍找搭子"))
                         .font(Theme.songti(16))
                         .foregroundStyle(Theme.title)
                     Spacer()
@@ -188,7 +192,7 @@ struct BuddyPosterCanvas: View {
                     .frame(height: 250)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-                Text(card.displayLookName)
+                Text(L(card.displayLookName))
                     .font(Theme.songti(28))
                     .foregroundStyle(Theme.title)
                     .padding(.top, 16)
@@ -196,7 +200,7 @@ struct BuddyPosterCanvas: View {
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .padding(.top, 8)
-                Text(card.scenicSpot)
+                Text(L(card.scenicSpot))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .padding(.top, 4)
@@ -205,13 +209,13 @@ struct BuddyPosterCanvas: View {
                     Text(PriceFormat.yuan(card.buddyPrice))
                         .font(Theme.songti(26))
                         .foregroundStyle(Theme.accent)
-                    Text("每人立省 \(PriceFormat.yuan(card.savings))")
+                    Text(Lf("每人立省 %@", String(describing: PriceFormat.yuan(card.savings))))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.body)
                 }
                 .padding(.top, 12)
 
-                Text(card.remainLabel)
+                Text(L(card.remainLabel))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 10)
@@ -219,13 +223,13 @@ struct BuddyPosterCanvas: View {
                     .background(Capsule().fill(Theme.accent))
                     .padding(.top, 12)
 
-                Text("团号 \(card.groupNo)")
+                Text(Lf("团号 %@", String(describing: card.groupNo)))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .padding(.top, 12)
 
                 if !card.requirements.isEmpty {
-                    Text("搭子要求：\(card.requirements)")
+                    Text(Lf("搭子要求：%@", String(describing: card.requirements)))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                         .lineLimit(3)
@@ -233,7 +237,7 @@ struct BuddyPosterCanvas: View {
                 }
 
                 Spacer(minLength: 8)
-                Text("妆造工作室集合 · 专车接驳")
+                Text(L("妆造工作室集合 · 专车接驳"))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
             }
@@ -249,7 +253,7 @@ struct BuddyPosterCanvas: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                Text(detail.card.displayLookName)
+                Text(L(detail.card.displayLookName))
                     .font(Theme.songti(22))
                     .foregroundStyle(Theme.hint)
             }

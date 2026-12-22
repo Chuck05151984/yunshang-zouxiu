@@ -6,6 +6,7 @@ import UIKit
 /// 套餐行按设计图没有「查看」，不跳转。右上角预约单打开预约单。
 /// 底部五项按仪式专区接通。这一页按设计图，五项都不高亮。
 struct PartnerPlacesView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onGoHome: () -> Void
@@ -43,6 +44,7 @@ struct PartnerPlacesView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             header
@@ -96,17 +98,17 @@ struct PartnerPlacesView: View {
                     .fill(Theme.accent)
                     .frame(width: 24, height: 24)
                     .overlay {
-                        Text("云")
+                        Text(L("云"))
                             .font(Theme.songti(16))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(15))
                     .tracking(3)
                     .foregroundStyle(Theme.title)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
+            .accessibilityLabel(L("云裳"))
 
             HStack(spacing: 0) {
                 Button(action: onGoHome) {
@@ -117,7 +119,7 @@ struct PartnerPlacesView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
 
                 Spacer()
 
@@ -125,7 +127,7 @@ struct PartnerPlacesView: View {
                     showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
-                        Text("预约单")
+                        Text(L("预约单"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.body)
                         Text("\(draft.count)")
@@ -137,7 +139,7 @@ struct PartnerPlacesView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
             }
         }
         .padding(.horizontal, Theme.pageInset)
@@ -146,16 +148,16 @@ struct PartnerPlacesView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("合作地点")
+            Text(L("合作地点"))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text("到了就能穿上拍。")
+            Text(L("到了就能穿上拍。"))
                 .font(Theme.songti(26))
                 .tracking(2)
                 .foregroundStyle(Theme.title)
                 .padding(.top, 4)
-            Text("按城市看合作的景区、酒店和旅拍点。")
+            Text(L("按城市看合作的景区、酒店和旅拍点。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 6)
@@ -184,7 +186,7 @@ struct PartnerPlacesView: View {
         return Button {
             selectCity(item)
         } label: {
-            Text(item.rawValue)
+            Text(L(item.rawValue))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(selected ? Theme.title : Theme.hint)
                 .padding(.bottom, 9)
@@ -202,7 +204,7 @@ struct PartnerPlacesView: View {
     private var middle: some View {
         if let places {
             if places.isEmpty {
-                Text("这一城暂时没有合作地点")
+                Text(L("这一城暂时没有合作地点"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -221,7 +223,7 @@ struct PartnerPlacesView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else if loadFailed {
-            Text("合作地点暂时没有加载出来")
+            Text(L("合作地点暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -252,18 +254,18 @@ struct PartnerPlacesView: View {
                         .font(Theme.pingfang(11))
                         .tracking(1)
                         .foregroundStyle(Theme.hint)
-                    Text(place.name)
+                    Text(L(place.name))
                         .font(Theme.songti(17))
                         .tracking(1)
                         .foregroundStyle(Theme.title)
                         .padding(.top, 2)
-                    Text(place.rowNote)
+                    Text(L(place.rowNote))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                         .padding(.top, 3)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(selected ? "已选" : "查看")
+                Text(L(selected ? "已选" : L("查看")))
                     .font(Theme.pingfang(11))
                     .tracking(1)
                     .foregroundStyle(Theme.accent)
@@ -280,7 +282,7 @@ struct PartnerPlacesView: View {
             }
         }
         .buttonStyle(PlacePressStyle())
-        .accessibilityHint("选中这个地点")
+        .accessibilityHint(L("选中这个地点"))
         .accessibilityAddTraits(selected ? .isSelected : AccessibilityTraits())
     }
 
@@ -309,7 +311,7 @@ struct PartnerPlacesView: View {
         } else {
             ZStack {
                 Theme.placeholder
-                Text(place.name)
+                Text(L(place.name))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
@@ -323,16 +325,16 @@ struct PartnerPlacesView: View {
     private var detailBlock: some View {
         if let detail {
             VStack(alignment: .leading, spacing: 0) {
-                Text("已选地点")
+                Text(L("已选地点"))
                     .font(Theme.pingfang(11))
                     .tracking(2)
                     .foregroundStyle(Theme.hint)
-                Text(detail.name)
+                Text(L(detail.name))
                     .font(Theme.songti(18))
                     .tracking(1)
                     .foregroundStyle(Theme.title)
                     .padding(.top, 4)
-                Text(metaText(detail))
+                Text(L(metaText(detail)))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
                     .lineSpacing(4)
@@ -347,7 +349,7 @@ struct PartnerPlacesView: View {
             .padding(.top, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
         } else if detailFailed {
-            Text("这个地点暂时没有加载出来")
+            Text(L("这个地点暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -359,19 +361,19 @@ struct PartnerPlacesView: View {
     private func metaText(_ detail: PartnerPlaceDetail) -> String {
         var lines: [String] = []
         if !detail.selectableSpots.isEmpty {
-            lines.append("可选取景点：\(detail.selectableSpots.joined(separator: "、"))")
+            lines.append(Lf("可选取景点：%@", String(describing: detail.selectableSpots.joined(separator: "、"))))
         }
-        lines.append(detail.supportsHotelDelivery ? "送到酒店：支持" : "送到酒店：不支持")
+        lines.append(detail.supportsHotelDelivery ? L("送到酒店：支持") : L("送到酒店：不支持"))
         return lines.joined(separator: "\n")
     }
 
     private func packageRow(_ line: PartnerPlacePackageLine) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(line.name)
+            Text(L(line.name))
                 .font(Theme.songti(15))
                 .tracking(1)
                 .foregroundStyle(Theme.title)
-            Text(line.scene)
+            Text(L(line.scene))
                 .font(Theme.pingfang(11))
                 .foregroundStyle(Theme.hint)
                 .padding(.leading, 8)
@@ -380,7 +382,7 @@ struct PartnerPlacesView: View {
                 Text(PriceFormat.yuan(line.startingPrice))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.title)
-                Text("起")
+                Text(L("起"))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
                     .padding(.leading, 2)
@@ -419,14 +421,14 @@ struct PartnerPlacesView: View {
                             onOpenProfile()
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.hint)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -437,15 +439,15 @@ struct PartnerPlacesView: View {
     private func tabHint(_ tab: PlaceTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 

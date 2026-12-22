@@ -7,6 +7,7 @@ import SwiftUI
 /// 右上角预约单打开预约单，数字是当前已加入的项数。刚打开是 0。
 /// 这一页不另加登录，不接服务端。底部五项当前是「我的」。
 struct AddressFormView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     enum Mode: Equatable {
         case edit(ShippingAddress)
         case add
@@ -74,6 +75,7 @@ struct AddressFormView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             ScrollView {
@@ -93,7 +95,7 @@ struct AddressFormView: View {
             .scrollDismissesKeyboard(.interactively)
 
             if let notice {
-                Text(notice)
+                Text(L(notice))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -180,9 +182,9 @@ struct AddressFormView: View {
     private var pageTitle: String {
         switch mode {
         case .edit:
-            return "编辑地址"
+            return L("编辑地址")
         case .add:
-            return "新增地址"
+            return L("新增地址")
         }
     }
 
@@ -193,17 +195,17 @@ struct AddressFormView: View {
                     .fill(Theme.accent)
                     .frame(width: 24, height: 24)
                     .overlay {
-                        Text("云")
+                        Text(L("云"))
                             .font(Theme.songti(16))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(15))
                     .tracking(3)
                     .foregroundStyle(Theme.title)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
+            .accessibilityLabel(L("云裳"))
 
             HStack(spacing: 0) {
                 Button(action: onBack) {
@@ -214,8 +216,8 @@ struct AddressFormView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-                .accessibilityHint("不保存，回到收货地址")
+                .accessibilityLabel(L("返回"))
+                .accessibilityHint(L("不保存，回到收货地址"))
 
                 Spacer()
 
@@ -224,7 +226,7 @@ struct AddressFormView: View {
                     showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
-                        Text("预约单")
+                        Text(L("预约单"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.body)
                         Text("\(draft.count)")
@@ -236,7 +238,7 @@ struct AddressFormView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
             }
         }
         .padding(.horizontal, Theme.pageInset)
@@ -245,11 +247,11 @@ struct AddressFormView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("个人信息")
+            Text(L("个人信息"))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text(pageTitle)
+            Text(L(pageTitle))
                 .font(Theme.songti(26))
                 .tracking(2)
                 .foregroundStyle(Theme.title)
@@ -263,14 +265,14 @@ struct AddressFormView: View {
 
     private var contactRow: some View {
         HStack(alignment: .center, spacing: 12) {
-            Text("联系人")
+            Text(L("联系人"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .layoutPriority(1)
             TextField(
                 "",
                 text: $contactName,
-                prompt: Text("请填写联系人")
+                prompt: Text(L("请填写联系人"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.hint)
             )
@@ -283,7 +285,7 @@ struct AddressFormView: View {
             .textInputAutocapitalization(.never)
             .textContentType(.name)
             .onSubmit { focusedField = .address }
-            .accessibilityLabel("联系人")
+            .accessibilityLabel(L("联系人"))
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 22)
@@ -292,14 +294,14 @@ struct AddressFormView: View {
 
     private var addressRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("地址")
+            Text(L("地址"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .layoutPriority(1)
             TextField(
                 "",
                 text: $addressLine,
-                prompt: Text("请填写地址")
+                prompt: Text(L("请填写地址"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.hint),
                 axis: .vertical
@@ -313,7 +315,7 @@ struct AddressFormView: View {
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
             .textContentType(.fullStreetAddress)
-            .accessibilityLabel("地址")
+            .accessibilityLabel(L("地址"))
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.vertical, 14)
@@ -321,7 +323,7 @@ struct AddressFormView: View {
 
     private var deliveryBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("配送方式")
+            Text(L("配送方式"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 16)
@@ -331,7 +333,7 @@ struct AddressFormView: View {
                     choiceChip(method.rawValue, selected: delivery == method) {
                         delivery = method
                     }
-                    .accessibilityLabel(method.rawValue)
+                    .accessibilityLabel(L(method.rawValue))
                 }
                 Spacer(minLength: 0)
             }
@@ -342,7 +344,7 @@ struct AddressFormView: View {
 
     private func choiceChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(selected ? Color.white : Theme.title)
                 .lineLimit(1)
@@ -375,16 +377,16 @@ struct AddressFormView: View {
 
     private var defaultRow: some View {
         HStack(spacing: 12) {
-            Text("设为默认")
+            Text(L("设为默认"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .accessibilityHidden(true)
             Spacer(minLength: 8)
-            Toggle("设为默认", isOn: defaultIsOn)
+            Toggle(L("设为默认"), isOn: defaultIsOn)
                 .labelsHidden()
                 .tint(Theme.buttonBlack)
                 .disabled(otherAddressCount == 0)
-                .accessibilityHint(otherAddressCount == 0 ? "只有这一条地址，会保持默认" : "打开后，原来的默认会取消")
+                .accessibilityHint(L(otherAddressCount == 0 ? "只有这一条地址，会保持默认" : L("打开后，原来的默认会取消")))
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.vertical, 14)
@@ -399,19 +401,19 @@ struct AddressFormView: View {
 
     private var deleteButton: some View {
         Button(action: onDelete) {
-            Text("删除")
+            Text(L("删除"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.accent)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
         }
         .buttonStyle(.plain)
-        .accessibilityHint("删除后回到收货地址")
+        .accessibilityHint(L("删除后回到收货地址"))
     }
 
     private var saveButton: some View {
         Button(action: save) {
-            Text("保存")
+            Text(L("保存"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity)
@@ -419,7 +421,7 @@ struct AddressFormView: View {
                 .background(Capsule().fill(Theme.buttonBlack))
         }
         .buttonStyle(.plain)
-        .accessibilityHint("保存后回到收货地址")
+        .accessibilityHint(L("保存后回到收货地址"))
     }
 
     private func save() {
@@ -464,7 +466,7 @@ struct AddressFormView: View {
                             break
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .fontWeight(tab == .profile ? .semibold : .regular)
                             .foregroundStyle(tab == .profile ? Theme.title : Theme.hint)
@@ -473,7 +475,7 @@ struct AddressFormView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .profile ? .isSelected : [])
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -484,15 +486,15 @@ struct AddressFormView: View {
     private func tabHint(_ tab: AddressFormTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "当前页面"
+            return L("当前页面")
         }
     }
 }
@@ -512,7 +514,7 @@ private enum AddressFormTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-#Preview("编辑地址") {
+#Preview(L("编辑地址")) {
     AddressFormView(
         mode: .edit(SampleData.shippingAddresses[0]),
         otherAddressCount: 1,
@@ -528,7 +530,7 @@ private enum AddressFormTab: String, CaseIterable, Identifiable {
     )
 }
 
-#Preview("新增地址") {
+#Preview(L("新增地址")) {
     AddressFormView(
         mode: .add,
         otherAddressCount: 2,

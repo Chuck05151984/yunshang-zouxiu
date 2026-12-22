@@ -17,6 +17,11 @@
 	<string>云裳走秀</string>
 	<key>CFBundleName</key>
 	<string>云裳走秀</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>en</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

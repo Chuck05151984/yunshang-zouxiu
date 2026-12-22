@@ -3,6 +3,7 @@ import UIKit
 
 /// 预约详情。进度、排班、价格尺码和成片相册都按服务端这一笔订单显示。
 struct TravelBookingDetailView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let orderID: String
     var initialOrder: TravelBookingOrder?
     let client: GuestDataAccessing
@@ -15,6 +16,7 @@ struct TravelBookingDetailView: View {
     @State private var loadFailed = false
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             content
@@ -35,7 +37,7 @@ struct TravelBookingDetailView: View {
 
     private var topBar: some View {
         ZStack {
-            Text("预约详情")
+            Text(L("预约详情"))
                 .font(Theme.songti(18))
                 .foregroundStyle(Theme.title)
             HStack {
@@ -47,7 +49,7 @@ struct TravelBookingDetailView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
                 Spacer()
             }
         }
@@ -71,7 +73,7 @@ struct TravelBookingDetailView: View {
             }
             .scrollIndicators(.hidden)
         } else if loadFailed {
-            Text("这笔预约暂时没有打开")
+            Text(L("这笔预约暂时没有打开"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -83,10 +85,10 @@ struct TravelBookingDetailView: View {
 
     private func header(_ order: TravelBookingOrder) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(order.displayStatusLabel)
+            Text(L(order.displayStatusLabel))
                 .font(Theme.songti(28))
                 .foregroundStyle(order.status == TravelOrderStatus.canceled.rawValue ? Theme.secondary : Theme.accent)
-            Text("订单号 \(order.orderNo)")
+            Text(Lf("订单号 %@", String(describing: order.orderNo)))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
             HStack(alignment: .center, spacing: 12) {
@@ -101,13 +103,13 @@ struct TravelBookingDetailView: View {
                 .frame(width: 64, height: 80)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(order.displayLookName)
+                    Text(L(order.displayLookName))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.title)
                     Text("\(order.shootDateLabel) · \(order.displaySessionLabel)")
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.secondary)
-                    Text(order.scenicSpot)
+                    Text(L(order.scenicSpot))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.secondary)
                 }
@@ -119,11 +121,11 @@ struct TravelBookingDetailView: View {
 
     private func progressTimeline(_ order: TravelBookingOrder) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("拍摄日进度")
+            Text(L("拍摄日进度"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             if order.status == TravelOrderStatus.canceled.rawValue {
-                Text("这笔预约已取消")
+                Text(L("这笔预约已取消"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
             } else {
@@ -141,7 +143,7 @@ struct TravelBookingDetailView: View {
                                         .frame(width: 2, height: 22)
                                 }
                             }
-                            Text(step.label)
+                            Text(L(step.label))
                                 .font(Theme.pingfang(14))
                                 .foregroundStyle(index == current ? Theme.accent : (index < current ? Theme.title : Theme.hint))
                                 .padding(.bottom, index < TravelOrderStatus.progressSteps.count - 1 ? 12 : 0)
@@ -154,21 +156,21 @@ struct TravelBookingDetailView: View {
 
     private func scheduleCard(_ order: TravelBookingOrder) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("排班与出发")
+            Text(L("排班与出发"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             if order.isAwaitingSchedule {
-                Text("顾问正在安排中")
+                Text(L("顾问正在安排中"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
             } else {
-                infoRow("妆造工作室", order.studioHubName)
-                infoRow("工作室地址", order.studioHubAddress)
-                infoRow("建议到达时间", order.meetTime)
-                infoRow("妆造师", order.stylistNote.isEmpty ? "待安排" : order.stylistNote)
-                infoRow("专车接驳", order.shuttleNote.isEmpty ? "待安排" : order.shuttleNote)
+                infoRow(L("妆造工作室"), order.studioHubName)
+                infoRow(L("工作室地址"), order.studioHubAddress)
+                infoRow(L("建议到达时间"), order.meetTime)
+                infoRow(L("妆造师"), order.stylistNote.isEmpty ? L("待安排") : order.stylistNote)
+                infoRow(L("专车接驳"), order.shuttleNote.isEmpty ? L("待安排") : order.shuttleNote)
                 if !order.partnerShopNote.isEmpty {
-                    infoRow("合作店", order.partnerShopNote)
+                    infoRow(L("合作店"), order.partnerShopNote)
                 }
                 if !order.timeline.isEmpty {
                     ForEach(order.timeline) { step in
@@ -185,29 +187,29 @@ struct TravelBookingDetailView: View {
 
     private func priceCard(_ order: TravelBookingOrder) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("价格与尺码")
+            Text(L("价格与尺码"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
-            infoRow("姓名", order.guestName)
-            infoRow("手机号", order.guestPhone)
-            infoRow("服务方式", order.displayServiceLabel)
+            infoRow(L("姓名"), order.guestName)
+            infoRow(L("手机号"), order.guestPhone)
+            infoRow(L("服务方式"), order.displayServiceLabel)
             if !order.hotelName.isEmpty {
-                infoRow("酒店", order.hotelName)
+                infoRow(L("酒店"), order.hotelName)
             }
             if !order.hotelRoomNote.isEmpty {
-                infoRow("房间备注", order.hotelRoomNote)
+                infoRow(L("房间备注"), order.hotelRoomNote)
             }
-            infoRow("身高", "\(order.heightCM) 厘米")
-            infoRow("体重", "\(order.weightKG) 公斤")
-            infoRow("服装尺码", order.clothingSize)
-            infoRow("基础价", PriceFormat.yuan(order.basePrice))
+            infoRow(L("身高"), Lf("%@ 厘米", String(describing: order.heightCM)))
+            infoRow(L("体重"), Lf("%@ 公斤", String(describing: order.weightKG)))
+            infoRow(L("服装尺码"), order.clothingSize)
+            infoRow(L("基础价"), PriceFormat.yuan(order.basePrice))
             ForEach(order.addOns) { line in
                 infoRow(line.name, PriceFormat.yuan(line.price))
             }
-            infoRow("加项合计", PriceFormat.yuan(order.addOnsTotal))
-            infoRow("总价", PriceFormat.yuan(order.totalPrice))
+            infoRow(L("加项合计"), PriceFormat.yuan(order.addOnsTotal))
+            infoRow(L("总价"), PriceFormat.yuan(order.totalPrice))
             if !order.deliverablesSummary.isEmpty {
-                Text(order.deliverablesSummary)
+                Text(L(order.deliverablesSummary))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
             }
@@ -220,11 +222,11 @@ struct TravelBookingDetailView: View {
 
     private func infoRow(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
             Spacer(minLength: 8)
-            Text(value.isEmpty ? "—" : value)
+            Text(L(value.isEmpty ? "—" : value))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.title)
                 .multilineTextAlignment(.trailing)

@@ -9,6 +9,7 @@ import UIKit
 /// 可选加项只改这一页的合计和预约里的套餐费用，不改右上角预约单的数字。
 /// 右上角预约单打开预约单。
 struct PackageDetailView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let packageID: String
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -45,6 +46,7 @@ struct PackageDetailView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             Group {
@@ -58,7 +60,7 @@ struct PackageDetailView: View {
                     }
                     .scrollIndicators(.hidden)
                 } else if loadFailed {
-                    Text("这套套餐暂时没有打开")
+                    Text(L("这套套餐暂时没有打开"))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -192,7 +194,7 @@ struct PackageDetailView: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(18))
                     .foregroundStyle(Theme.title)
             }
@@ -207,7 +209,7 @@ struct PackageDetailView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
 
                 Spacer()
 
@@ -215,7 +217,7 @@ struct PackageDetailView: View {
                     showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
-                        Text("预约单")
+                        Text(L("预约单"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.body)
                         Text("\(draft.count)")
@@ -227,7 +229,7 @@ struct PackageDetailView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
             }
         }
         .padding(.horizontal, Theme.pageInset)
@@ -248,7 +250,7 @@ struct PackageDetailView: View {
                 if let image = UIImage(named: package.imageName) {
                     croppedLook(named: package.imageName, image: image, size: geo.size)
                 } else {
-                    Text(package.name)
+                    Text(L(package.name))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.hint)
                 }
@@ -259,7 +261,7 @@ struct PackageDetailView: View {
         .frame(height: 210)
         .padding(.horizontal, Theme.pageInset)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(package.name)
+        .accessibilityLabel(L(package.name))
     }
 
     /// 按图片自己的比例铺满宽度，再从上方裁到横图高度。
@@ -276,17 +278,17 @@ struct PackageDetailView: View {
     private func info(_ detail: ExperiencePackageDetail) -> some View {
         let package = detail.package
         return VStack(alignment: .leading, spacing: 0) {
-            Text("\(package.number) \(package.seriesLabel) · 套餐详情")
+            Text(Lf("%@ %@ · 套餐详情", String(describing: package.number), String(describing: package.seriesLabel)))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
                 .padding(.top, 16)
 
-            Text(package.name)
+            Text(L(package.name))
                 .font(Theme.songti(28))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 10)
 
-            Text(package.summary)
+            Text(L(package.summary))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.secondary)
                 .lineSpacing(3)
@@ -298,7 +300,7 @@ struct PackageDetailView: View {
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 6)
 
-            Text("包含项目")
+            Text(L("包含项目"))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 22)
@@ -310,9 +312,9 @@ struct PackageDetailView: View {
             }
             .padding(.top, 12)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(package.includedNames.joined(separator: "、"))
+            .accessibilityLabel(L(package.includedNames.joined(separator: "、")))
 
-            Text("可选加项")
+            Text(L("可选加项"))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 22)
@@ -330,7 +332,7 @@ struct PackageDetailView: View {
                 .padding(.top, 6)
 
             HStack(alignment: .firstTextBaseline) {
-                Text("合计")
+                Text(L("合计"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                 Spacer(minLength: 12)
@@ -349,7 +351,7 @@ struct PackageDetailView: View {
 
     /// 套餐自带的项目。只摆出来，没有取消。
     private func includedPill(_ name: String) -> some View {
-        Text(name)
+        Text(L(name))
             .font(Theme.pingfang(14))
             .foregroundStyle(Theme.title)
             .padding(.horizontal, 16)
@@ -370,7 +372,7 @@ struct PackageDetailView: View {
         } label: {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(addOn.name)
+                    Text(L(addOn.name))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.title)
                     Text(PriceFormat.yuan(addOn.price))
@@ -378,7 +380,7 @@ struct PackageDetailView: View {
                         .foregroundStyle(Theme.secondary)
                 }
                 Spacer(minLength: 8)
-                Text(selected ? "已加入" : "+ 加入")
+                Text(L(selected ? "已加入" : L("+ 加入")))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(selected ? Color.white : Theme.title)
                     .frame(width: 86, height: 32)
@@ -395,8 +397,8 @@ struct PackageDetailView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(
             selected
-                ? "取消\(addOn.name)，\(PriceFormat.yuan(addOn.price))"
-                : "加入\(addOn.name)，\(PriceFormat.yuan(addOn.price))"
+                ? Lf("取消%@，%@", String(describing: addOn.name), String(describing: PriceFormat.yuan(addOn.price)))
+                : Lf("加入%@，%@", String(describing: addOn.name), String(describing: PriceFormat.yuan(addOn.price)))
         )
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -413,7 +415,7 @@ struct PackageDetailView: View {
             Button {
                 showTryOn = true
             } label: {
-                Text("用我的照片试穿这套")
+                Text(L("用我的照片试穿这套"))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
@@ -427,14 +429,14 @@ struct PackageDetailView: View {
                     }
             }
             .buttonStyle(.plain)
-            .accessibilityHint("打开试妆，并选中这套")
+            .accessibilityHint(L("打开试妆，并选中这套"))
 
             Button {
                 guard let detail else { return }
                 bookingSubject = .package(detail.package, addOns: selectedAddOns(in: detail))
                 showBooking = true
             } label: {
-                Text("预约这套")
+                Text(L("预约这套"))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
@@ -443,7 +445,7 @@ struct PackageDetailView: View {
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("打开预约下单")
+            .accessibilityHint(L("打开预约下单"))
         }
     }
 
@@ -474,7 +476,7 @@ struct PackageDetailView: View {
                             showProfile = true
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .fontWeight(tab == .packages ? .semibold : .regular)
                             .foregroundStyle(tab == .packages ? Theme.title : Theme.hint)
@@ -483,7 +485,7 @@ struct PackageDetailView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .packages ? .isSelected : [])
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -494,15 +496,15 @@ struct PackageDetailView: View {
     private func tabHint(_ tab: PackageDetailTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "当前页面"
+            return L("当前页面")
         case .tryOn:
-            return "打开试妆，并选中这套"
+            return L("打开试妆，并选中这套")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 

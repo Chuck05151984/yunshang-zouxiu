@@ -1,0 +1,77 @@
+import XCTest
+@testable import YunshangZouxiu
+
+final class LocalizationTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private let suiteName = "yunshang.language.tests"
+
+    override func setUp() {
+        super.setUp()
+        defaults = UserDefaults(suiteName: suiteName)
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suiteName)
+        defaults = nil
+        LanguageStore.shared.resetToSystemDefault(preferredLanguages: ["zh-Hans"])
+        super.tearDown()
+    }
+
+    func testEnglishSystemDefaultsToEnglish() {
+        XCTAssertEqual(LanguageStore.defaultLanguage(preferredLanguages: ["en-US", "zh-Hans"]), .english)
+        XCTAssertEqual(LanguageStore.defaultLanguage(preferredLanguages: ["en"]), .english)
+    }
+
+    func testChineseAndOtherSystemsDefaultToChinese() {
+        XCTAssertEqual(LanguageStore.defaultLanguage(preferredLanguages: ["zh-Hans"]), .zhHans)
+        XCTAssertEqual(LanguageStore.defaultLanguage(preferredLanguages: ["zh-Hant"]), .zhHans)
+        XCTAssertEqual(LanguageStore.defaultLanguage(preferredLanguages: ["ja-JP"]), .zhHans)
+        XCTAssertEqual(LanguageStore.defaultLanguage(preferredLanguages: []), .zhHans)
+    }
+
+    func testManualChoicePersistsAcrossReload() {
+        let store = LanguageStore(defaults: defaults, preferredLanguages: ["zh-Hans"])
+        XCTAssertFalse(store.hasManualChoice)
+        XCTAssertEqual(store.language, .zhHans)
+
+        store.select(.english)
+        XCTAssertTrue(store.hasManualChoice)
+        XCTAssertEqual(store.language, .english)
+
+        let reloaded = LanguageStore(defaults: defaults, preferredLanguages: ["zh-Hans"])
+        XCTAssertTrue(reloaded.hasManualChoice)
+        XCTAssertEqual(reloaded.language, .english)
+    }
+
+    func testManualChineseOverridesEnglishSystem() {
+        let store = LanguageStore(defaults: defaults, preferredLanguages: ["en-US"])
+        XCTAssertEqual(store.language, .english)
+        store.select(.zhHans)
+        let reloaded = LanguageStore(defaults: defaults, preferredLanguages: ["en-US"])
+        XCTAssertEqual(reloaded.language, .zhHans)
+        XCTAssertTrue(reloaded.hasManualChoice)
+    }
+
+    func testEnglishCopyAndChineseFallback() {
+        XCTAssertEqual(L10n.display("云裳走秀", language: .zhHans), "云裳走秀")
+        XCTAssertEqual(L10n.display("云裳走秀", language: .english), "Yunshang Runway")
+        XCTAssertEqual(L10n.display("唐制", language: .english), "Tang Style")
+        XCTAssertEqual(L10n.display("横店", language: .english), "Hengdian")
+        XCTAssertEqual(L10n.display("待确认", language: .english), "Pending confirmation")
+        XCTAssertEqual(L10n.display("招募中", language: .english), "Recruiting")
+        XCTAssertEqual(L10n.display("这是一段未知原文", language: .english), "这是一段未知原文")
+        XCTAssertEqual(L10n.display("翠色临风", language: .english), "Jade Breeze")
+        XCTAssertEqual(L10n.backend("已确认"), L10n.display("已确认"))
+    }
+
+    func testFormattedCopyAndDatePatterns() {
+        LanguageStore.shared.select(.english)
+        XCTAssertEqual(Lf("预约单 %@", "3"), "Looks 3")
+        XCTAssertEqual(L10n.display("12 月 14 日", language: .english), "Dec 14")
+        XCTAssertEqual(L10n.display("12月1日 – 12月31日", language: .english), "Dec 1 – Dec 31")
+        XCTAssertEqual(L10n.display("云裳客0909", language: .english), "Yunshang Guest 0909")
+        LanguageStore.shared.select(.zhHans)
+        XCTAssertEqual(Lf("预约单 %@", "3"), "预约单 3")
+    }
+}

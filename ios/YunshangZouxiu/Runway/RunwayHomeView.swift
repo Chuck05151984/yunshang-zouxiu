@@ -5,6 +5,7 @@ import UIKit
 /// 设计稿底部是分类和播放控制，没有五项底部导航。风格规范也写底部导航用于首页以外的页面。
 /// 首页要不要显示底部导航，文档没写死，所以这一版按设计稿来，不另外做标签页。
 struct RunwayHomeView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     @State private var model: RunwayPlaybackModel
     @State private var draft = ReservationDraft()
@@ -31,6 +32,7 @@ struct RunwayHomeView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: false)) { timeline in
             screen
                 .onChange(of: timeline.date) { _, date in
@@ -265,7 +267,7 @@ struct RunwayHomeView: View {
             if let look = model.currentLook, model.hasLooks {
                 lookInfo(look)
                     .padding(.top, 8)
-                PrimaryCapsuleButton(title: "查看这套", showsPlus: true) {
+                PrimaryCapsuleButton(title: L("查看这套"), showsPlus: true) {
                     openLookList()
                 }
                 .padding(.top, 16)
@@ -317,7 +319,7 @@ struct RunwayHomeView: View {
 
     private var topBar: some View {
         ZStack {
-            Text("云裳走秀")
+            Text(L("云裳走秀"))
                 .font(Theme.songti(22))
                 .tracking(3)
                 .foregroundStyle(Theme.title)
@@ -325,11 +327,14 @@ struct RunwayHomeView: View {
                 Button {
                     showMenu = true
                 } label: {
-                    Text("菜单")
+                    Text(L("菜单"))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.body)
                 }
                 .buttonStyle(.plain)
+
+                LanguageToggleButton()
+                    .padding(.leading, 10)
 
                 Spacer()
 
@@ -337,7 +342,7 @@ struct RunwayHomeView: View {
                     showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
-                        Text("预约单")
+                        Text(L("预约单"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.body)
                         Text("\(draft.count)")
@@ -349,14 +354,14 @@ struct RunwayHomeView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
             }
         }
         .frame(height: 44)
     }
 
     private var seasonLabel: some View {
-        Text("2026 季")
+        Text(L("2026 季"))
             .font(Theme.pingfang(11))
             .tracking(2.2)
             .foregroundStyle(Theme.hint)
@@ -364,8 +369,8 @@ struct RunwayHomeView: View {
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: -4) {
-            Text("从行走，")
-            Text("到衣橱。")
+            Text(L("从行走，"))
+            Text(L("到衣橱。"))
         }
         .font(Theme.songti(34))
         .foregroundStyle(Theme.title)
@@ -376,14 +381,14 @@ struct RunwayHomeView: View {
             showBuddyPlaza = true
         } label: {
             HStack(spacing: 8) {
-                Text("约拍搭子")
+                Text(L("约拍搭子"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.title)
-                Text("横店找同行")
+                Text(L("横店找同行"))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                 Spacer()
-                Text("去广场")
+                Text(L("去广场"))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.accent)
             }
@@ -393,12 +398,12 @@ struct RunwayHomeView: View {
             .clipShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("约拍搭子")
-        .accessibilityHint("打开横店约拍搭子广场")
+        .accessibilityLabel(L("约拍搭子"))
+        .accessibilityHint(L("打开横店约拍搭子广场"))
     }
 
     private var hintText: some View {
-        Text("按住放慢，点击定格，\n挑选这一套。")
+        Text(L("按住放慢，点击定格，\n挑选这一套。"))
             .font(Theme.pingfang(13))
             .foregroundStyle(Theme.whisper)
             .lineSpacing(4)
@@ -423,7 +428,7 @@ struct RunwayHomeView: View {
         case .loading:
             Theme.placeholder
         case .empty, .failed:
-            Text(model.statusMessage)
+            Text(L(model.statusMessage))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .multilineTextAlignment(.center)
@@ -461,26 +466,26 @@ struct RunwayHomeView: View {
             Text(look.number)
                 .font(Theme.songti(26))
                 .foregroundStyle(Theme.title)
-            Text(look.name)
+            Text(L(look.name))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.body)
-            Text("全套造型 \(look.itemCount) 项 · \(PriceFormat.yuan(look.startingPrice)) 起")
+            Text(Lf("全套造型 %@ 项 · %@ 起", String(describing: look.itemCount), String(describing: PriceFormat.yuan(look.startingPrice))))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.secondary)
             if look.hasTravelInfo {
                 if let minutes = look.durationMinutes {
-                    Text("预计妆造 \(minutes) 分钟")
+                    Text(Lf("预计妆造 %@ 分钟", String(describing: minutes)))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                 }
                 if !look.recommendedSpots.isEmpty {
-                    Text("横店推荐 \(look.recommendedSpots.joined(separator: "、"))")
+                    Text(Lf("横店推荐 %@", String(describing: look.recommendedSpots.joined(separator: "、"))))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                 }
                 if let solo = look.soloPrice {
-                    let buddy = look.buddyPrice.map { " · 拼拍参考 \(PriceFormat.yuan($0))" } ?? ""
-                    Text("单人参考 \(PriceFormat.yuan(solo))\(buddy)")
+                    let buddy = look.buddyPrice.map { Lf(" · 拼拍参考 %@", String(describing: PriceFormat.yuan($0))) } ?? ""
+                    Text(Lf("单人参考 %@%@", String(describing: PriceFormat.yuan(solo)), String(describing: buddy)))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                 }
@@ -506,17 +511,17 @@ struct RunwayHomeView: View {
 
             if model.hasLooks {
                 HStack(spacing: 4) {
-                    transportButton(systemName: "chevron.left", label: "上一个", diameter: 26) {
+                    transportButton(systemName: "chevron.left", label: L("上一个"), diameter: 26) {
                         model.go(by: -1)
                     }
                     transportButton(
                         systemName: model.showsPlayIcon ? "play" : "pause",
-                        label: model.showsPlayIcon ? "播放" : "暂停",
+                        label: model.showsPlayIcon ? L("播放") : L("暂停"),
                         diameter: 30
                     ) {
                         model.togglePause()
                     }
-                    transportButton(systemName: "chevron.right", label: "下一个", diameter: 26) {
+                    transportButton(systemName: "chevron.right", label: L("下一个"), diameter: 26) {
                         model.go(by: 1)
                     }
                 }
@@ -535,7 +540,7 @@ struct RunwayHomeView: View {
                     .fill(Theme.title)
                     .frame(height: 1.5)
             }
-            .accessibilityLabel("第 \(model.index + 1) 套，共 \(model.looks.count) 套")
+            .accessibilityLabel(Lf("第 %@ 套，共 %@ 套", String(describing: model.index + 1), String(describing: model.looks.count)))
     }
 
     private func filterButton(_ category: RunwayCategory) -> some View {
@@ -543,7 +548,7 @@ struct RunwayHomeView: View {
         return Button {
             model.select(category)
         } label: {
-            Text(category.rawValue)
+            Text(L(category.rawValue))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(selected ? Color.white : Theme.hint)
                 .lineLimit(1)
@@ -572,7 +577,7 @@ struct RunwayHomeView: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(L(label))
     }
 
     /// 按住约 0.2 秒后放慢。手指几乎没移动就松开，算点击定格。左右滑过一段，算上一套或下一套。
@@ -620,9 +625,11 @@ private final class PressWatch {
 }
 
 private struct LookPortrait: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let look: RunwayLook
 
     var body: some View {
+        let _ = languageRuntime.revision
         Group {
             if UIImage(named: look.imageName) != nil {
                 Image(look.imageName)
@@ -632,13 +639,13 @@ private struct LookPortrait: View {
             } else {
                 ZStack {
                     Theme.placeholder
-                    Text(look.name)
+                    Text(L(look.name))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.hint)
                 }
             }
         }
-        .accessibilityLabel(look.name)
+        .accessibilityLabel(L(look.name))
     }
 }
 

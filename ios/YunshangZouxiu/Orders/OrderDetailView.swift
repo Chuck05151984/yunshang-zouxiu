@@ -6,6 +6,7 @@ import UIKit
 /// 右上角预约单打开预约单，数字是当前已加入的项数。刚打开是 0。
 /// 没有取消、支付、客服。多种扣除原因怎么合计，这里不写。
 struct OrderDetailView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let order: GuestOrder
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -36,6 +37,7 @@ struct OrderDetailView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             ScrollView {
@@ -111,17 +113,17 @@ struct OrderDetailView: View {
                     .fill(Theme.accent)
                     .frame(width: 24, height: 24)
                     .overlay {
-                        Text("云")
+                        Text(L("云"))
                             .font(Theme.songti(16))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(15))
                     .tracking(3)
                     .foregroundStyle(Theme.title)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
+            .accessibilityLabel(L("云裳"))
 
             HStack(spacing: 0) {
                 Button(action: onBack) {
@@ -132,7 +134,7 @@ struct OrderDetailView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
 
                 Spacer(minLength: 0)
 
@@ -140,7 +142,7 @@ struct OrderDetailView: View {
                     showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
-                        Text("预约单")
+                        Text(L("预约单"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.body)
                         Text("\(draft.count)")
@@ -152,7 +154,7 @@ struct OrderDetailView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
             }
         }
         .padding(.horizontal, Theme.pageInset)
@@ -162,18 +164,18 @@ struct OrderDetailView: View {
     private var header: some View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("订单详情")
+                Text(L("订单详情"))
                     .font(Theme.pingfang(11))
                     .tracking(1)
                     .foregroundStyle(Theme.hint)
-                Text(order.status.rawValue)
+                Text(L(order.status.rawValue))
                     .font(Theme.songti(26))
                     .tracking(2)
                     .foregroundStyle(statusColor(order.status))
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 8)
-            Text("订单号 \(order.orderNumber)")
+            Text(Lf("订单号 %@", String(describing: order.orderNumber)))
                 .font(Theme.pingfang(11))
                 .tracking(0.5)
                 .foregroundStyle(Theme.hint)
@@ -201,14 +203,14 @@ struct OrderDetailView: View {
         HStack(alignment: .center, spacing: 12) {
             packageImage
             VStack(alignment: .leading, spacing: 5) {
-                Text(order.packageName)
+                Text(L(order.packageName))
                     .font(Theme.songti(18))
                     .tracking(1)
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 if !order.detailLine.isEmpty {
-                    Text(order.detailLine)
+                    Text(L(order.detailLine))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.hint)
                         .fixedSize(horizontal: false, vertical: true)
@@ -227,7 +229,7 @@ struct OrderDetailView: View {
             insetHairline
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(packageLabel)
+        .accessibilityLabel(L(packageLabel))
     }
 
     private var packageLabel: String {
@@ -264,7 +266,7 @@ struct OrderDetailView: View {
         } else {
             ZStack {
                 Theme.placeholder
-                Text(order.packageName)
+                Text(L(order.packageName))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
@@ -277,14 +279,14 @@ struct OrderDetailView: View {
 
     private var bookingSection: some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionTitle("预约信息")
+            sectionTitle(L("预约信息"))
                 .padding(.bottom, 2)
-            field("日期", order.dateLabel)
-            field("时段", order.timeLabel)
-            field("尺码", order.size)
-            field("配送方式", order.delivery.rawValue)
-            field("联系人", OrderBookingText.contact(stored: order.contactName))
-            field("地址", OrderBookingText.address(stored: order.address), showsDivider: false)
+            field(L("日期"), order.dateLabel)
+            field(L("时段"), order.timeLabel)
+            field(L("尺码"), order.size)
+            field(L("配送方式"), order.delivery.rawValue)
+            field(L("联系人"), OrderBookingText.contact(stored: order.contactName))
+            field(L("地址"), OrderBookingText.address(stored: order.address), showsDivider: false)
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 12)
@@ -292,12 +294,12 @@ struct OrderDetailView: View {
 
     private var feeSection: some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionTitle("费用与押金")
+            sectionTitle(L("费用与押金"))
                 .padding(.top, 8)
                 .padding(.bottom, 4)
-            feeLine("套餐费用", amount: order.packageFee)
+            feeLine(L("套餐费用"), amount: order.packageFee)
             depositLine
-            Text("押金与套餐费用分开收取。衣服归还并检查后，按情况退还。")
+            Text(L("押金与套餐费用分开收取。衣服归还并检查后，按情况退还。"))
                 .font(Theme.pingfang(11))
                 .foregroundStyle(Theme.hint)
                 .lineSpacing(4)
@@ -314,7 +316,7 @@ struct OrderDetailView: View {
 
     private var depositLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text("押金")
+            Text(L("押金"))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.secondary)
             Spacer(minLength: 8)
@@ -322,7 +324,7 @@ struct OrderDetailView: View {
                 .font(Theme.pingfang(14))
                 .fontWeight(.medium)
                 .foregroundStyle(Theme.title)
-            Text(order.depositStatus.rawValue)
+            Text(L(order.depositStatus.rawValue))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(depositColor(order.depositStatus))
                 .padding(.leading, 8)
@@ -341,7 +343,7 @@ struct OrderDetailView: View {
                     Button {
                         open(tab)
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(11))
                             .tracking(1)
                             .foregroundStyle(tab == .orders ? Theme.title : Theme.hint)
@@ -351,7 +353,7 @@ struct OrderDetailView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .orders ? .isSelected : [])
-                    .accessibilityHint(tab.hint)
+                    .accessibilityHint(L(tab.hint))
                 }
             }
             .padding(.horizontal, 8)
@@ -385,7 +387,7 @@ struct OrderDetailView: View {
     }
 
     private func sectionTitle(_ title: String) -> some View {
-        Text(title)
+        Text(L(title))
             .font(Theme.pingfang(12))
             .tracking(1)
             .foregroundStyle(Theme.hint)
@@ -394,12 +396,12 @@ struct OrderDetailView: View {
 
     private func field(_ label: String, _ value: String, showsDivider: Bool = true) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(label)
+            Text(L(label))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
                 .frame(width: 64, alignment: .leading)
             Spacer(minLength: 8)
-            Text(value)
+            Text(L(value))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.body)
                 .multilineTextAlignment(.trailing)
@@ -418,7 +420,7 @@ struct OrderDetailView: View {
 
     private func feeLine(_ label: String, amount: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(label)
+            Text(L(label))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.secondary)
             Spacer(minLength: 8)
@@ -455,15 +457,15 @@ private enum OrderDetailTab: String, CaseIterable, Identifiable {
     var hint: String {
         switch self {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "当前页面"
+            return L("当前页面")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 }

@@ -20,6 +20,7 @@ import UIKit
 /// 底部「订单」由打开这一页的地方先确认登录。
 /// 底部「试妆」不带某一套套餐，返回回到这里。
 struct ProfileView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onGoHome: () -> Void
@@ -62,6 +63,7 @@ struct ProfileView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             content
@@ -303,7 +305,7 @@ struct ProfileView: View {
         if let login = session.login {
             return GuestProfile(nickname: login.nickname, maskedPhone: login.maskedPhone)
         }
-        return GuestProfile(nickname: "未登录", maskedPhone: "")
+        return GuestProfile(nickname: L("未登录"), maskedPhone: "")
     }
 
     private var topBar: some View {
@@ -317,12 +319,12 @@ struct ProfileView: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(18))
                     .foregroundStyle(Theme.title)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
+            .accessibilityLabel(L("云裳"))
 
             Spacer(minLength: 12)
 
@@ -330,7 +332,7 @@ struct ProfileView: View {
                 showReservationCart = true
             } label: {
                 HStack(spacing: 6) {
-                    Text("预约单")
+                    Text(L("预约单"))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.body)
                     Text("\(draft.count)")
@@ -342,7 +344,7 @@ struct ProfileView: View {
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("预约单 \(draft.count)")
+            .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
         }
         .padding(.horizontal, Theme.pageInset)
         .frame(height: 44)
@@ -359,9 +361,9 @@ struct ProfileView: View {
                         .padding(.top, 12)
 
                     linkRow(
-                        title: "会员中心",
+                        title: L("会员中心"),
                         trailing: membership.currentPlanName,
-                        hint: "打开会员中心"
+                        hint: L("打开会员中心")
                     ) {
                         showMemberCenter = true
                     }
@@ -371,9 +373,9 @@ struct ProfileView: View {
                         .frame(height: 1)
                         .padding(.horizontal, Theme.pageInset)
                     linkRow(
-                        title: "我的预约",
-                        trailing: "横店旅拍",
-                        hint: "打开我的预约"
+                        title: L("我的预约"),
+                        trailing: L("横店旅拍"),
+                        hint: L("打开我的预约")
                     ) {
                         LoginGate.enter(session: session, pending: $pendingLogin) {
                             showMyBookings = true
@@ -384,13 +386,13 @@ struct ProfileView: View {
                         .frame(height: 1)
                         .padding(.horizontal, Theme.pageInset)
 
-                    sectionTitle("个人信息")
+                    sectionTitle(L("个人信息"))
                         .padding(.top, 14)
 
                     linkRow(
-                        title: "昵称与手机号",
+                        title: L("昵称与手机号"),
                         trailing: shownProfile.nickname,
-                        hint: "打开编辑资料"
+                        hint: L("打开编辑资料")
                     ) {
                         LoginGate.enter(session: session, pending: $pendingLogin) {
                             showEditProfile = true
@@ -401,52 +403,54 @@ struct ProfileView: View {
                         .frame(height: 1)
                         .padding(.horizontal, Theme.pageInset)
                     linkRow(
-                        title: "收货地址",
+                        title: L("收货地址"),
                         trailing: countText(shownAddressCount(addresses), unit: "个地址"),
-                        hint: "打开收货地址"
+                        hint: L("打开收货地址")
                     ) {
                         showShippingAddresses = true
                     }
 
                     linkRow(
-                        title: "我的试妆",
+                        title: L("我的试妆"),
                         trailing: countText(looks.tryOns.count, unit: "张"),
-                        hint: "打开我的试妆"
+                        hint: L("打开我的试妆")
                     ) {
                         showMyTryOns = true
                     }
                     .padding(.top, 10)
                     if looks.tryOns.isEmpty {
-                        emptyLookHint("还没有保存过的试妆")
+                        emptyLookHint(L("还没有保存过的试妆"))
                     } else {
                         thumbnailGrid(looks.tryOns, showsPlay: false)
                             .padding(.top, 2)
                     }
 
                     linkRow(
-                        title: "我的走秀",
+                        title: L("我的走秀"),
                         trailing: countText(looks.runways.count, unit: "段"),
-                        hint: "打开我的走秀"
+                        hint: L("打开我的走秀")
                     ) {
                         showMyRunways = true
                     }
                     .padding(.top, 16)
                     if looks.runways.isEmpty {
-                        emptyLookHint("还没有保存过的走秀")
+                        emptyLookHint(L("还没有保存过的走秀"))
                     } else {
                         thumbnailGrid(looks.runways, showsPlay: true)
                             .padding(.top, 2)
                     }
 
-                    sectionTitle("帮助")
+                    sectionTitle(L("帮助"))
                         .padding(.top, 22)
                     linkRow(
-                        title: "联系客服",
-                        trailing: "工作日 9:00–18:00",
-                        hint: "打开联系客服"
+                        title: L("联系客服"),
+                        trailing: L("工作日 9:00–18:00"),
+                        hint: L("打开联系客服")
                     ) {
                         showContactSupport = true
                     }
+
+                    languageSection
 
                     accountSection
                 }
@@ -455,7 +459,7 @@ struct ProfileView: View {
             .scrollIndicators(.hidden)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if loadFailed {
-            Text("这一页暂时没有加载出来")
+            Text(L("这一页暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -478,11 +482,11 @@ struct ProfileView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(profile.nickname)
+                Text(L(profile.nickname))
                     .font(Theme.songti(22))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
-                Text("手机号 \(profile.maskedPhone)")
+                Text(Lf("手机号 %@", String(describing: profile.maskedPhone)))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .lineLimit(1)
@@ -496,7 +500,7 @@ struct ProfileView: View {
                     showEditProfile = true
                 }
             } label: {
-                Text("编辑资料")
+                Text(L("编辑资料"))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .lineLimit(1)
@@ -510,13 +514,13 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .fixedSize(horizontal: true, vertical: false)
-            .accessibilityHint("打开编辑资料")
+            .accessibilityHint(L("打开编辑资料"))
         }
         .padding(.horizontal, Theme.pageInset)
     }
 
     private func sectionTitle(_ text: String) -> some View {
-        Text(text)
+        Text(L(text))
             .font(Theme.pingfang(13))
             .foregroundStyle(Theme.hint)
             .padding(.horizontal, Theme.pageInset)
@@ -536,12 +540,12 @@ struct ProfileView: View {
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(title)
+                Text(L(title))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                Text(trailing)
+                Text(L(trailing))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.hint)
                     .lineLimit(1)
@@ -555,11 +559,11 @@ struct ProfileView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint(hint)
+        .accessibilityHint(L(hint))
     }
 
     private func emptyLookHint(_ text: String) -> some View {
-        Text(text)
+        Text(L(text))
             .font(Theme.pingfang(13))
             .foregroundStyle(Theme.hint)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -568,7 +572,19 @@ struct ProfileView: View {
     }
 
     private func countText(_ count: Int, unit: String) -> String {
-        "\(count) \(unit)"
+        if LanguageStore.shared.language == .english {
+            switch unit {
+            case "个地址":
+                return count == 1 ? "1 address" : "\(count) addresses"
+            case "张":
+                return count == 1 ? "1 photo" : "\(count) photos"
+            case "段":
+                return count == 1 ? "1 clip" : "\(count) clips"
+            default:
+                return "\(count) \(L(unit))"
+            }
+        }
+        return "\(count) \(unit)"
     }
 
     private var thumbnailColumns: [GridItem] {
@@ -609,14 +625,14 @@ struct ProfileView: View {
             .frame(height: 136)
             .clipped()
 
-            Text(item.caption)
+            Text(L(item.caption))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(showsPlay ? "\(item.caption)，视频" : item.caption)
+        .accessibilityLabel(showsPlay ? Lf("%@，视频", String(describing: L(item.caption))) : L(item.caption))
     }
 
     private func thumbnailImage(_ item: ProfileThumbnail) -> some View {
@@ -630,7 +646,7 @@ struct ProfileView: View {
             } else {
                 ZStack {
                     Theme.placeholder
-                    Text(item.caption)
+                    Text(L(item.caption))
                         .font(Theme.pingfang(11))
                         .foregroundStyle(Theme.hint)
                         .multilineTextAlignment(.center)
@@ -649,7 +665,7 @@ struct ProfileView: View {
                     .padding(.top, 12)
 
                 if session.didDeleteAccount {
-                    Text("账号已注销")
+                    Text(L("账号已注销"))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -663,9 +679,9 @@ struct ProfileView: View {
 
                 if let membership {
                     linkRow(
-                        title: "会员中心",
+                        title: L("会员中心"),
                         trailing: membership.currentPlanName,
-                        hint: "打开会员中心"
+                        hint: L("打开会员中心")
                     ) {
                         showMemberCenter = true
                     }
@@ -677,9 +693,9 @@ struct ProfileView: View {
                 }
 
                 linkRow(
-                    title: "我的预约",
-                    trailing: "登录后查看",
-                    hint: "打开我的预约"
+                    title: L("我的预约"),
+                    trailing: L("登录后查看"),
+                    hint: L("打开我的预约")
                 ) {
                     LoginGate.enter(session: session, pending: $pendingLogin) {
                         showMyBookings = true
@@ -687,12 +703,12 @@ struct ProfileView: View {
                 }
                 .padding(.top, membership == nil ? 10 : 0)
 
-                sectionTitle("个人信息")
+                sectionTitle(L("个人信息"))
                     .padding(.top, 14)
                 linkRow(
-                    title: "昵称与手机号",
-                    trailing: "登录后查看",
-                    hint: "打开编辑资料"
+                    title: L("昵称与手机号"),
+                    trailing: L("登录后查看"),
+                    hint: L("打开编辑资料")
                 ) {
                     LoginGate.enter(session: session, pending: $pendingLogin) {
                         showEditProfile = true
@@ -704,9 +720,9 @@ struct ProfileView: View {
                     .padding(.horizontal, Theme.pageInset)
                 if let addresses {
                     linkRow(
-                        title: "收货地址",
+                        title: L("收货地址"),
                         trailing: countText(shownAddressCount(addresses), unit: "个地址"),
-                        hint: "打开收货地址"
+                        hint: L("打开收货地址")
                     ) {
                         showShippingAddresses = true
                     }
@@ -714,42 +730,42 @@ struct ProfileView: View {
 
                 if let looks {
                     linkRow(
-                        title: "我的试妆",
+                        title: L("我的试妆"),
                         trailing: countText(looks.tryOns.count, unit: "张"),
-                        hint: "打开我的试妆"
+                        hint: L("打开我的试妆")
                     ) {
                         showMyTryOns = true
                     }
                     .padding(.top, 10)
                     if looks.tryOns.isEmpty {
-                        emptyLookHint("登录后可查看自己保存的试妆")
+                        emptyLookHint(L("登录后可查看自己保存的试妆"))
                     } else {
                         thumbnailGrid(looks.tryOns, showsPlay: false)
                             .padding(.top, 2)
                     }
 
                     linkRow(
-                        title: "我的走秀",
+                        title: L("我的走秀"),
                         trailing: countText(looks.runways.count, unit: "段"),
-                        hint: "打开我的走秀"
+                        hint: L("打开我的走秀")
                     ) {
                         showMyRunways = true
                     }
                     .padding(.top, 16)
                     if looks.runways.isEmpty {
-                        emptyLookHint("登录后可查看自己保存的走秀")
+                        emptyLookHint(L("登录后可查看自己保存的走秀"))
                     } else {
                         thumbnailGrid(looks.runways, showsPlay: true)
                             .padding(.top, 2)
                     }
                 }
 
-                sectionTitle("帮助")
+                sectionTitle(L("帮助"))
                     .padding(.top, 22)
                 linkRow(
-                    title: "联系客服",
-                    trailing: "工作日 9:00–18:00",
-                    hint: "打开联系客服"
+                    title: L("联系客服"),
+                    trailing: L("工作日 9:00–18:00"),
+                    hint: L("打开联系客服")
                 ) {
                     showContactSupport = true
                 }
@@ -757,11 +773,21 @@ struct ProfileView: View {
                     .fill(Theme.line)
                     .frame(height: 1)
                     .padding(.horizontal, Theme.pageInset)
+
+                languageSection
             }
             .padding(.bottom, 16)
         }
         .scrollIndicators(.hidden)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var languageSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            sectionTitle(L("语言"))
+                .padding(.top, 22)
+            LanguageChoiceRows()
+        }
     }
 
     private var loggedOutHeader: some View {
@@ -770,18 +796,18 @@ struct ProfileView: View {
                 .fill(Theme.line)
                 .frame(width: 68, height: 68)
                 .overlay {
-                    Text("云")
+                    Text(L("云"))
                         .font(Theme.songti(26))
                         .foregroundStyle(Theme.title)
                 }
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("未登录")
+                Text(L("未登录"))
                     .font(Theme.songti(22))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
-                Text("登录后可查看个人资料、预约与约拍")
+                Text(L("登录后可查看个人资料、预约与约拍"))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .lineLimit(2)
@@ -793,7 +819,7 @@ struct ProfileView: View {
             Button {
                 pendingLogin = PendingLogin(resume: {})
             } label: {
-                Text("去登录")
+                Text(L("去登录"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Color.white)
                     .lineLimit(1)
@@ -803,7 +829,7 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .layoutPriority(1)
-            .accessibilityHint("打开手机号登录")
+            .accessibilityHint(L("打开手机号登录"))
         }
         .padding(.horizontal, Theme.pageInset)
     }
@@ -815,14 +841,14 @@ struct ProfileView: View {
                 .fill(Theme.line)
                 .frame(height: 1)
                 .padding(.horizontal, Theme.pageInset)
-            sectionTitle("账号")
+            sectionTitle(L("账号"))
                 .padding(.top, 14)
             Button {
                 session.signOut()
                 sessionNickname.nickname = nil
             } label: {
                 HStack(spacing: 6) {
-                    Text("退出登录")
+                    Text(L("退出登录"))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.body)
                         .lineLimit(1)
@@ -836,7 +862,7 @@ struct ProfileView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("退出当前登录")
+            .accessibilityHint(L("退出当前登录"))
             Rectangle()
                 .fill(Theme.line)
                 .frame(height: 1)
@@ -845,7 +871,7 @@ struct ProfileView: View {
                 showDeleteConfirm = true
             } label: {
                 HStack(spacing: 6) {
-                    Text("注销账号")
+                    Text(L("注销账号"))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.accent)
                         .lineLimit(1)
@@ -859,7 +885,7 @@ struct ProfileView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint("打开确认注销")
+            .accessibilityHint(L("打开确认注销"))
             Rectangle()
                 .fill(Theme.line)
                 .frame(height: 1)
@@ -931,7 +957,7 @@ struct ProfileView: View {
                             break
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .fontWeight(tab == .profile ? .semibold : .regular)
                             .foregroundStyle(tab == .profile ? Theme.title : Theme.hint)
@@ -940,7 +966,7 @@ struct ProfileView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .profile ? .isSelected : [])
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -951,15 +977,15 @@ struct ProfileView: View {
     private func tabHint(_ tab: ProfileTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "当前页面"
+            return L("当前页面")
         }
     }
 
@@ -1020,10 +1046,12 @@ struct ProfileView: View {
 
 /// 从底部弹出的注销确认。点「取消」、点变暗的地方，或把灰条向下拖，都不清资料。
 private struct DeleteAccountConfirmCover: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     var onConfirm: () -> Void
     var onCancel: () -> Void
 
     var body: some View {
+        let _ = languageRuntime.revision
         sheet
             .accessibilityAddTraits(.isModal)
     }
@@ -1031,28 +1059,28 @@ private struct DeleteAccountConfirmCover: View {
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 0) {
             handle
-            Text("账号")
+            Text(L("账号"))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
-            Text("确认注销账号")
+            Text(L("确认注销账号"))
                 .font(Theme.songti(26))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 8)
                 .accessibilityAddTraits(.isHeader)
-            Text("注销后，这个账号在应用里的资料会被清除，包括昵称、收货地址、保存的试妆和走秀、会员记录，以及这次提交的预约。注销后不能恢复。")
+            Text(L("注销后，这个账号在应用里的资料会被清除，包括昵称、收货地址、保存的试妆和走秀、会员记录，以及这次提交的预约。注销后不能恢复。"))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.body)
                 .lineSpacing(5)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 18)
-            Text("第一版的资料只保存在这次打开应用期间。")
+            Text(L("第一版的资料只保存在这次打开应用期间。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
 
             Button(action: onConfirm) {
-                Text("确认注销")
+                Text(L("确认注销"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -1061,10 +1089,10 @@ private struct DeleteAccountConfirmCover: View {
             }
             .buttonStyle(.plain)
             .padding(.top, 22)
-            .accessibilityHint("清除这次打开应用期间的登录和资料")
+            .accessibilityHint(L("清除这次打开应用期间的登录和资料"))
 
             Button(action: onCancel) {
-                Text("取消")
+                Text(L("取消"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                     .frame(maxWidth: .infinity)
@@ -1076,7 +1104,7 @@ private struct DeleteAccountConfirmCover: View {
             }
             .buttonStyle(.plain)
             .padding(.top, 12)
-            .accessibilityHint("不清除资料")
+            .accessibilityHint(L("不清除资料"))
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.bottom, 16)

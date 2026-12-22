@@ -9,6 +9,7 @@ import SwiftUI
 /// 右上角预约单打开预约单，数字是当前已加入的项数。刚打开是 0。
 /// 底部五项当前是「我的」。
 struct EditProfileView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let profile: GuestProfile
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -48,6 +49,7 @@ struct EditProfileView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             ScrollView {
@@ -65,7 +67,7 @@ struct EditProfileView: View {
             .scrollDismissesKeyboard(.interactively)
 
             if let notice {
-                Text(notice)
+                Text(L(notice))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,17 +148,17 @@ struct EditProfileView: View {
                     .fill(Theme.accent)
                     .frame(width: 24, height: 24)
                     .overlay {
-                        Text("云")
+                        Text(L("云"))
                             .font(Theme.songti(16))
                             .foregroundStyle(Color.white)
                     }
-                Text("云裳")
+                Text(L("云裳"))
                     .font(Theme.songti(15))
                     .tracking(3)
                     .foregroundStyle(Theme.title)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
+            .accessibilityLabel(L("云裳"))
 
             HStack(spacing: 0) {
                 Button(action: onBack) {
@@ -167,7 +169,7 @@ struct EditProfileView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("返回")
+                .accessibilityLabel(L("返回"))
 
                 Spacer()
 
@@ -175,7 +177,7 @@ struct EditProfileView: View {
                     showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
-                        Text("预约单")
+                        Text(L("预约单"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.body)
                         Text("\(draft.count)")
@@ -187,7 +189,7 @@ struct EditProfileView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
             }
         }
         .padding(.horizontal, Theme.pageInset)
@@ -196,11 +198,11 @@ struct EditProfileView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("个人信息")
+            Text(L("个人信息"))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text("编辑资料")
+            Text(L("编辑资料"))
                 .font(Theme.songti(26))
                 .tracking(2)
                 .foregroundStyle(Theme.title)
@@ -226,8 +228,8 @@ struct EditProfileView: View {
             .padding(.horizontal, Theme.pageInset)
             .padding(.top, 22)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(avatarCharacter.isEmpty ? "头像" : "头像 \(avatarCharacter)")
-            .accessibilityHint("这一版不能上传照片")
+            .accessibilityLabel(L(avatarCharacter.isEmpty ? "头像" : Lf("头像 %@", String(describing: avatarCharacter))))
+            .accessibilityHint(L("这一版不能上传照片"))
     }
 
     private var avatarCharacter: String {
@@ -236,13 +238,13 @@ struct EditProfileView: View {
 
     private var nicknameRow: some View {
         HStack(alignment: .center, spacing: 12) {
-            Text("昵称")
+            Text(L("昵称"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             TextField(
                 "",
                 text: $nickname,
-                prompt: Text("请填写昵称")
+                prompt: Text(L("请填写昵称"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.hint)
             )
@@ -254,7 +256,7 @@ struct EditProfileView: View {
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
             .textContentType(.nickname)
-            .accessibilityLabel("昵称")
+            .accessibilityLabel(L("昵称"))
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 22)
@@ -263,7 +265,7 @@ struct EditProfileView: View {
 
     private var phoneRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("手机号")
+            Text(L("手机号"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             Spacer(minLength: 8)
@@ -275,11 +277,11 @@ struct EditProfileView: View {
         .padding(.horizontal, Theme.pageInset)
         .padding(.vertical, 14)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("这一版不能修改")
+        .accessibilityHint(L("这一版不能修改"))
     }
 
     private var phoneNote: some View {
-        Text("登录用的手机号，这一版只显示，不能修改。")
+        Text(L("登录用的手机号，这一版只显示，不能修改。"))
             .font(Theme.pingfang(12))
             .foregroundStyle(Theme.hint)
             .fixedSize(horizontal: false, vertical: true)
@@ -299,7 +301,7 @@ struct EditProfileView: View {
         Button {
             Task { await save() }
         } label: {
-            Text(isSaving ? "正在保存" : "保存")
+            Text(L(isSaving ? "正在保存" : L("保存")))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity)
@@ -308,7 +310,7 @@ struct EditProfileView: View {
         }
         .buttonStyle(.plain)
         .disabled(isSaving)
-        .accessibilityHint("保存后回到我的")
+        .accessibilityHint(L("保存后回到我的"))
     }
 
     private var displayedMaskedPhone: String {
@@ -320,11 +322,11 @@ struct EditProfileView: View {
         nicknameFocused = false
         let name = Self.normalized(nickname)
         guard !name.isEmpty else {
-            notice = "请填写昵称"
+            notice = L("请填写昵称")
             return
         }
         guard name.count <= 20 else {
-            notice = "昵称请不要超过 20 个字"
+            notice = L("昵称请不要超过 20 个字")
             return
         }
         guard !isSaving else { return }
@@ -341,7 +343,7 @@ struct EditProfileView: View {
                 onSave(name)
                 return
             }
-            notice = "暂时无法保存昵称，请稍后再试"
+            notice = L("暂时无法保存昵称，请稍后再试")
         }
     }
 
@@ -371,7 +373,7 @@ struct EditProfileView: View {
                             break
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .fontWeight(tab == .profile ? .semibold : .regular)
                             .foregroundStyle(tab == .profile ? Theme.title : Theme.hint)
@@ -380,7 +382,7 @@ struct EditProfileView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .profile ? .isSelected : [])
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -391,15 +393,15 @@ struct EditProfileView: View {
     private func tabHint(_ tab: EditProfileTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "当前页面"
+            return L("当前页面")
         }
     }
 }

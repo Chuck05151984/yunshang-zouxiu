@@ -6,6 +6,7 @@ import UIKit
 /// 「预约这套」先按产品说明整套加入（还没有这套的项目时），再打开预约下单。返回回到这一份清单。
 /// 设计稿上没有体验套餐入口，这一版不放。
 struct LookListSheet: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let look: RunwayLook
     let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -21,6 +22,7 @@ struct LookListSheet: View {
     @State private var closeLookListAfterBooking = false
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             header
             Rectangle()
@@ -45,7 +47,7 @@ struct LookListSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 footer(content)
             } else if loadFailed {
-                Text("这套造型暂时没有清单")
+                Text(L("这套造型暂时没有清单"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -104,13 +106,13 @@ struct LookListSheet: View {
     }
 
     private var summaryLine: String {
-        content?.summaryLine ?? "\(look.category.rawValue) · 全套造型 \(look.itemCount) 项"
+        content?.summaryLine ?? Lf("%@ · 全套造型 %@ 项", String(describing: look.category.rawValue), String(describing: look.itemCount))
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
-                Text("本套造型")
+                Text(L("本套造型"))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                 Spacer(minLength: 0)
@@ -128,13 +130,13 @@ struct LookListSheet: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("关闭")
+                .accessibilityLabel(L("关闭"))
             }
-            Text(displayName)
+            Text(L(displayName))
                 .font(Theme.songti(28))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 14)
-            Text(summaryLine)
+            Text(L(summaryLine))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 6)
@@ -156,14 +158,14 @@ struct LookListSheet: View {
         return HStack(alignment: .center, spacing: 12) {
             ItemThumbnail(item: item)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.category)
+                Text(L(item.category))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
-                Text(item.name)
+                Text(L(item.name))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
-                Text(item.note)
+                Text(L(item.note))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
                     .lineLimit(1)
@@ -183,25 +185,25 @@ struct LookListSheet: View {
     @ViewBuilder
     private func addControl(_ item: LookListItem, added: Bool) -> some View {
         if item.isTemporarilyUnavailable {
-            LookListPill(title: "暂不可约", filled: false, dimmed: true)
-                .accessibilityLabel("暂不可约，\(item.name)")
+            LookListPill(title: L("暂不可约"), filled: false, dimmed: true)
+                .accessibilityLabel(Lf("暂不可约，%@", String(describing: item.name)))
         } else if added {
             Button {
                 draft.toggle(item)
             } label: {
-                LookListPill(title: "已加入", filled: true, dimmed: false)
+                LookListPill(title: L("已加入"), filled: true, dimmed: false)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("已加入，\(item.name)")
-            .accessibilityHint("轻点取消")
+            .accessibilityLabel(Lf("已加入，%@", String(describing: item.name)))
+            .accessibilityHint(L("轻点取消"))
         } else {
             Button {
                 draft.toggle(item)
             } label: {
-                LookListPill(title: "＋ 加入", filled: false, dimmed: false)
+                LookListPill(title: L("＋ 加入"), filled: false, dimmed: false)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("加入，\(item.name)")
+            .accessibilityLabel(Lf("加入，%@", String(describing: item.name)))
         }
     }
 
@@ -211,17 +213,17 @@ struct LookListSheet: View {
         let addedTotal = content.addedTotal(in: selected)
         let wholeSetAdded = content.isWholeSetAdded(in: selected)
         let wholeTitle = wholeSetAdded
-            ? "已整套加入"
-            : "整套加入 · \(PriceFormat.yuan(content.wholeSetPrice))"
+            ? L("已整套加入")
+            : Lf("整套加入 · %@", String(describing: PriceFormat.yuan(content.wholeSetPrice)))
 
         return VStack(spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text("已加入 \(addedCount) 项")
+                Text(Lf("已加入 %@ 项", String(describing: addedCount)))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.body)
                 Spacer(minLength: 8)
                 HStack(spacing: 4) {
-                    Text("合计")
+                    Text(L("合计"))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.secondary)
                     Text(PriceFormat.yuan(addedTotal))
@@ -235,13 +237,13 @@ struct LookListSheet: View {
             Button {
                 presentedBuddyCreate = BuddyCreateSeed(lookNumber: look.number)
             } label: {
-                Text("发起拼拍")
+                Text(L("发起拼拍"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.plain)
-            .accessibilityHint("用这套造型发起横店拼拍")
+            .accessibilityHint(L("用这套造型发起横店拼拍"))
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 14)
@@ -259,7 +261,7 @@ struct LookListSheet: View {
                 Button {
                     draft.addWholeSet(content)
                 } label: {
-                    Text(wholeTitle)
+                    Text(L(wholeTitle))
                         .font(Theme.pingfang(15))
                         .foregroundStyle(Color.white)
                         .lineLimit(1)
@@ -269,13 +271,13 @@ struct LookListSheet: View {
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(wholeTitle)
+                .accessibilityLabel(L(wholeTitle))
 
                 Button {
                     draft.addWholeSetIfLookAbsent(content)
                     presentedBooking = PresentedBooking(subject: .look(look, content: content))
                 } label: {
-                    Text("预约这套")
+                    Text(L("预约这套"))
                         .font(Theme.pingfang(15))
                         .foregroundStyle(Theme.title)
                         .lineLimit(1)
@@ -288,8 +290,8 @@ struct LookListSheet: View {
                         }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("预约这套")
-                .accessibilityHint("打开预约下单")
+                .accessibilityLabel(L("预约这套"))
+                .accessibilityHint(L("打开预约下单"))
             }
         }
         .frame(height: 48)
@@ -312,14 +314,14 @@ struct LookListSheet: View {
     private func travelInfo(_ card: TravelLookCard) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if card.durationMinutes > 0 {
-                Text("预计妆造 \(card.durationMinutes) 分钟")
+                Text(Lf("预计妆造 %@ 分钟", String(describing: card.durationMinutes)))
             }
             if !card.recommendedSpots.isEmpty {
-                Text("横店推荐 \(card.recommendedSpots.joined(separator: "、"))")
+                Text(Lf("横店推荐 %@", String(describing: card.recommendedSpots.joined(separator: "、"))))
             }
             if card.soloPrice > 0 {
-                let buddy = card.buddyPrice > 0 ? " · 拼拍参考 \(PriceFormat.yuan(card.buddyPrice))" : ""
-                Text("单人参考 \(PriceFormat.yuan(card.soloPrice))\(buddy)")
+                let buddy = card.buddyPrice > 0 ? Lf(" · 拼拍参考 %@", String(describing: PriceFormat.yuan(card.buddyPrice))) : ""
+                Text(Lf("单人参考 %@%@", String(describing: PriceFormat.yuan(card.soloPrice)), String(describing: buddy)))
             }
         }
         .font(Theme.pingfang(12))
@@ -329,14 +331,14 @@ struct LookListSheet: View {
     private var travelInfoFromLook: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let minutes = look.durationMinutes {
-                Text("预计妆造 \(minutes) 分钟")
+                Text(Lf("预计妆造 %@ 分钟", String(describing: minutes)))
             }
             if !look.recommendedSpots.isEmpty {
-                Text("横店推荐 \(look.recommendedSpots.joined(separator: "、"))")
+                Text(Lf("横店推荐 %@", String(describing: look.recommendedSpots.joined(separator: "、"))))
             }
             if let solo = look.soloPrice {
-                let buddy = look.buddyPrice.map { " · 拼拍参考 \(PriceFormat.yuan($0))" } ?? ""
-                Text("单人参考 \(PriceFormat.yuan(solo))\(buddy)")
+                let buddy = look.buddyPrice.map { Lf(" · 拼拍参考 %@", String(describing: PriceFormat.yuan($0))) } ?? ""
+                Text(Lf("单人参考 %@%@", String(describing: PriceFormat.yuan(solo)), String(describing: buddy)))
             }
         }
         .font(Theme.pingfang(12))
@@ -351,9 +353,11 @@ private struct PresentedBooking: Identifiable {
 }
 
 private struct ItemThumbnail: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let item: LookListItem
 
     var body: some View {
+        let _ = languageRuntime.revision
         ZStack {
             Theme.placeholder
             if let imageName = item.imageName, UIImage(named: imageName) != nil {
@@ -361,7 +365,7 @@ private struct ItemThumbnail: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                Text(item.placeholderText)
+                Text(L(item.placeholderText))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
             }
@@ -373,12 +377,14 @@ private struct ItemThumbnail: View {
 }
 
 private struct LookListPill: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let title: String
     let filled: Bool
     let dimmed: Bool
 
     var body: some View {
-        Text(title)
+        let _ = languageRuntime.revision
+        Text(L(title))
             .font(Theme.pingfang(13))
             .foregroundStyle(filled ? Color.white : (dimmed ? Theme.hint : Theme.body))
             .lineLimit(1)

@@ -76,9 +76,9 @@ final class RunwayPlaybackModel {
 
     var statusMessage: String {
         if phase == .failed || selectedCategory == .all {
-            return "暂时没有可展示的造型"
+            return L("暂时没有可展示的造型")
         }
-        return "这个分类暂时没有造型"
+        return L("这个分类暂时没有造型")
     }
 
     /// 只在第一次进入首页时拉数据。弹出造型清单时如果任务被重新跑，不要把走秀跳回第一套。

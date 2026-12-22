@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "云裳走秀";
+"CFBundleName" = "云裳走秀";
+"NSCameraUsageDescription" = "用于拍摄试妆照片。照片仅用于生成试妆效果。";
+"NSPhotoLibraryUsageDescription" = "用于从相册选择试妆照片。照片仅用于生成试妆效果。";
+"NSPhotoLibraryAddUsageDescription" = "用于把试妆效果图、横店旅拍成片和约拍招募海报保存到相册。";
