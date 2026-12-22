@@ -2,9 +2,9 @@ import SwiftUI
 import UIKit
 
 /// 我的试妆。从「我的」里的「我的试妆」，或试妆页右上角的「我的试妆」进入。
-/// 左上角返回回到打开它的那一页。查看这一版不要求登录。
+/// 左上角返回回到打开它的那一页。只显示当前登录账号保存过的试妆。
 /// 右上角预约单打开预约单。数字是当前已加入的项数，和别的页面用同一份。
-/// 三张示例按已确认的设计图。点一张不打开新页面，也不做删除或分享。
+/// 没有记录时显示空态。点一张不打开新页面，可以删除当前账号的这一张。
 /// 底部五项都在，按设计图都不高亮。点「订单」仍先确认登录。
 struct MyTryOnView: View {
     private let client: GuestDataAccessing
@@ -80,18 +80,28 @@ struct MyTryOnView: View {
         .task {
             await load()
         }
+        .onChange(of: session.phoneDigits) { _, _ in
+            Task { await load() }
+        }
+        .onChange(of: session.isLoggedIn) { _, _ in
+            Task { await load() }
+        }
     }
 
     @ViewBuilder
     private var middle: some View {
         if let tryOns {
             header(count: tryOns.count)
-            ScrollView {
-                grid(tryOns)
-                    .padding(.bottom, 12)
+            if tryOns.isEmpty {
+                emptyState
+            } else {
+                ScrollView {
+                    grid(tryOns)
+                        .padding(.bottom, 12)
+                }
+                .scrollIndicators(.hidden)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .scrollIndicators(.hidden)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if loadFailed {
             Text("保存过的试妆暂时没有加载出来")
                 .font(Theme.pingfang(14))
@@ -198,7 +208,6 @@ struct MyTryOnView: View {
         .padding(.top, 18)
     }
 
-    /// 设计图上点一张没有下一页。这里不是按钮。
     private func card(_ item: SavedTryOn) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             photo(item)
@@ -208,9 +217,30 @@ struct MyTryOnView: View {
                 .foregroundStyle(Theme.body)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
+            Button("删除") {
+                Task { await delete(item) }
+            }
+            .font(Theme.pingfang(12))
+            .foregroundStyle(Theme.accent)
+            .buttonStyle(.plain)
+            .accessibilityHint("从当前账号的试妆里删除")
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(item.title)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Text(session.isLoggedIn ? "还没有保存过的试妆" : "登录后可查看自己保存的试妆")
+                .font(Theme.pingfang(15))
+                .foregroundStyle(Theme.secondary)
+            Text(session.isLoggedIn ? "生成试妆效果后，点「保存效果图」就会出现在这里。" : "登录后，保存过的试妆只记在当前账号下。")
+                .font(Theme.pingfang(13))
+                .foregroundStyle(Theme.hint)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// 按设计图的 object-position 裁。scaledToFill 默认居中，对不上设计图上的百分比。
@@ -315,6 +345,11 @@ struct MyTryOnView: View {
             tryOns = nil
             loadFailed = true
         }
+    }
+
+    private func delete(_ item: SavedTryOn) async {
+        try? await client.deleteSavedTryOn(id: item.id)
+        await load()
     }
 }
 

@@ -2,11 +2,10 @@ import SwiftUI
 import UIKit
 
 /// 我的走秀。从「我的」里的「我的走秀」进入。
-/// 左上角返回回到打开它的那一页。查看这一版不要求登录。
+/// 左上角返回回到打开它的那一页。只显示当前登录账号保存过的走秀。
 /// 右上角预约单打开预约单。数字是当前已加入的项数，和别的页面用同一份。
-/// 一段示例按已确认的设计图。封面正中的播放标记只是样子。
-/// 文档没写点了去哪。走秀视频页要带一次试妆效果，这一段示例没有那一份，所以点了不打开新页面。
-/// 也不做删除或分享。底部五项都在，按设计图都不高亮。点「订单」仍先确认登录。
+/// 没有记录时显示空态。封面正中的播放标记只是样子，点了不打开新页面。
+/// 可以删除当前账号的这一段。底部五项都在，按设计图都不高亮。点「订单」仍先确认登录。
 struct MyRunwayView: View {
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -81,18 +80,28 @@ struct MyRunwayView: View {
         .task {
             await load()
         }
+        .onChange(of: session.phoneDigits) { _, _ in
+            Task { await load() }
+        }
+        .onChange(of: session.isLoggedIn) { _, _ in
+            Task { await load() }
+        }
     }
 
     @ViewBuilder
     private var middle: some View {
         if let runways {
             header(count: runways.count)
-            ScrollView {
-                grid(runways)
-                    .padding(.bottom, 12)
+            if runways.isEmpty {
+                emptyState
+            } else {
+                ScrollView {
+                    grid(runways)
+                        .padding(.bottom, 12)
+                }
+                .scrollIndicators(.hidden)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .scrollIndicators(.hidden)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if loadFailed {
             Text("保存过的走秀暂时没有加载出来")
                 .font(Theme.pingfang(14))
@@ -215,9 +224,31 @@ struct MyRunwayView: View {
                 .foregroundStyle(Theme.hint)
                 .lineLimit(1)
                 .padding(.top, 3)
+            Button("删除") {
+                Task { await delete(item) }
+            }
+            .font(Theme.pingfang(12))
+            .foregroundStyle(Theme.accent)
+            .buttonStyle(.plain)
+            .padding(.top, 6)
+            .accessibilityHint("从当前账号的走秀里删除")
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.title)，\(item.subtitle)")
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Text(session.isLoggedIn ? "还没有保存过的走秀" : "登录后可查看自己保存的走秀")
+                .font(Theme.pingfang(15))
+                .foregroundStyle(Theme.secondary)
+            Text(session.isLoggedIn ? "看完走秀后点「保存」，就会出现在这里。" : "登录后，保存过的走秀只记在当前账号下。")
+                .font(Theme.pingfang(13))
+                .foregroundStyle(Theme.hint)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// 按设计图的 object-position 裁。scaledToFill 默认居中，对不上设计图上的百分比。
@@ -334,6 +365,11 @@ struct MyRunwayView: View {
             runways = nil
             loadFailed = true
         }
+    }
+
+    private func delete(_ item: SavedRunway) async {
+        try? await client.deleteSavedRunway(id: item.id)
+        await load()
     }
 }
 

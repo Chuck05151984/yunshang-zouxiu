@@ -8,6 +8,7 @@ enum GuestDataError: Error {
     case placeMissing
     case dramaMissing
     case tryOnFailed
+    case notLoggedIn
 }
 
 /// 登录没通过时的原因。页面用中文说给客人听。
@@ -100,17 +101,26 @@ protocol GuestDataAccessing {
     /// 这次打开应用里的修改不写回这里，记在 SessionShippingAddresses。
     func fetchShippingAddresses() async throws -> [ShippingAddress]
 
-    /// 获取我的试妆和走秀在「我的」上的缩略图。要不要登录，文档没写。这一版不拦。
-    /// 试妆缩略图仍是已验收的造型图。试妆列表用「获取保存过的试妆」，走秀列表用「获取保存过的走秀」。
+    /// 获取当前登录账号在「我的」上的试妆和走秀缩略图。未登录或新账号返回空列表。
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks
 
-    /// 获取「我的试妆」里保存过的效果。查看这一版不要求登录。
-    /// 第一版是设计图上的三张示例，不接服务端。
+    /// 获取当前登录账号保存过的试妆。未登录或新账号返回空列表。
     func fetchSavedTryOns() async throws -> [SavedTryOn]
 
-    /// 获取「我的走秀」里保存过的一段。查看这一版不要求登录。
-    /// 第一版是设计图上的一段示例，不接服务端。
+    /// 获取当前登录账号保存过的走秀。未登录或新账号返回空列表。
     func fetchSavedRunways() async throws -> [SavedRunway]
+
+    /// 把一次试妆效果记到当前登录账号名下。
+    func saveTryOn(_ item: SavedTryOn) async throws
+
+    /// 把一段走秀记到当前登录账号名下。
+    func saveRunway(_ item: SavedRunway) async throws
+
+    /// 从当前登录账号名下删除一张试妆。
+    func deleteSavedTryOn(id: String) async throws
+
+    /// 从当前登录账号名下删除一段走秀。
+    func deleteSavedRunway(id: String) async throws
 
     /// 获取会员中心。浏览这一版不要求登录，直接返回示例。
     /// 方案价格文档没给，等级名称也没写，这里都不返回。
@@ -296,15 +306,35 @@ struct SampleGuestDataAccess: GuestDataAccessing {
     }
 
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks {
-        SampleData.mySavedLooks
+        AccountLookStore.shared.looks(phone: GuestSessionStore.load()?.phoneDigits)
     }
 
     func fetchSavedTryOns() async throws -> [SavedTryOn] {
-        SampleData.savedTryOns
+        AccountLookStore.shared.tryOns(phone: GuestSessionStore.load()?.phoneDigits)
     }
 
     func fetchSavedRunways() async throws -> [SavedRunway] {
-        SampleData.savedRunways
+        AccountLookStore.shared.runways(phone: GuestSessionStore.load()?.phoneDigits)
+    }
+
+    func saveTryOn(_ item: SavedTryOn) async throws {
+        guard AccountLookStore.shared.saveTryOn(phone: GuestSessionStore.load()?.phoneDigits, item: item) else {
+            throw GuestDataError.notLoggedIn
+        }
+    }
+
+    func saveRunway(_ item: SavedRunway) async throws {
+        guard AccountLookStore.shared.saveRunway(phone: GuestSessionStore.load()?.phoneDigits, item: item) else {
+            throw GuestDataError.notLoggedIn
+        }
+    }
+
+    func deleteSavedTryOn(id: String) async throws {
+        _ = AccountLookStore.shared.deleteTryOn(phone: GuestSessionStore.load()?.phoneDigits, id: id)
+    }
+
+    func deleteSavedRunway(id: String) async throws {
+        _ = AccountLookStore.shared.deleteRunway(phone: GuestSessionStore.load()?.phoneDigits, id: id)
     }
 
     func fetchMembershipCenter() async throws -> MembershipCenter {

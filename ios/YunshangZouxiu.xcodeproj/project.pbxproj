@@ -50,6 +50,10 @@
 		A1B2000000000000000000A4 /* BuddyPlazaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyPlazaView.swift; sourceTree = "<group>"; };
 		A1B2000000000000000000A6 /* BuddyGroupDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyGroupDetailView.swift; sourceTree = "<group>"; };
 		A1B2000000000000000000A8 /* BuddyCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyCreateView.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000AC /* AccountLookStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountLookStore.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000AE /* ProfileLooks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileLooks.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000B0 /* AccountLookStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountLookStoreTests.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000B2 /* YunshangZouxiuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YunshangZouxiuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200000000000000000062 /* Booking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Booking.swift; sourceTree = "<group>"; };
 		A1B200000000000000000064 /* BookingOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingOrderView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000007E /* ReservationCartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationCartView.swift; sourceTree = "<group>"; };
@@ -111,6 +115,9 @@
 		A1B2000000000000000000A5 /* BuddyPlazaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000A4 /* BuddyPlazaView.swift */; };
 		A1B2000000000000000000A7 /* BuddyGroupDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000A6 /* BuddyGroupDetailView.swift */; };
 		A1B2000000000000000000A9 /* BuddyCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000A8 /* BuddyCreateView.swift */; };
+		A1B2000000000000000000AD /* AccountLookStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000AC /* AccountLookStore.swift */; };
+		A1B2000000000000000000AF /* ProfileLooks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000AE /* ProfileLooks.swift */; };
+		A1B2000000000000000000B1 /* AccountLookStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000B0 /* AccountLookStoreTests.swift */; };
 		A1B200000000000000000063 /* Booking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000062 /* Booking.swift */; };
 		A1B200000000000000000065 /* BookingOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000064 /* BookingOrderView.swift */; };
 		A1B20000000000000000007F /* ReservationCartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000007E /* ReservationCartView.swift */; };
@@ -166,6 +173,8 @@
 				A1B200000000000000000092 /* TravelAPIClient.swift */,
 				A1B20000000000000000009C /* BuddyAPIModels.swift */,
 				A1B20000000000000000009E /* BuddySampleData.swift */,
+				A1B2000000000000000000AC /* AccountLookStore.swift */,
+				A1B2000000000000000000AE /* ProfileLooks.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -314,10 +323,116 @@
 			path = YunshangZouxiu;
 			sourceTree = "<group>";
 		};
+		A1B2000000000000000000B3 /* YunshangZouxiuTests */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2000000000000000000B0 /* AccountLookStoreTests.swift */,
+			);
+			path = YunshangZouxiuTests;
+			sourceTree = "<group>";
+		};
+		A1B2000000000000000000B4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B2000000000000000000B1 /* AccountLookStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2000000000000000000B5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2000000000000000000B6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1B2000000000000000000B7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1B200000000000000000005 /* YunshangZouxiu */;
+			targetProxy = A1B2000000000000000000B8 /* PBXContainerItemProxy */;
+		};
+		A1B2000000000000000000B8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1B200000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1B200000000000000000005;
+			remoteInfo = YunshangZouxiu;
+		};
+		A1B2000000000000000000B9 /* YunshangZouxiuTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B2000000000000000000BA /* Build configuration list for PBXNativeTarget "YunshangZouxiuTests" */;
+			buildPhases = (
+				A1B2000000000000000000B4 /* Sources */,
+				A1B2000000000000000000B5 /* Frameworks */,
+				A1B2000000000000000000B6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1B2000000000000000000B7 /* PBXTargetDependency */,
+			);
+			name = YunshangZouxiuTests;
+			productName = YunshangZouxiuTests;
+			productReference = A1B2000000000000000000B2 /* YunshangZouxiuTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A1B2000000000000000000BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = live.yunshang.zouxiu.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/YunshangZouxiu.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/YunshangZouxiu";
+			};
+			name = Debug;
+		};
+		A1B2000000000000000000BC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = live.yunshang.zouxiu.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/YunshangZouxiu.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/YunshangZouxiu";
+			};
+			name = Release;
+		};
+		A1B2000000000000000000BA /* Build configuration list for PBXNativeTarget "YunshangZouxiuTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B2000000000000000000BB /* Debug */,
+				A1B2000000000000000000BC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		A1B200000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				A1B200000000000000000004 /* YunshangZouxiu.app */,
+				A1B2000000000000000000B2 /* YunshangZouxiuTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -326,6 +441,7 @@
 			isa = PBXGroup;
 			children = (
 				A1B20000000000000000000F /* YunshangZouxiu */,
+				A1B2000000000000000000B3 /* YunshangZouxiuTests */,
 				A1B200000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -393,6 +509,8 @@
 				A1B2000000000000000000A5 /* BuddyPlazaView.swift in Sources */,
 				A1B2000000000000000000A7 /* BuddyGroupDetailView.swift in Sources */,
 				A1B2000000000000000000A9 /* BuddyCreateView.swift in Sources */,
+				A1B2000000000000000000AD /* AccountLookStore.swift in Sources */,
+				A1B2000000000000000000AF /* ProfileLooks.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -454,6 +572,7 @@
 			projectRoot = "";
 			targets = (
 				A1B200000000000000000005 /* YunshangZouxiu */,
+				A1B2000000000000000000B9 /* YunshangZouxiuTests */,
 			);
 		};
 		A1B20000000000000000000B /* Debug */ = {

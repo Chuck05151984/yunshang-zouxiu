@@ -92,6 +92,11 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showTryOn)
+        .onChange(of: showTryOn) { _, showing in
+            if !showing {
+                Task { await load() }
+            }
+        }
         .overlay {
             if showMemberCenter {
                 MemberCenterView(
@@ -136,6 +141,11 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showMyTryOns)
+        .onChange(of: showMyTryOns) { _, showing in
+            if !showing {
+                Task { await load() }
+            }
+        }
         .overlay {
             if showMyRunways {
                 MyRunwayView(
@@ -163,6 +173,11 @@ struct ProfileView: View {
                     }
                 )
                 .transition(.move(edge: .trailing))
+            }
+        }
+        .onChange(of: showMyRunways) { _, showing in
+            if !showing {
+                Task { await load() }
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showMyRunways)
@@ -277,6 +292,9 @@ struct ProfileView: View {
             await load()
         }
         .onChange(of: session.isLoggedIn) { _, _ in
+            Task { await load() }
+        }
+        .onChange(of: session.phoneDigits) { _, _ in
             Task { await load() }
         }
     }
@@ -398,7 +416,9 @@ struct ProfileView: View {
                         showMyTryOns = true
                     }
                     .padding(.top, 10)
-                    if !looks.tryOns.isEmpty {
+                    if looks.tryOns.isEmpty {
+                        emptyLookHint("还没有保存过的试妆")
+                    } else {
                         thumbnailGrid(looks.tryOns, showsPlay: false)
                             .padding(.top, 2)
                     }
@@ -411,7 +431,9 @@ struct ProfileView: View {
                         showMyRunways = true
                     }
                     .padding(.top, 16)
-                    if !looks.runways.isEmpty {
+                    if looks.runways.isEmpty {
+                        emptyLookHint("还没有保存过的走秀")
+                    } else {
                         thumbnailGrid(looks.runways, showsPlay: true)
                             .padding(.top, 2)
                     }
@@ -534,6 +556,15 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(hint)
+    }
+
+    private func emptyLookHint(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.pingfang(13))
+            .foregroundStyle(Theme.hint)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Theme.pageInset)
+            .padding(.top, 6)
     }
 
     private func countText(_ count: Int, unit: String) -> String {
@@ -690,7 +721,9 @@ struct ProfileView: View {
                         showMyTryOns = true
                     }
                     .padding(.top, 10)
-                    if !looks.tryOns.isEmpty {
+                    if looks.tryOns.isEmpty {
+                        emptyLookHint("登录后可查看自己保存的试妆")
+                    } else {
                         thumbnailGrid(looks.tryOns, showsPlay: false)
                             .padding(.top, 2)
                     }
@@ -703,7 +736,9 @@ struct ProfileView: View {
                         showMyRunways = true
                     }
                     .padding(.top, 16)
-                    if !looks.runways.isEmpty {
+                    if looks.runways.isEmpty {
+                        emptyLookHint("登录后可查看自己保存的走秀")
+                    } else {
                         thumbnailGrid(looks.runways, showsPlay: true)
                             .padding(.top, 2)
                     }

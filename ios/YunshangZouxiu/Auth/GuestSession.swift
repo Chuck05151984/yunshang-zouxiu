@@ -68,6 +68,7 @@ final class GuestSession {
     func deleteAccount() {
         if let phone = login?.phoneDigits {
             BuddyMembershipStore.clear(phone: phone)
+            AccountLookStore.shared.clear(phone: phone)
         }
         login = nil
         didDeleteAccount = true

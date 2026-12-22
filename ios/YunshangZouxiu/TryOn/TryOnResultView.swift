@@ -283,24 +283,40 @@ struct TryOnResultView: View {
         }
     }
 
-    /// 产品说明写的是保存到手机相册。没登录时先到登录页，登录后再保存。
+    /// 没登录时先到登录页。登录后写入当前账号的「我的试妆」，并尽量存进相册。
     private func saveCurrentEffect() {
-        guard let current, let image = UIImage(named: current.imageName) else {
+        guard let current else {
             saveMessage = "暂时无法保存效果图"
             return
         }
-        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
-            Task { @MainActor in
-                guard status == .authorized || status == .limited else {
-                    saveMessage = "需要允许访问相册。可以在手机设置中开启权限。"
-                    return
-                }
-                PHPhotoLibrary.shared().performChanges {
-                    PHAssetChangeRequest.creationRequestForAsset(from: image)
-                } completionHandler: { saved, _ in
-                    Task { @MainActor in
-                        saveMessage = saved ? "已保存到相册" : "暂时无法保存效果图"
-                    }
+        let item = SavedTryOn(
+            id: current.id,
+            title: current.title,
+            imageName: current.imageName,
+            cropX: 0.50,
+            cropY: 0.18
+        )
+        Task { @MainActor in
+            do {
+                try await client.saveTryOn(item)
+            } catch {
+                saveMessage = "请先登录后再保存试妆"
+                return
+            }
+            guard let image = UIImage(named: current.imageName) else {
+                saveMessage = "已记入我的试妆"
+                return
+            }
+            let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+            guard status == .authorized || status == .limited else {
+                saveMessage = "已记入我的试妆。需要允许访问相册才能同时存进相册。"
+                return
+            }
+            PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.creationRequestForAsset(from: image)
+            } completionHandler: { saved, _ in
+                Task { @MainActor in
+                    saveMessage = saved ? "已保存到相册，并记入我的试妆" : "已记入我的试妆，但相册没有保存成功"
                 }
             }
         }
