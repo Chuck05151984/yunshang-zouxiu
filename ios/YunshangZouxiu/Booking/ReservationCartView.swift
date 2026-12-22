@@ -97,40 +97,11 @@ struct ReservationCartView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 24, height: 24)
-                    .overlay {
-                        Text(L("云"))
-                            .font(Theme.songti(16))
-                            .foregroundStyle(Color.white)
-                    }
-                Text(L("云裳"))
-                    .font(Theme.songti(15))
-                    .tracking(3)
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(L("云裳"))
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("返回"))
-
-                Spacer(minLength: 0)
-            }
+        AppTopBar(height: 46, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(size: 20, action: onBack)
+        } center: {
+            AppTopBarBrand(compact: true)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 46)
     }
 
     private var header: some View {

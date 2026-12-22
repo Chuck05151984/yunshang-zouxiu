@@ -118,47 +118,17 @@ struct BuddyPlazaView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 22, height: 22)
-                    .overlay {
-                        Image(systemName: "cloud.fill")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.white)
-                    }
-                Text(L("云裳"))
-                    .font(Theme.songti(18))
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityHidden(true)
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarBrand()
+        } trailing: {
+            AppTopBarTextButton(title: languageRuntime.language == .english ? "New" : "发起拼拍", color: Theme.accent) {
+                LoginGate.enter(session: session, pending: $pendingLogin) {
+                    creating = BuddyCreateSeed(lookNumber: presetLookNumber ?? "01")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("返回"))
-                Spacer()
-                Button {
-                    LoginGate.enter(session: session, pending: $pendingLogin) {
-                        creating = BuddyCreateSeed(lookNumber: presetLookNumber ?? "01")
-                    }
-                } label: {
-                    Text(L("发起拼拍"))
-                        .font(Theme.pingfang(14))
-                        .foregroundStyle(Theme.accent)
-                }
-                .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var header: some View {
@@ -354,7 +324,7 @@ private struct BuddyGroupCardRow: View {
                         .padding(.vertical, 4)
                         .background(Capsule().fill(card.isRecruiting ? Theme.accent : Theme.secondary))
                 }
-                Text("\(card.shootDateLabel) · \(card.displaySessionLabel)")
+                Text(L("\(card.shootDateLabel) · \(card.displaySessionLabel)"))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
                 Text(L(card.scenicSpot))

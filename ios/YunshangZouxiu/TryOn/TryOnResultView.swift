@@ -101,26 +101,11 @@ struct TryOnResultView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text(L("试妆效果"))
-                .font(Theme.pingfang(17))
-                .fontWeight(.medium)
-                .foregroundStyle(Theme.title)
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("返回"))
-                Spacer()
-            }
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarTitle(text: L("试妆效果"), size: 17, usesSongti: false)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private func effectImage(_ effect: TryOnEffect) -> some View {

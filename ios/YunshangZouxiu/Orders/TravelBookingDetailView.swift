@@ -36,25 +36,11 @@ struct TravelBookingDetailView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text(L("预约详情"))
-                .font(Theme.songti(18))
-                .foregroundStyle(Theme.title)
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("返回"))
-                Spacer()
-            }
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarTitle(text: L("预约详情"), size: 18)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     @ViewBuilder
@@ -106,7 +92,7 @@ struct TravelBookingDetailView: View {
                     Text(L(order.displayLookName))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.title)
-                    Text("\(order.shootDateLabel) · \(order.displaySessionLabel)")
+                    Text(L("\(order.shootDateLabel) · \(order.displaySessionLabel)"))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.secondary)
                     Text(L(order.scenicSpot))

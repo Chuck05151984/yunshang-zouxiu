@@ -240,41 +240,19 @@ struct TryOnView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text(L("试妆"))
-                .font(Theme.pingfang(17))
-                .fontWeight(.medium)
-                .foregroundStyle(Theme.title)
-
-            HStack(spacing: 0) {
-                Button {
-                    generateTask?.cancel()
-                    onBack()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("返回"))
-
-                Spacer()
-
-                Button {
-                    showMyTryOns = true
-                } label: {
-                    Text(L("我的试妆"))
-                        .font(Theme.pingfang(14))
-                        .foregroundStyle(Theme.hint)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(L("打开我的试妆"))
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton {
+                generateTask?.cancel()
+                onBack()
             }
+        } center: {
+            AppTopBarTitle(text: L("试妆"), size: 17, usesSongti: false)
+        } trailing: {
+            AppTopBarTextButton(title: L("我的试妆"), color: Theme.hint) {
+                showMyTryOns = true
+            }
+            .accessibilityHint(L("打开我的试妆"))
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var headline: some View {

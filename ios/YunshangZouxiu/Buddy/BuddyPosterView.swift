@@ -31,19 +31,11 @@ struct BuddyPosterPreview: View {
     var body: some View {
         let _ = languageRuntime.revision
         VStack(spacing: 0) {
-            HStack {
-                Button(L("关闭"), action: onClose)
-                    .font(Theme.pingfang(15))
-                    .foregroundStyle(Theme.body)
-                Spacer()
-                Text(L("招募海报"))
-                    .font(Theme.songti(18))
-                    .foregroundStyle(Theme.title)
-                Spacer()
-                Color.clear.frame(width: 44, height: 20)
+            AppTopBar(height: 48, horizontalPadding: Theme.pageInset) {
+                AppTopBarTextButton(title: L("关闭"), action: onClose)
+            } center: {
+                AppTopBarTitle(text: L("招募海报"), size: 18)
             }
-            .padding(.horizontal, Theme.pageInset)
-            .frame(height: 48)
 
             ScrollView {
                 Image(uiImage: presented.image)
@@ -196,7 +188,7 @@ struct BuddyPosterCanvas: View {
                     .font(Theme.songti(28))
                     .foregroundStyle(Theme.title)
                     .padding(.top, 16)
-                Text("\(card.shootDateLabel)  \(card.displaySessionLabel)")
+                Text(L("\(card.shootDateLabel) · \(card.displaySessionLabel)"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .padding(.top, 8)

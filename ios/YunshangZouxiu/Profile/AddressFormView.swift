@@ -189,60 +189,15 @@ struct AddressFormView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 24, height: 24)
-                    .overlay {
-                        Text(L("云"))
-                            .font(Theme.songti(16))
-                            .foregroundStyle(Color.white)
-                    }
-                Text(L("云裳"))
-                    .font(Theme.songti(15))
-                    .tracking(3)
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(L("云裳"))
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("返回"))
-                .accessibilityHint(L("不保存，回到收货地址"))
-
-                Spacer()
-
-                Button {
-                    focusedField = nil
-                    showReservationCart = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(L("预约单"))
-                            .font(Theme.pingfang(14))
-                            .foregroundStyle(Theme.body)
-                        Text("\(draft.count)")
-                            .font(Theme.pingfang(11))
-                            .foregroundStyle(Color.white)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                            .background(Capsule().fill(Theme.buttonBlack))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(size: 17, action: { onBack() })
+        } center: {
+            AppTopBarBrand(compact: true)
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count, compact: true) {
+                showReservationCart = true
             }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var header: some View {

@@ -140,25 +140,11 @@ struct BuddyGroupDetailView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text(L("拼团详情"))
-                .font(Theme.songti(18))
-                .foregroundStyle(Theme.title)
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("返回"))
-                Spacer()
-            }
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarTitle(text: L("拼团详情"), size: 18)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var header: some View {
@@ -188,7 +174,7 @@ struct BuddyGroupDetailView: View {
         HStack(alignment: .top, spacing: 12) {
             thumbnail
             VStack(alignment: .leading, spacing: 6) {
-                Text("\(detail.card.shootDateLabel) · \(detail.card.displaySessionLabel)")
+                Text(L("\(detail.card.shootDateLabel) · \(detail.card.displaySessionLabel)"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.title)
                 Text(L(detail.card.scenicSpot))

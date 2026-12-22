@@ -127,45 +127,15 @@ struct OrdersView: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 22, height: 22)
-                    .overlay {
-                        Image(systemName: "cloud.fill")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.white)
-                    }
-                Text(L("云裳"))
-                    .font(Theme.songti(18))
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(L("云裳"))
-
-            Spacer(minLength: 12)
-
-            Button {
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBrand()
+        } center: {
+            Color.clear.frame(width: 1, height: 1)
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count) {
                 showReservationCart = true
-            } label: {
-                HStack(spacing: 6) {
-                    Text(L("预约单"))
-                        .font(Theme.pingfang(14))
-                        .foregroundStyle(Theme.body)
-                    Text("\(draft.count)")
-                        .font(Theme.pingfang(11))
-                        .foregroundStyle(Color.white)
-                        .frame(minWidth: 18, minHeight: 18)
-                        .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                        .background(Capsule().fill(Theme.buttonBlack))
-                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var titleRow: some View {

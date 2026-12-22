@@ -74,4 +74,18 @@ final class LocalizationTests: XCTestCase {
         LanguageStore.shared.select(.zhHans)
         XCTAssertEqual(Lf("预约单 %@", "3"), "预约单 3")
     }
+
+    func testBuddyCardCopyIsFullyEnglish() {
+        XCTAssertEqual(
+            L10n.display("12 月 21 日 · 早起清凉场 06:30", language: .english),
+            "Dec 21 · Early Morning 06:30"
+        )
+        XCTAssertEqual(L10n.display("差 1 位搭子", language: .english), "1 spot left")
+        XCTAssertEqual(L10n.display("差 2 位搭子", language: .english), "2 spots left")
+        XCTAssertEqual(
+            L10n.display("12 月 29 日 · 日落夜景场 14:00", language: .english),
+            "Dec 29 · Sunset 14:00"
+        )
+        XCTAssertEqual(L10n.display("差 1 位搭子", language: .zhHans), "差 1 位搭子")
+    }
 }

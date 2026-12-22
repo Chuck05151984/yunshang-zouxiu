@@ -8,6 +8,7 @@
 
 		A1B200000000000000000032 /* YunshangZouxiuApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YunshangZouxiuApp.swift; sourceTree = "<group>"; };
 		A1B200000000000000000034 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000D2 /* AppTopBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTopBar.swift; sourceTree = "<group>"; };
 		A1B200000000000000000036 /* PrimaryCapsuleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryCapsuleButton.swift; sourceTree = "<group>"; };
 		A1B200000000000000000038 /* RunwayLook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayLook.swift; sourceTree = "<group>"; };
 		A1B20000000000000000003A /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
@@ -81,6 +82,7 @@
 		A1B200000000000000000004 /* YunshangZouxiu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YunshangZouxiu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000032 /* YunshangZouxiuApp.swift */; };
 		A1B200000000000000000035 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000034 /* Theme.swift */; };
+		A1B2000000000000000000D3 /* AppTopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000D2 /* AppTopBar.swift */; };
 		A1B200000000000000000037 /* PrimaryCapsuleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000036 /* PrimaryCapsuleButton.swift */; };
 		A1B200000000000000000039 /* RunwayLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000038 /* RunwayLook.swift */; };
 		A1B20000000000000000003B /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000003A /* SampleData.swift */; };
@@ -161,6 +163,7 @@
 			isa = PBXGroup;
 			children = (
 				A1B200000000000000000034 /* Theme.swift */,
+				A1B2000000000000000000D2 /* AppTopBar.swift */,
 				A1B200000000000000000036 /* PrimaryCapsuleButton.swift */,
 			);
 			path = Design;
@@ -497,6 +500,7 @@
 				A1B2000000000000000000C7 /* LanguageRuntime.swift in Sources */,
 				A1B2000000000000000000C9 /* LanguageSwitchViews.swift in Sources */,
 				A1B200000000000000000035 /* Theme.swift in Sources */,
+				A1B2000000000000000000D3 /* AppTopBar.swift in Sources */,
 				A1B200000000000000000037 /* PrimaryCapsuleButton.swift in Sources */,
 				A1B200000000000000000039 /* RunwayLook.swift in Sources */,
 				A1B20000000000000000003B /* SampleData.swift in Sources */,

@@ -11,8 +11,9 @@ struct LocalizationLinuxTests {
         failed += check("关键文案中英文读取与未知回退", testEnglishCopyAndChineseFallback)
         failed += check("格式化文案与日期映射", testFormattedCopyAndDatePatterns)
         failed += check("中文模式不改写接口用原文", testChineseModeKeepsSourceCopy)
+        failed += check("日期场次和剩余名额完整英文化", testBuddyCardCopyIsFullyEnglish)
         if failed == 0 {
-            print("全部通过：7 项")
+            print("全部通过：8 项")
         } else {
             print("失败 \(failed) 项")
             exit(1)
@@ -97,5 +98,19 @@ struct LocalizationLinuxTests {
             && L10n.display("招募中", language: .zhHans) == "招募中"
             && L10n.display("秦王宫", language: .zhHans) == "秦王宫"
             && L10n.display("全部", language: .zhHans) == "全部"
+    }
+
+    static func testBuddyCardCopyIsFullyEnglish() -> Bool {
+        let dateSession = L10n.display("12 月 21 日 · 早起清凉场 06:30", language: .english)
+        let remain = L10n.display("差 1 位搭子", language: .english)
+        let remainMany = L10n.display("差 2 位搭子", language: .english)
+        let sunset = L10n.display("12 月 29 日 · 日落夜景场 14:00", language: .english)
+        return dateSession == "Dec 21 · Early Morning 06:30"
+            && remain == "1 spot left"
+            && remainMany == "2 spots left"
+            && sunset == "Dec 29 · Sunset 14:00"
+            && !dateSession.contains("月")
+            && !remain.contains("搭")
+            && L10n.display("差 1 位搭子", language: .zhHans) == "差 1 位搭子"
     }
 }

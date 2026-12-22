@@ -318,46 +318,26 @@ struct RunwayHomeView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text(L("云裳走秀"))
-                .font(Theme.songti(22))
-                .tracking(3)
-                .foregroundStyle(Theme.title)
-            HStack(spacing: 0) {
-                Button {
-                    showMenu = true
-                } label: {
-                    Text(L("菜单"))
-                        .font(Theme.pingfang(14))
-                        .foregroundStyle(Theme.body)
-                }
-                .buttonStyle(.plain)
-
-                LanguageToggleButton()
-                    .padding(.leading, 10)
-
-                Spacer()
-
-                Button {
-                    showReservationCart = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(L("预约单"))
-                            .font(Theme.pingfang(14))
-                            .foregroundStyle(Theme.body)
-                        Text("\(draft.count)")
-                            .font(Theme.pingfang(11))
-                            .foregroundStyle(Color.white)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                            .background(Capsule().fill(Theme.buttonBlack))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Lf("预约单 %@", String(describing: draft.count)))
+        AppTopBar {
+            Button {
+                showMenu = true
+            } label: {
+                Text(L("菜单"))
+                    .font(Theme.pingfang(14))
+                    .foregroundStyle(Theme.body)
+                    .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+        } center: {
+            AppTopBarTitle(
+                text: L("云裳走秀"),
+                size: languageRuntime.language == .english ? 18 : 22
+            )
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count) {
+                showReservationCart = true
             }
         }
-        .frame(height: 44)
     }
 
     private var seasonLabel: some View {

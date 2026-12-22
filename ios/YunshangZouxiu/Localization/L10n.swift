@@ -28,10 +28,10 @@ enum L10n {
             return patterned
         }
         if let composed = composedDisplay(trimmed) {
-            return composed
+            return localizeDates(in: composed)
         }
         let replaced = replaceKnownTokens(trimmed)
-        return replaced
+        return localizeDates(in: replaced)
     }
 
     /// 把句子里已知的中文词换成英文。长词优先，避免短词误伤。
@@ -99,7 +99,53 @@ enum L10n {
         if source.hasSuffix(" 段"), let count = Int(source.dropLast(2).trimmingCharacters(in: .whitespaces)) {
             return count == 1 ? "1 clip" : "\(count) clips"
         }
+        if let remain = remainBuddyLabel(source) {
+            return remain
+        }
         return nil
+    }
+
+    /// 「差 1 位搭子」「还差 2 人」
+    private static func remainBuddyLabel(_ source: String) -> String? {
+        if source.hasPrefix("差 "), source.hasSuffix(" 位搭子") {
+            let number = source.dropFirst(2).dropLast(4).trimmingCharacters(in: .whitespaces)
+            if let count = Int(number) {
+                return count == 1 ? "1 spot left" : "\(count) spots left"
+            }
+        }
+        if source.hasPrefix("还差 "), source.hasSuffix(" 人") {
+            let number = source.dropFirst(3).dropLast(2).trimmingCharacters(in: .whitespaces)
+            if let count = Int(number) {
+                return count == 1 ? "Needs 1 more" : "Needs \(count) more"
+            }
+        }
+        return nil
+    }
+
+    /// 把句子里的「12 月 21 日」「12月21日」换成英文日期。
+    private static func localizeDates(in source: String) -> String {
+        var result = replaceDateMatches(in: source, pattern: #"(\d{1,2}) 月 (\d{1,2}) 日"#)
+        result = replaceDateMatches(in: result, pattern: #"(\d{1,2})月(\d{1,2})日"#)
+        return result
+    }
+
+    private static func replaceDateMatches(in source: String, pattern: String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return source }
+        let ns = source as NSString
+        let matches = regex.matches(in: source, range: NSRange(location: 0, length: ns.length))
+        guard !matches.isEmpty else { return source }
+        var result = source
+        for match in matches.reversed() {
+            guard match.numberOfRanges == 3,
+                  let month = Int(ns.substring(with: match.range(at: 1))),
+                  let day = Int(ns.substring(with: match.range(at: 2))),
+                  let name = monthNames[month],
+                  let range = Range(match.range, in: result) else {
+                continue
+            }
+            result.replaceSubrange(range, with: "\(name) \(day)")
+        }
+        return result
     }
 
     private static func composedDisplay(_ source: String) -> String? {
