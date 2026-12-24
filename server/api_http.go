@@ -29,6 +29,9 @@ func (a *serverApp) mountAPI(router *gin.Engine) {
 	router.GET("/api/profile", a.apiGetProfile)
 	router.PUT("/api/profile", a.apiUpdateProfile)
 	router.POST("/api/account/delete", a.apiDeleteAccount)
+	router.GET("/api/partner-places", a.apiPartnerPlaces)
+	router.GET("/api/partner-places/:id", a.apiPartnerPlace)
+	router.GET("/api/partner-photos/:id", a.apiPartnerPhoto)
 }
 
 func (a *serverApp) apiLooks(c *gin.Context) {

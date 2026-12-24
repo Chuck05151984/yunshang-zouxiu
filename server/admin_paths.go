@@ -26,19 +26,22 @@ func adminPathsFrom(c *gin.Context) adminPaths {
 // adminLinks 是页面里的链接。中文地址由模板函数 attr 原样写进页面，
 // 避免 html/template 把它们再转成百分号。
 type adminLinks struct {
-	CSS          string
-	Home         string
-	Login        string
-	Logout       string
-	CreateShop   string
-	ShopPrefix   string
-	Garment      string
-	Orders       string
-	OrderPrefix  string
-	ShopsHome    string
-	DeliveryFile string
-	BuddyGroups  string
-	BuddyPrefix  string
+	CSS           string
+	Home          string
+	Login         string
+	Logout        string
+	CreateShop    string
+	ShopPrefix    string
+	Garment       string
+	Orders        string
+	OrderPrefix   string
+	ShopsHome     string
+	DeliveryFile  string
+	BuddyGroups   string
+	BuddyPrefix   string
+	Partners      string
+	PartnerPrefix string
+	NewPartner    string
 }
 
 // rawAttr 把程序自己生成的地址原样写成属性。
@@ -53,35 +56,41 @@ func rawAttr(name, value string) template.HTMLAttr {
 func (p adminPaths) links() adminLinks {
 	if p.english {
 		return adminLinks{
-			CSS:          "/admin/static/admin.css",
-			Home:         "/admin",
-			Login:        "/admin/login",
-			Logout:       "/admin/logout",
-			CreateShop:   "/admin/shops",
-			ShopPrefix:   "/admin/shops/",
-			Garment:      "/garments",
-			Orders:       "/admin/orders",
-			OrderPrefix:  "/admin/orders/",
-			ShopsHome:    "/admin",
-			DeliveryFile: "/admin/delivery/",
-			BuddyGroups:  "/admin/buddy-groups",
-			BuddyPrefix:  "/admin/buddy-groups/",
+			CSS:           "/admin/static/admin.css",
+			Home:          "/admin",
+			Login:         "/admin/login",
+			Logout:        "/admin/logout",
+			CreateShop:    "/admin/shops",
+			ShopPrefix:    "/admin/shops/",
+			Garment:       "/garments",
+			Orders:        "/admin/orders",
+			OrderPrefix:   "/admin/orders/",
+			ShopsHome:     "/admin",
+			DeliveryFile:  "/admin/delivery/",
+			BuddyGroups:   "/admin/buddy-groups",
+			BuddyPrefix:   "/admin/buddy-groups/",
+			Partners:      "/admin/partners",
+			PartnerPrefix: "/admin/partners/",
+			NewPartner:    "/admin/partners/new",
 		}
 	}
 	return adminLinks{
-		CSS:          "/后台/静态/admin.css",
-		Home:         "/后台",
-		Login:        "/后台/登录",
-		Logout:       "/后台/退出",
-		CreateShop:   "/后台/店铺",
-		ShopPrefix:   "/后台/店铺/",
-		Garment:      "/衣服",
-		Orders:       "/后台/预约",
-		OrderPrefix:  "/后台/预约/",
-		ShopsHome:    "/后台",
-		DeliveryFile: "/后台/成片/",
-		BuddyGroups:  "/后台/拼团",
-		BuddyPrefix:  "/后台/拼团/",
+		CSS:           "/后台/静态/admin.css",
+		Home:          "/后台",
+		Login:         "/后台/登录",
+		Logout:        "/后台/退出",
+		CreateShop:    "/后台/店铺",
+		ShopPrefix:    "/后台/店铺/",
+		Garment:       "/衣服",
+		Orders:        "/后台/预约",
+		OrderPrefix:   "/后台/预约/",
+		ShopsHome:     "/后台",
+		DeliveryFile:  "/后台/成片/",
+		BuddyGroups:   "/后台/拼团",
+		BuddyPrefix:   "/后台/拼团/",
+		Partners:      "/后台/合作地点",
+		PartnerPrefix: "/后台/合作地点/",
+		NewPartner:    "/后台/合作地点/新增",
 	}
 }
 
@@ -173,4 +182,26 @@ func (p adminPaths) buddyStatusAction(id string) string {
 		return "/admin/buddy-groups/" + url.PathEscape(id) + "/status"
 	}
 	return "/后台/拼团/" + url.PathEscape(id) + "/状态"
+}
+
+func (p adminPaths) partnersURL() string {
+	return p.links().Partners
+}
+
+func (p adminPaths) partnerURL(id string) string {
+	return p.links().PartnerPrefix + url.PathEscape(id)
+}
+
+func (p adminPaths) partnerPhotoPrefix() string {
+	if p.english {
+		return "/admin/partner-photos/"
+	}
+	return "/后台/地点照片/"
+}
+
+func (p adminPaths) partnerStatusAction(id string) string {
+	if p.english {
+		return "/admin/partners/" + url.PathEscape(id) + "/status"
+	}
+	return "/后台/合作地点/" + url.PathEscape(id) + "/状态"
 }

@@ -274,6 +274,9 @@ func Apply(db *sql.DB, file File) (Result, error) {
 		}
 		if inserted {
 			result.Partners++
+		} else {
+			// 地点已经在库里时，不再按示例文件补景点或可约套餐，避免覆盖后台改过的内容。
+			continue
 		}
 		for i, spot := range place.Spots {
 			inserted, err := insert(tx, `INSERT OR IGNORE INTO partner_spots (

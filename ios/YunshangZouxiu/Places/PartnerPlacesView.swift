@@ -245,37 +245,7 @@ struct PartnerPlacesView: View {
 
     @ViewBuilder
     private func placeImage(_ place: PartnerPlace) -> some View {
-        let width: CGFloat = 64
-        let height: CGFloat = 76
-        if let image = UIImage(named: place.imageName), image.size.width > 0, image.size.height > 0 {
-            let scale = max(width / image.size.width, height / image.size.height)
-            let scaledWidth = image.size.width * scale
-            let scaledHeight = image.size.height * scale
-            // 水平居中。竖直和设计图 object-position 一样：这个百分比的点对齐相框上同一个百分比。
-            let offsetY = (height - scaledHeight) * (CGFloat(place.imageFocusY) - 0.5)
-            Color.clear
-                .frame(width: width, height: height)
-                .overlay {
-                    Image(uiImage: image)
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: scaledWidth, height: scaledHeight)
-                        .offset(y: offsetY)
-                }
-                .clipped()
-                .background(Theme.placeholder)
-                .accessibilityHidden(true)
-        } else {
-            ZStack {
-                Theme.placeholder
-                Text(L(place.name))
-                    .font(Theme.pingfang(11))
-                    .foregroundStyle(Theme.hint)
-                    .multilineTextAlignment(.center)
-                    .padding(4)
-            }
-            .frame(width: width, height: height)
-        }
+        PartnerPlaceThumb(place: place)
     }
 
     @ViewBuilder
@@ -493,6 +463,73 @@ private enum PlaceTab: String, CaseIterable, Identifiable {
 private struct PlacePressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.45 : 1)
+    }
+}
+
+/// 列表缩略图。先用客户端资源名，没有时再读后台上传的照片。尺寸和裁切保持原样。
+private struct PartnerPlaceThumb: View {
+    let place: PartnerPlace
+    @State private var remoteImage: UIImage?
+
+    var body: some View {
+        let width: CGFloat = 64
+        let height: CGFloat = 76
+        Group {
+            if let image = displayImage, image.size.width > 0, image.size.height > 0 {
+                let scale = max(width / image.size.width, height / image.size.height)
+                let scaledWidth = image.size.width * scale
+                let scaledHeight = image.size.height * scale
+                let offsetY = (height - scaledHeight) * (CGFloat(place.imageFocusY) - 0.5)
+                Color.clear
+                    .frame(width: width, height: height)
+                    .overlay {
+                        Image(uiImage: image)
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: scaledWidth, height: scaledHeight)
+                            .offset(y: offsetY)
+                    }
+                    .clipped()
+                    .background(Theme.placeholder)
+                    .accessibilityHidden(true)
+            } else {
+                ZStack {
+                    Theme.placeholder
+                    Text(L(place.name))
+                        .font(Theme.pingfang(11))
+                        .foregroundStyle(Theme.hint)
+                        .multilineTextAlignment(.center)
+                        .padding(4)
+                }
+                .frame(width: width, height: height)
+            }
+        }
+        .task(id: place.imageURL) {
+            await loadRemoteImage()
+        }
+    }
+
+    private var displayImage: UIImage? {
+        if let remoteImage, remoteImage.size.width > 0 {
+            return remoteImage
+        }
+        if let bundled = UIImage(named: place.imageName), bundled.size.width > 0 {
+            return bundled
+        }
+        return nil
+    }
+
+    private func loadRemoteImage() async {
+        guard !place.imageURL.isEmpty else { return }
+        guard let url = await TravelAPIClient.shared.resolvedMediaURL(path: place.imageURL) else { return }
+        do {
+            let (data, response) = try await URLSession.shared.data(from: url)
+            guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+                  let image = UIImage(data: data) else { return }
+            remoteImage = image
+        } catch {
+            return
+        }
     }
 }
 

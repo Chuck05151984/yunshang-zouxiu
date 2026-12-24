@@ -26,7 +26,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	for _, sub := range []string{"photos", "effects", "videos", "clothing", "delivery"} {
+	for _, sub := range []string{"photos", "effects", "videos", "clothing", "delivery", "partners"} {
 		if err := os.MkdirAll(filepath.Join(storageDir, sub), 0o755); err != nil {
 			log.Fatal(err)
 		}
@@ -86,7 +86,9 @@ func main() {
 	log.Printf("造型列表：http://%s/api/looks", addr)
 	log.Printf("预约与排班：http://%s/admin/orders", addr)
 	log.Printf("约拍拼团：http://%s/admin/buddy-groups", addr)
+	log.Printf("合作地点：http://%s/admin/partners", addr)
 	log.Printf("拼拍广场：http://%s/api/buddy-groups", addr)
+	log.Printf("客人端合作地点：http://%s/api/partner-places", addr)
 	if buddyWritten == 0 {
 		log.Printf("示例拼拍团：库里已有拼团，没有重复插入。")
 	} else {

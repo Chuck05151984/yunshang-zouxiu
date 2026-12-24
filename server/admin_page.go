@@ -12,7 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-//go:embed web/admin.css web/login.html web/shop.html web/layout.html web/orders.html web/order.html web/buddy_groups.html web/buddy_group.html
+//go:embed web/admin.css web/login.html web/shop.html web/layout.html web/orders.html web/order.html web/buddy_groups.html web/buddy_group.html web/partners.html web/partner.html
 var webFS embed.FS
 
 var adminTemplates = template.Must(template.New("admin").Funcs(template.FuncMap{
@@ -24,7 +24,7 @@ var adminTemplates = template.Must(template.New("admin").Funcs(template.FuncMap{
 		}
 		return "/后台/预约/" + orderID + "/成片/" + itemID + "/删除"
 	},
-}).ParseFS(webFS, "web/layout.html", "web/login.html", "web/shop.html", "web/orders.html", "web/order.html", "web/buddy_groups.html", "web/buddy_group.html"))
+}).ParseFS(webFS, "web/layout.html", "web/login.html", "web/shop.html", "web/orders.html", "web/order.html", "web/buddy_groups.html", "web/buddy_group.html", "web/partners.html", "web/partner.html"))
 
 const adminFailureHTML = `<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><title>后台暂时不可用</title><p>暂时完不成这个操作。请稍后再打开后台。</p>`
 

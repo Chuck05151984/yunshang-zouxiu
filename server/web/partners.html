@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>合作地点 · 云裳走秀</title>
+  <link rel="stylesheet" {{attr "href" .Links.CSS}}>
+</head>
+<body>
+  {{template "topbar" .}}
+  <div class="shell">
+    <aside class="sidebar">
+      <p class="side-label">地点筛选</p>
+      <form class="filter-form" method="get" {{attr "action" .Links.Partners}}>
+        <label class="box-field">
+          <span>城市</span>
+          <select name="城市">
+            {{range .Cities}}
+            <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+            {{end}}
+          </select>
+        </label>
+        <label class="box-field">
+          <span>合作类型</span>
+          <select name="合作类型">
+            {{range .Types}}
+            <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+            {{end}}
+          </select>
+        </label>
+        <label class="box-field">
+          <span>合作状态</span>
+          <select name="合作状态">
+            {{range .Statuses}}
+            <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+            {{end}}
+          </select>
+        </label>
+        <button type="submit" class="primary block">筛选</button>
+      </form>
+      <p class="side-note">这里维护客人端合作地点页会显示的景区、酒店和旅拍点。停用后客人端不再显示，已有记录会保留。</p>
+    </aside>
+    <main class="content">
+      <div class="content-head">
+        <div>
+          <h1>合作地点</h1>
+          <p class="sub">共 {{len .Places}} 个地点。点进一处可修改城市、类型、景点、套餐和合作状态。</p>
+        </div>
+        <a class="primary" {{attr "href" .Links.NewPartner}}>＋ 新增</a>
+      </div>
+      {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+      <div class="table-wrap">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>名称</th>
+              <th>城市</th>
+              <th>类型</th>
+              <th>列表说明</th>
+              <th>送到酒店</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{if .Places}}
+            {{range .Places}}
+            <tr>
+              <td>{{.Number}}</td>
+              <td><a {{attr "href" (print $.Links.PartnerPrefix .ID)}}>{{.Name}}</a></td>
+              <td>{{.City}}</td>
+              <td>{{.PartnerType}}</td>
+              <td>{{.RowNote}}</td>
+              <td>{{if .SupportsHotelDelivery}}支持{{else}}不支持{{end}}</td>
+              <td><span class="status-pill">{{.CooperationStatus}}</span></td>
+            </tr>
+            {{end}}
+            {{else}}
+            <tr>
+              <td class="empty" colspan="7">还没有符合条件的合作地点。</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

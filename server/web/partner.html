@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{if .Creating}}新增合作地点{{else}}合作地点{{end}} · 云裳走秀</title>
+  <link rel="stylesheet" {{attr "href" .Links.CSS}}>
+</head>
+<body>
+  {{template "topbar" .}}
+  <main class="content order-detail">
+    <p class="back-link"><a {{attr "href" .Links.Partners}}>返回合作地点</a></p>
+    {{if .Missing}}
+    <h1>没有这个合作地点</h1>
+    <p class="sub">请回到列表重新选择。</p>
+    {{else}}
+    <div class="content-head">
+      <div>
+        <h1>{{if .Creating}}新增合作地点{{else}}{{.Place.Name}}{{end}}</h1>
+        <p class="sub">{{if .Creating}}填写客人端合作地点页会显示的内容。{{else}}编号 {{.Place.ID}} · {{.Place.CooperationStatus}}{{end}}</p>
+      </div>
+      {{if not .Creating}}
+      <form method="post" {{attr "action" .StatusURL}}>
+        {{if eq .Place.CooperationStatus "合作中"}}
+        <input type="hidden" name="合作状态" value="已暂停">
+        <button type="submit" class="ghost">停用合作</button>
+        {{else}}
+        <input type="hidden" name="合作状态" value="合作中">
+        <button type="submit" class="primary">启用合作</button>
+        {{end}}
+      </form>
+      {{end}}
+    </div>
+    {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+    <form class="detail-card" method="post" enctype="multipart/form-data" {{attr "action" .SaveURL}}>
+      <h2>地点信息</h2>
+      <div class="form-grid">
+        <label class="box-field">
+          <span>城市</span>
+          <input name="城市" value="{{.Draft.City}}" placeholder="例如：杭州" maxlength="20" required>
+        </label>
+        <label class="box-field">
+          <span>合作类型</span>
+          <select name="合作类型">
+            {{range .Types}}
+            <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+            {{end}}
+          </select>
+        </label>
+        <label class="box-field">
+          <span>名称</span>
+          <input name="名称" value="{{.Draft.Name}}" placeholder="请输入名称" maxlength="40" required>
+        </label>
+        <label class="box-field">
+          <span>序号</span>
+          <input name="序号" value="{{.Draft.Number}}" placeholder="不填则按该城市自动编号" maxlength="8">
+        </label>
+        <label class="box-field span-2">
+          <span>列表说明</span>
+          <input name="列表说明" value="{{.Draft.RowNote}}" placeholder="例如：可选取景点" maxlength="40" required>
+        </label>
+        <label class="box-field">
+          <span>图片名</span>
+          <input name="图片名" value="{{.Draft.ImageName}}" placeholder="客户端资源名，例如 p-travel" maxlength="40">
+        </label>
+        <label class="box-field">
+          <span>图片竖直裁切</span>
+          <input name="图片竖直裁切" value="{{.Draft.ImageFocusY}}" placeholder="0 到 1，例如 0.35">
+        </label>
+        <label class="box-field span-2">
+          <span>可选取景点</span>
+          <textarea name="可选取景点" rows="4" placeholder="一行一个景点，酒店和旅拍点可以留空">{{.Draft.SpotsText}}</textarea>
+        </label>
+        <label class="box-field">
+          <span>是否支持送到酒店</span>
+          <select name="是否支持送到酒店">
+            <option value="0"{{if not .Draft.SupportsHotelDelivery}} selected{{end}}>不支持</option>
+            <option value="1"{{if .Draft.SupportsHotelDelivery}} selected{{end}}>支持</option>
+          </select>
+        </label>
+        <label class="box-field">
+          <span>照片</span>
+          <input type="file" name="照片" accept="image/jpeg,image/png,image/webp">
+        </label>
+        {{if and (not .Creating) .Place.Image}}
+        <div class="box-field span-2">
+          <span>当前照片</span>
+          <img class="partner-photo" {{attr "src" .Place.Image}} alt="{{.Place.Name}}">
+        </div>
+        {{end}}
+        <div class="box-field span-2">
+          <span>该地点可约的套餐</span>
+          <div class="package-choices">
+            {{range .Packages}}
+            <label class="check-line">
+              <input type="checkbox" name="可约套餐" value="{{.ID}}"{{if .Selected}} checked{{end}}>
+              {{.Name}}
+            </label>
+            {{end}}
+          </div>
+        </div>
+        <label class="box-field">
+          <span>地址</span>
+          <input name="地址" value="{{.Draft.Address}}" maxlength="80">
+        </label>
+        <label class="box-field">
+          <span>联系人</span>
+          <input name="联系人" value="{{.Draft.ContactName}}" maxlength="40">
+        </label>
+        <label class="box-field">
+          <span>联系电话</span>
+          <input name="联系电话" value="{{.Draft.ContactPhone}}" maxlength="20">
+        </label>
+        <label class="box-field">
+          <span>合作开始日期</span>
+          <input type="date" name="合作开始日期" value="{{.Draft.CooperationStartDate}}">
+        </label>
+        <label class="box-field span-2">
+          <span>备注</span>
+          <input name="备注" value="{{.Draft.Remark}}" maxlength="80">
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <a class="ghost" {{attr "href" .Links.Partners}}>取消</a>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+    {{end}}
+  </main>
+</body>
+</html>

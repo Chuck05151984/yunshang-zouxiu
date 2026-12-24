@@ -13,6 +13,7 @@ import (
 // 套餐、造型、合作地点／合作方，以及后台录入的租赁店和衣服。
 // 1.1a 另建预约订单和成片交付表。1.1b 另建拼拍团、成员、短信验证码、登录会话和个人资料表。
 // 苹果登录另建不依赖手机号的客人账号表，并给会话、预约和拼团补上账号编号。
+// 合作地点另补 photo_file，用来保存后台上传的地点照片文件名。
 // 已有表只做安全加列，不删行、不改已有列。
 // 没有迁移版本表。表只在不存在时创建；已有库启动时按缺列补齐。
 var schema = []string{
@@ -81,7 +82,8 @@ var schema = []string{
 		shoot_fee TEXT,
 		row_note TEXT NOT NULL,
 		image_name TEXT NOT NULL,
-		image_focus_y REAL NOT NULL
+		image_focus_y REAL NOT NULL,
+		photo_file TEXT NOT NULL DEFAULT ''
 	)`,
 	`CREATE TABLE IF NOT EXISTS partner_spots (
 		partner_id TEXT NOT NULL REFERENCES partners(id),
