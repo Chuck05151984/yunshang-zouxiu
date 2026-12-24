@@ -11,8 +11,9 @@ struct AccountLookStoreLinuxTests {
         failed += check("退出登录后页面读空，原账号数据仍在", testLogoutDoesNotErasePersistedAccountData)
         failed += check("注销只清理该账号", testDeleteAccountClearsOnlyThatAccount)
         failed += check("未登录不能写入", testSaveWithoutPhoneIsRejected)
+        failed += check("苹果账号和手机号账号隔离", testAppleAccountIDIsIsolatedFromPhoneAccounts)
         if failed == 0 {
-            print("全部通过：7 项")
+            print("全部通过：8 项")
         } else {
             print("失败 \(failed) 项")
             exit(1)
@@ -108,5 +109,18 @@ struct AccountLookStoreLinuxTests {
         let item = SavedTryOn(id: "try-a", title: "未登录", imageName: "look-01", cropX: 0.5, cropY: 0.2)
         return store.saveTryOn(phone: nil, item: item) == false
             && store.tryOns(phone: nil).isEmpty
+    }
+
+    static func testAppleAccountIDIsIsolatedFromPhoneAccounts() -> Bool {
+        let (defaults, store, suite) = makeStore()
+        defer { defaults.removePersistentDomain(forName: suite) }
+        store.saveTryOn(phone: "15167912098", item: SavedTryOn(id: "try-phone", title: "手机号账号", imageName: "look-01", cropX: 0.5, cropY: 0.2))
+        store.saveTryOn(phone: "apple-abc123", item: SavedTryOn(id: "try-apple", title: "苹果账号", imageName: "look-02", cropX: 0.5, cropY: 0.2))
+        let isolated = store.tryOns(phone: "15167912098").map(\.id) == ["try-phone"]
+            && store.tryOns(phone: "apple-abc123").map(\.id) == ["try-apple"]
+        store.clear(phone: "apple-abc123")
+        return isolated
+            && store.tryOns(phone: "apple-abc123").isEmpty
+            && store.tryOns(phone: "15167912098").map(\.id) == ["try-phone"]
     }
 }

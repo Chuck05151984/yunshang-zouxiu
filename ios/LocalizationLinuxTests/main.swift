@@ -12,8 +12,9 @@ struct LocalizationLinuxTests {
         failed += check("格式化文案与日期映射", testFormattedCopyAndDatePatterns)
         failed += check("中文模式不改写接口用原文", testChineseModeKeepsSourceCopy)
         failed += check("日期场次和剩余名额完整英文化", testBuddyCardCopyIsFullyEnglish)
+        failed += check("苹果登录文案中英文", testAppleSignInCopyIsLocalized)
         if failed == 0 {
-            print("全部通过：8 项")
+            print("全部通过：9 项")
         } else {
             print("失败 \(failed) 项")
             exit(1)
@@ -114,5 +115,13 @@ struct LocalizationLinuxTests {
             && !dateSession.contains("月")
             && !remain.contains("搭")
             && L10n.display("差 1 位搭子", language: .zhHans) == "差 1 位搭子"
+    }
+
+    static func testAppleSignInCopyIsLocalized() -> Bool {
+        L10n.display("通过 Apple 登录", language: .english) == "Sign in with Apple"
+            && L10n.display("通过 Apple 登录", language: .zhHans) == "通过 Apple 登录"
+            && L10n.display("暂时无法通过 Apple 登录", language: .english) == "Could not sign in with Apple."
+            && L10n.display("这个账号通过 Apple 登录，没有绑定手机号。", language: .english) == "This account uses Sign in with Apple and has no phone number."
+            && L10n.display("Apple 登录校验失败", language: .english) == "Apple sign-in verification failed."
     }
 }

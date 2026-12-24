@@ -62,13 +62,19 @@ actor TravelAPIClient {
     }
 
     func fetchMyOrders(phone: String) async throws -> [TravelBookingOrder] {
+        if phone.isEmpty {
+            return try await get("/api/orders/mine", as: [TravelBookingOrder].self)
+        }
         let encoded = phone.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? phone
         return try await get("/api/orders/mine?phone=\(encoded)", as: [TravelBookingOrder].self)
     }
 
     func fetchOrder(id: String, phone: String) async throws -> TravelBookingOrder {
-        let encodedPhone = phone.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? phone
         let encodedID = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        if phone.isEmpty {
+            return try await get("/api/orders/\(encodedID)", as: TravelBookingOrder.self)
+        }
+        let encodedPhone = phone.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? phone
         return try await get("/api/orders/\(encodedID)?phone=\(encodedPhone)", as: TravelBookingOrder.self)
     }
 
@@ -103,6 +109,27 @@ actor TravelAPIClient {
         try await post("/api/auth/sms/verify", body: SMSVerifyBody(phone: phone, code: code), as: SMSVerifyResult.self)
     }
 
+    func loginWithApple(identityToken: String, authorizationCode: String, nonce: String, fullName: String) async throws -> SMSVerifyResult {
+        try await post(
+            "/api/auth/apple",
+            body: AppleLoginBody(
+                identityToken: identityToken,
+                authorizationCode: authorizationCode,
+                nonce: nonce,
+                fullName: fullName
+            ),
+            as: SMSVerifyResult.self
+        )
+    }
+
+    func deleteAccount() async throws {
+        struct DeleteResult: Decodable {
+            let result: String
+            enum CodingKeys: String, CodingKey { case result = "注销结果" }
+        }
+        _ = try await post("/api/account/delete", body: [String: String](), as: DeleteResult.self)
+    }
+
     func fetchProfile() async throws -> GuestRemoteProfile {
         try await get("/api/profile", as: GuestRemoteProfile.self)
     }
@@ -124,7 +151,14 @@ actor TravelAPIClient {
         }
         let path = raw.hasPrefix("/") ? raw : "/\(raw)"
         components.path = path
-        components.queryItems = [URLQueryItem(name: "phone", value: phone)]
+        var items: [URLQueryItem] = []
+        if !phone.isEmpty {
+            items.append(URLQueryItem(name: "phone", value: phone))
+        }
+        if let token = GuestAuthToken.current, !token.isEmpty {
+            items.append(URLQueryItem(name: "session", value: token))
+        }
+        components.queryItems = items.isEmpty ? nil : items
         return components.url
     }
 
@@ -132,7 +166,11 @@ actor TravelAPIClient {
         guard let url = await mediaURL(for: item, phone: phone) else {
             throw TravelAPIError.unavailable
         }
-        let (data, response) = try await session.data(from: url)
+        var request = URLRequest(url: url)
+        if let token = GuestAuthToken.current, !token.isEmpty {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), !data.isEmpty else {
             throw TravelAPIError.unavailable
         }

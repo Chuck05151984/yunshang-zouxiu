@@ -88,7 +88,7 @@ func TestMigrateExistingDatabaseKeepsRows(t *testing.T) {
 			t.Fatalf("套餐表缺少列 %s: %v", col, err)
 		}
 	}
-	for _, table := range []string{"booking_orders", "delivery_items", "buddy_groups", "buddy_group_members", "sms_verification_codes", "user_sessions", "guest_profiles"} {
+	for _, table := range []string{"booking_orders", "delivery_items", "buddy_groups", "buddy_group_members", "sms_verification_codes", "user_sessions", "guest_profiles", "guest_accounts"} {
 		ok, err := TableExists(db, table)
 		if err != nil || !ok {
 			t.Fatalf("缺少表 %s: %v", table, err)
@@ -97,6 +97,14 @@ func TestMigrateExistingDatabaseKeepsRows(t *testing.T) {
 	ok, err := HasColumn(db, "booking_orders", "buddy_group_id")
 	if err != nil || !ok {
 		t.Fatalf("预约表缺少列 buddy_group_id: %v", err)
+	}
+	ok, err = HasColumn(db, "booking_orders", "guest_account_id")
+	if err != nil || !ok {
+		t.Fatalf("预约表缺少列 guest_account_id: %v", err)
+	}
+	ok, err = HasColumn(db, "user_sessions", "account_id")
+	if err != nil || !ok {
+		t.Fatalf("登录会话表缺少列 account_id: %v", err)
 	}
 
 	again, err := Open(path)

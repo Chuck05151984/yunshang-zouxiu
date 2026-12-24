@@ -232,7 +232,7 @@ func (a *serverApp) markDeliveredPage(c *gin.Context) {
 }
 
 func (a *serverApp) adminDeliveryFile(c *gin.Context) {
-	path, _, _, err := deliveryFilePath(c.Request.Context(), a.db, a.storage, c.Param("id"))
+	path, _, _, _, err := deliveryFilePath(c.Request.Context(), a.db, a.storage, c.Param("id"))
 	if err != nil {
 		writeAPIError(c, err)
 		return

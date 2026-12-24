@@ -115,6 +115,9 @@ func TestProfileGetAndUpdate(t *testing.T) {
 	if _, err := db.Exec(`DELETE FROM guest_profiles WHERE phone = '13800138000'`); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := db.Exec(`DELETE FROM guest_accounts WHERE id = '13800138000'`); err != nil {
+		t.Fatal(err)
+	}
 	repair := httptest.NewRequest(http.MethodGet, "/api/profile", nil)
 	repair.Header.Set("Authorization", "Bearer "+token)
 	repairRec := httptest.NewRecorder()

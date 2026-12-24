@@ -19,17 +19,31 @@ enum GuestLoginError: Error {
     case unavailable
 }
 
-/// 登录成功后交给 App 的凭证。会话令牌、手机号和昵称会写入钥匙串。
+/// 登录成功后交给 App 的凭证。会话令牌、账号编号、手机号和昵称会写入钥匙串。
+/// 苹果登录的账号可以没有手机号，账号编号不依赖手机号。
 struct GuestLogin: Equatable {
+    let accountID: String
     let phoneDigits: String
     let token: String
     let nickname: String
     let maskedPhone: String
 
-    init(phoneDigits: String, token: String, nickname: String? = nil, maskedPhone: String? = nil) {
+    init(
+        phoneDigits: String,
+        token: String,
+        nickname: String? = nil,
+        maskedPhone: String? = nil,
+        accountID: String? = nil
+    ) {
+        let resolvedAccount = {
+            let given = (accountID ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return given.isEmpty ? phoneDigits : given
+        }()
+        self.accountID = resolvedAccount
         self.phoneDigits = phoneDigits
         self.token = token
-        self.nickname = GuestProfileIdentity.resolvedNickname(phone: phoneDigits, serverNickname: nickname ?? "")
+        let nicknameSeed = phoneDigits.isEmpty ? resolvedAccount : phoneDigits
+        self.nickname = GuestProfileIdentity.resolvedNickname(phone: nicknameSeed, serverNickname: nickname ?? "")
         self.maskedPhone = GuestProfileIdentity.resolvedMaskedPhone(phone: phoneDigits, serverMasked: maskedPhone ?? "")
     }
 }
@@ -87,6 +101,9 @@ protocol GuestDataAccessing {
 
     /// 客人登录。手机号加验证码。成功时返回登录凭证。
     func login(phoneDigits: String, code: String) async throws -> GuestLogin
+
+    /// 通过 Apple 登录。成功时返回与短信登录同样的登录态。
+    func loginWithApple(identityToken: String, authorizationCode: String, nonce: String, fullName: String) async throws -> GuestLogin
 
     /// 获取我的订单。按约定要登录后才能看自己的订单。
     /// 打开这一页之前，调用方已经确认登录。
@@ -261,7 +278,8 @@ struct SampleGuestDataAccess: GuestDataAccessing {
                 phoneDigits: phone,
                 token: token,
                 nickname: result.nickname,
-                maskedPhone: result.maskedPhone
+                maskedPhone: result.maskedPhone,
+                accountID: result.accountID
             )
         } catch let TravelAPIError.hint(hint) {
             if phoneDigits == BuddyReviewAccount.phone, entered == BuddyReviewAccount.code {
@@ -279,6 +297,36 @@ struct SampleGuestDataAccess: GuestDataAccessing {
         }
     }
 
+    func loginWithApple(identityToken: String, authorizationCode: String, nonce: String, fullName: String) async throws -> GuestLogin {
+        do {
+            let result = try await TravelAPIClient.shared.loginWithApple(
+                identityToken: identityToken,
+                authorizationCode: authorizationCode,
+                nonce: nonce,
+                fullName: fullName
+            )
+            let token = result.token
+            guard !token.isEmpty else {
+                throw GuestLoginError.unavailable
+            }
+            let accountID = result.accountID.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !accountID.isEmpty else {
+                throw GuestLoginError.unavailable
+            }
+            return GuestLogin(
+                phoneDigits: result.phone,
+                token: token,
+                nickname: result.nickname,
+                maskedPhone: result.maskedPhone,
+                accountID: accountID
+            )
+        } catch let TravelAPIError.hint(hint) {
+            throw GuestLoginError.hint(hint)
+        } catch {
+            throw GuestLoginError.unavailable
+        }
+    }
+
     func fetchMyOrders() async throws -> [GuestOrder] {
         SubmittedReservationOrders.shared.prefixed(onto: SampleData.myOrders)
     }
@@ -287,9 +335,11 @@ struct SampleGuestDataAccess: GuestDataAccessing {
         if let token = GuestAuthToken.current, !token.isEmpty {
             do {
                 let remote = try await TravelAPIClient.shared.fetchProfile()
-                let phone = remote.phone.isEmpty ? (GuestSessionStore.load()?.phoneDigits ?? "") : remote.phone
+                let stored = GuestSessionStore.load()
+                let phone = remote.phone.isEmpty ? (stored?.phoneDigits ?? "") : remote.phone
+                let account = remote.accountID.isEmpty ? (stored?.accountID ?? phone) : remote.accountID
                 return GuestProfile(
-                    nickname: GuestProfileIdentity.resolvedNickname(phone: phone, serverNickname: remote.nickname),
+                    nickname: GuestProfileIdentity.resolvedNickname(phone: phone.isEmpty ? account : phone, serverNickname: remote.nickname),
                     maskedPhone: GuestProfileIdentity.resolvedMaskedPhone(phone: phone, serverMasked: remote.maskedPhone)
                 )
             } catch {
@@ -306,35 +356,35 @@ struct SampleGuestDataAccess: GuestDataAccessing {
     }
 
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks {
-        AccountLookStore.shared.looks(phone: GuestSessionStore.load()?.phoneDigits)
+        AccountLookStore.shared.looks(phone: GuestSessionStore.load()?.accountID)
     }
 
     func fetchSavedTryOns() async throws -> [SavedTryOn] {
-        AccountLookStore.shared.tryOns(phone: GuestSessionStore.load()?.phoneDigits)
+        AccountLookStore.shared.tryOns(phone: GuestSessionStore.load()?.accountID)
     }
 
     func fetchSavedRunways() async throws -> [SavedRunway] {
-        AccountLookStore.shared.runways(phone: GuestSessionStore.load()?.phoneDigits)
+        AccountLookStore.shared.runways(phone: GuestSessionStore.load()?.accountID)
     }
 
     func saveTryOn(_ item: SavedTryOn) async throws {
-        guard AccountLookStore.shared.saveTryOn(phone: GuestSessionStore.load()?.phoneDigits, item: item) else {
+        guard AccountLookStore.shared.saveTryOn(phone: GuestSessionStore.load()?.accountID, item: item) else {
             throw GuestDataError.notLoggedIn
         }
     }
 
     func saveRunway(_ item: SavedRunway) async throws {
-        guard AccountLookStore.shared.saveRunway(phone: GuestSessionStore.load()?.phoneDigits, item: item) else {
+        guard AccountLookStore.shared.saveRunway(phone: GuestSessionStore.load()?.accountID, item: item) else {
             throw GuestDataError.notLoggedIn
         }
     }
 
     func deleteSavedTryOn(id: String) async throws {
-        _ = AccountLookStore.shared.deleteTryOn(phone: GuestSessionStore.load()?.phoneDigits, id: id)
+        _ = AccountLookStore.shared.deleteTryOn(phone: GuestSessionStore.load()?.accountID, id: id)
     }
 
     func deleteSavedRunway(id: String) async throws {
-        _ = AccountLookStore.shared.deleteRunway(phone: GuestSessionStore.load()?.phoneDigits, id: id)
+        _ = AccountLookStore.shared.deleteRunway(phone: GuestSessionStore.load()?.accountID, id: id)
     }
 
     func fetchMembershipCenter() async throws -> MembershipCenter {

@@ -38,6 +38,9 @@ func (a *serverApp) apiCreateBuddyGroup(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"提示": "请用 JSON 提交拼拍信息"})
 		return
 	}
+	if acc, ok := a.optionalGuest(c); ok {
+		in.AccountID = acc.ID
+	}
 	detail, order, err := createBuddyGroup(c.Request.Context(), a.db, in)
 	if err != nil {
 		writeAPIError(c, err)
@@ -51,6 +54,9 @@ func (a *serverApp) apiJoinBuddyGroup(c *gin.Context) {
 	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"提示": "请用 JSON 提交加入信息"})
 		return
+	}
+	if acc, ok := a.optionalGuest(c); ok {
+		in.AccountID = acc.ID
 	}
 	detail, order, err := joinBuddyGroup(c.Request.Context(), a.db, c.Param("id"), in)
 	if err != nil {
@@ -66,7 +72,10 @@ func (a *serverApp) apiLeaveBuddyGroup(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"提示": "请用 JSON 提交退出信息"})
 		return
 	}
-	detail, err := leaveBuddyGroup(c.Request.Context(), a.db, c.Param("id"), in.Phone)
+	if acc, ok := a.optionalGuest(c); ok {
+		in.AccountID = acc.ID
+	}
+	detail, err := leaveBuddyGroup(c.Request.Context(), a.db, c.Param("id"), in.Phone, in.AccountID)
 	if err != nil {
 		writeAPIError(c, err)
 		return

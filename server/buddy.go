@@ -44,6 +44,7 @@ type sqlQuerier interface {
 
 type buddyCreateInput struct {
 	Phone        string   `json:"手机号"`
+	AccountID    string   `json:"-"`
 	Name         string   `json:"姓名"`
 	LookNumber   string   `json:"造型编号"`
 	ShootDate    string   `json:"拍摄日期"`
@@ -62,6 +63,7 @@ type buddyCreateInput struct {
 
 type buddyJoinInput struct {
 	Phone        string   `json:"手机号"`
+	AccountID    string   `json:"-"`
 	Name         string   `json:"姓名"`
 	ServiceMode  string   `json:"服务方式"`
 	HotelName    string   `json:"酒店名称"`
@@ -73,7 +75,8 @@ type buddyJoinInput struct {
 }
 
 type buddyLeaveInput struct {
-	Phone string `json:"手机号"`
+	Phone     string `json:"手机号"`
+	AccountID string `json:"-"`
 }
 
 type buddyFilter struct {
@@ -592,12 +595,13 @@ func insertBuddyOrder(ctx context.Context, q sqlQuerier, in orderCreateInput, lo
 	}
 	now := time.Now().UTC().Format("2006-01-02T15:04:05.000000000Z")
 	meet, depart, shoot, ret := defaultTimeline(in.Session)
+	accountID := resolveAccountID(in.AccountID, in.Phone)
 	_, err = q.ExecContext(ctx, insertOrderSQL,
 		id, orderNo, in.Phone, in.Name, in.LookNumber, nil, string(lookJSON), string(pkgJSON),
 		in.BookingMode, in.ShootDate, in.Session, in.ScenicSpot, in.ServiceMode, in.HotelName, in.HotelRoom,
 		in.HeightCM, in.WeightKG, in.ClothingSize, basePrice, string(addonsJSON), addonsTotal, basePrice+addonsTotal,
 		deliver, statusPending, defaultStudioHubName, defaultStudioHubAddress, "", "", "景区接驳车往返妆造工作室与拍摄景点",
-		meet, depart, shoot, ret, groupID, now, now,
+		meet, depart, shoot, ret, groupID, accountID, now, now,
 	)
 	return id, err
 }
@@ -624,6 +628,7 @@ func createBuddyGroup(ctx context.Context, db *sql.DB, in buddyCreateInput) (bud
 		Phone: in.Phone, Name: in.Name, LookNumber: in.LookNumber, ShootDate: in.ShootDate, Session: in.Session,
 		ScenicSpot: in.ScenicSpot, ServiceMode: in.ServiceMode, HotelName: in.HotelName, HotelRoom: in.HotelRoom,
 		HeightCM: in.HeightCM, WeightKG: in.WeightKG, ClothingSize: in.ClothingSize, AddOnIDs: in.AddOnIDs,
+		AccountID: in.AccountID,
 	}
 	cleaned, look, lines, addonsTotal, deliver, err := prepareBuddyOrder(ctx, tx, orderIn, bookingModeBuddyInit, 0)
 	if err != nil {
@@ -641,14 +646,15 @@ func createBuddyGroup(ctx context.Context, db *sql.DB, in buddyCreateInput) (bud
 	now := time.Now().UTC().Format("2006-01-02T15:04:05.000000000Z")
 	meet, _, _, _ := defaultTimeline(cleaned.Session)
 	display := maskDisplayName(cleaned.Name)
+	accountID := resolveAccountID(cleaned.AccountID, cleaned.Phone)
 	_, err = tx.ExecContext(ctx, `INSERT INTO buddy_groups (
 		id, group_no, initiator_name, initiator_display_name, initiator_phone, look_number, look_name,
 		scenic_spot, shoot_date, session, target_size, current_size, buddy_price_yuan, solo_price_yuan, savings_yuan,
-		requirements, status, studio_hub_name, studio_hub_address, meet_time, photographer, shuttle_note, created_at, updated_at
-	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		requirements, status, studio_hub_name, studio_hub_address, meet_time, photographer, shuttle_note, initiator_account_id, created_at, updated_at
+	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		groupID, groupNo, cleaned.Name, display, cleaned.Phone, look.Number, look.Name,
 		cleaned.ScenicSpot, cleaned.ShootDate, cleaned.Session, target, 1, perPerson, solo, savings,
-		req, buddyStatusRecruiting, defaultStudioHubName, defaultStudioHubAddress, meet, "", "景区接驳车往返妆造工作室与拍摄景点", now, now,
+		req, buddyStatusRecruiting, defaultStudioHubName, defaultStudioHubAddress, meet, "", "景区接驳车往返妆造工作室与拍摄景点", accountID, now, now,
 	)
 	if err != nil {
 		return buddyGroupDetail{}, bookingOrder{}, err
@@ -662,9 +668,9 @@ func createBuddyGroup(ctx context.Context, db *sql.DB, in buddyCreateInput) (bud
 		return buddyGroupDetail{}, bookingOrder{}, err
 	}
 	_, err = tx.ExecContext(ctx, `INSERT INTO buddy_group_members (
-		id, group_id, order_id, role, guest_name, display_name, guest_phone, status, joined_at
-	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		memberID, groupID, orderID, buddyRoleInitiator, cleaned.Name, display, cleaned.Phone, buddyMemberJoined, now,
+		id, group_id, order_id, role, guest_name, display_name, guest_phone, status, joined_at, guest_account_id
+	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		memberID, groupID, orderID, buddyRoleInitiator, cleaned.Name, display, cleaned.Phone, buddyMemberJoined, now, accountID,
 	)
 	if err != nil {
 		return buddyGroupDetail{}, bookingOrder{}, err
@@ -701,9 +707,10 @@ func joinBuddyGroup(ctx context.Context, db *sql.DB, groupID string, in buddyJoi
 	if !phonePattern.MatchString(phone) {
 		return buddyGroupDetail{}, bookingOrder{}, errHint(http.StatusBadRequest, "请填写正确的手机号")
 	}
+	accountID := resolveAccountID(in.AccountID, phone)
 	var existing int
-	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM buddy_group_members WHERE group_id = ? AND guest_phone = ? AND status = ?`,
-		rec.ID, phone, buddyMemberJoined).Scan(&existing); err != nil {
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM buddy_group_members WHERE group_id = ? AND status = ? AND (guest_account_id = ? OR ((guest_account_id = '' OR guest_account_id = guest_phone) AND guest_phone = ?))`,
+		rec.ID, buddyMemberJoined, accountID, phone).Scan(&existing); err != nil {
 		return buddyGroupDetail{}, bookingOrder{}, err
 	}
 	if existing > 0 {
@@ -713,6 +720,7 @@ func joinBuddyGroup(ctx context.Context, db *sql.DB, groupID string, in buddyJoi
 		Phone: in.Phone, Name: in.Name, LookNumber: rec.LookNumber, ShootDate: rec.ShootDate, Session: rec.Session,
 		ScenicSpot: rec.ScenicSpot, ServiceMode: in.ServiceMode, HotelName: in.HotelName, HotelRoom: in.HotelRoom,
 		HeightCM: in.HeightCM, WeightKG: in.WeightKG, ClothingSize: in.ClothingSize, AddOnIDs: in.AddOnIDs,
+		AccountID: accountID,
 	}
 	cleaned, look, lines, addonsTotal, deliver, err := prepareBuddyOrder(ctx, tx, orderIn, bookingModeBuddyJoin, rec.BuddyPrice)
 	if err != nil {
@@ -729,9 +737,9 @@ func joinBuddyGroup(ctx context.Context, db *sql.DB, groupID string, in buddyJoi
 	now := time.Now().UTC().Format("2006-01-02T15:04:05.000000000Z")
 	display := maskDisplayName(cleaned.Name)
 	_, err = tx.ExecContext(ctx, `INSERT INTO buddy_group_members (
-		id, group_id, order_id, role, guest_name, display_name, guest_phone, status, joined_at
-	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		memberID, rec.ID, orderID, buddyRoleMember, cleaned.Name, display, cleaned.Phone, buddyMemberJoined, now,
+		id, group_id, order_id, role, guest_name, display_name, guest_phone, status, joined_at, guest_account_id
+	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		memberID, rec.ID, orderID, buddyRoleMember, cleaned.Name, display, cleaned.Phone, buddyMemberJoined, now, accountID,
 	)
 	if err != nil {
 		return buddyGroupDetail{}, bookingOrder{}, err
@@ -757,9 +765,13 @@ func joinBuddyGroup(ctx context.Context, db *sql.DB, groupID string, in buddyJoi
 	return detail, order, err
 }
 
-func leaveBuddyGroup(ctx context.Context, db *sql.DB, groupID, phone string) (buddyGroupDetail, error) {
+func leaveBuddyGroup(ctx context.Context, db *sql.DB, groupID, phone, accountID string) (buddyGroupDetail, error) {
 	phone = strings.TrimSpace(phone)
-	if !phonePattern.MatchString(phone) {
+	accountID = resolveAccountID(accountID, phone)
+	if accountID == "" && !phonePattern.MatchString(phone) {
+		return buddyGroupDetail{}, errHint(http.StatusBadRequest, "请填写正确的手机号")
+	}
+	if phone != "" && !phonePattern.MatchString(phone) && accountID == phone {
 		return buddyGroupDetail{}, errHint(http.StatusBadRequest, "请填写正确的手机号")
 	}
 	tx, err := db.BeginTx(ctx, nil)
@@ -777,7 +789,8 @@ func leaveBuddyGroup(ctx context.Context, db *sql.DB, groupID, phone string) (bu
 	}
 	var memberID, orderID, role string
 	err = tx.QueryRowContext(ctx, `SELECT id, order_id, role FROM buddy_group_members
-		WHERE group_id = ? AND guest_phone = ? AND status = ?`, rec.ID, phone, buddyMemberJoined).
+		WHERE group_id = ? AND status = ? AND (guest_account_id = ? OR ((guest_account_id = '' OR guest_account_id = guest_phone) AND guest_phone = ?))`,
+		rec.ID, buddyMemberJoined, accountID, phone).
 		Scan(&memberID, &orderID, &role)
 	if errors.Is(err, sql.ErrNoRows) {
 		return buddyGroupDetail{}, errHint(http.StatusBadRequest, "这个手机号不在该拼拍团中")

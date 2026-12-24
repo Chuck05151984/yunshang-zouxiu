@@ -68,6 +68,9 @@
 		A1B20000000000000000007E /* ReservationCartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationCartView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000066 /* GuestSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestSession.swift; sourceTree = "<group>"; };
 		A1B200000000000000000068 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000D4 /* AppleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignIn.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000D5 /* YunshangZouxiu.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YunshangZouxiu.entitlements; sourceTree = "<group>"; };
+		A1B2000000000000000000D6 /* AppleSignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInTests.swift; sourceTree = "<group>"; };
 		A1B20000000000000000006A /* RunwayVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayVideoView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000006C /* Ceremony.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ceremony.swift; sourceTree = "<group>"; };
 		A1B20000000000000000006E /* CeremonyZoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CeremonyZoneView.swift; sourceTree = "<group>"; };
@@ -140,6 +143,8 @@
 		A1B20000000000000000007F /* ReservationCartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000007E /* ReservationCartView.swift */; };
 		A1B200000000000000000067 /* GuestSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000066 /* GuestSession.swift */; };
 		A1B200000000000000000069 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000068 /* LoginView.swift */; };
+		A1B2000000000000000000D7 /* AppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000D4 /* AppleSignIn.swift */; };
+		A1B2000000000000000000D8 /* AppleSignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000D6 /* AppleSignInTests.swift */; };
 		A1B20000000000000000006B /* RunwayVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006A /* RunwayVideoView.swift */; };
 		A1B20000000000000000006D /* Ceremony.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006C /* Ceremony.swift */; };
 		A1B20000000000000000006F /* CeremonyZoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006E /* CeremonyZoneView.swift */; };
@@ -314,6 +319,7 @@
 				A1B200000000000000000066 /* GuestSession.swift */,
 				A1B2000000000000000000A0 /* GuestSessionStore.swift */,
 				A1B200000000000000000068 /* LoginView.swift */,
+				A1B2000000000000000000D4 /* AppleSignIn.swift */,
 			);
 			path = Auth;
 			sourceTree = "<group>";
@@ -338,6 +344,7 @@
 				A1B20000000000000000002B /* Membership */,
 				A1B200000000000000000025 /* Profile */,
 				A1B200000000000000000010 /* Assets.xcassets */,
+				A1B2000000000000000000D5 /* YunshangZouxiu.entitlements */,
 				A1B2000000000000000000CF /* InfoPlist.strings */,
 			);
 			path = YunshangZouxiu;
@@ -369,6 +376,7 @@
 			children = (
 				A1B2000000000000000000B0 /* AccountLookStoreTests.swift */,
 				A1B2000000000000000000CA /* LocalizationTests.swift */,
+				A1B2000000000000000000D6 /* AppleSignInTests.swift */,
 			);
 			path = YunshangZouxiuTests;
 			sourceTree = "<group>";
@@ -379,6 +387,7 @@
 			files = (
 				A1B2000000000000000000B1 /* AccountLookStoreTests.swift in Sources */,
 				A1B2000000000000000000CB /* LocalizationTests.swift in Sources */,
+				A1B2000000000000000000D8 /* AppleSignInTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -536,6 +545,7 @@
 				A1B20000000000000000007F /* ReservationCartView.swift in Sources */,
 				A1B200000000000000000067 /* GuestSession.swift in Sources */,
 				A1B200000000000000000069 /* LoginView.swift in Sources */,
+				A1B2000000000000000000D7 /* AppleSignIn.swift in Sources */,
 				A1B20000000000000000006B /* RunwayVideoView.swift in Sources */,
 				A1B200000000000000000083 /* MyRunwayView.swift in Sources */,
 				A1B20000000000000000006D /* Ceremony.swift in Sources */,
@@ -605,6 +615,11 @@
 				TargetAttributes = {
 					A1B200000000000000000005 = {
 						CreatedOnToolsVersion = 16.0;
+						SystemCapabilities = {
+							com.apple.SignInWithApple = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
@@ -668,6 +683,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_ENTITLEMENTS = YunshangZouxiu/YunshangZouxiu.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
 				CURRENT_PROJECT_VERSION = 1;
@@ -696,6 +712,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO;
+				CODE_SIGN_ENTITLEMENTS = YunshangZouxiu/YunshangZouxiu.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
 				CURRENT_PROJECT_VERSION = 1;

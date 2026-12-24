@@ -86,12 +86,12 @@ func insertSampleBuddyGroup(db *sql.DB, sample sampleBuddyGroup) error {
 	_, err = tx.Exec(`INSERT INTO buddy_groups (
 		id, group_no, initiator_name, initiator_display_name, initiator_phone, look_number, look_name,
 		scenic_spot, shoot_date, session, target_size, current_size, buddy_price_yuan, solo_price_yuan, savings_yuan,
-		requirements, status, studio_hub_name, studio_hub_address, meet_time, photographer, shuttle_note, created_at, updated_at
-	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		requirements, status, studio_hub_name, studio_hub_address, meet_time, photographer, shuttle_note, initiator_account_id, created_at, updated_at
+	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		sample.ID, sample.GroupNo, sample.Name, display, sample.Phone, look.Number, look.Name,
 		sample.Spot, sample.Date, sample.Session, sample.Target, current, perPerson, solo, savings,
 		sample.Requirements, status, defaultStudioHubName, defaultStudioHubAddress, meet, "",
-		"景区接驳车往返妆造工作室与拍摄景点", now, now,
+		"景区接驳车往返妆造工作室与拍摄景点", sample.Phone, now, now,
 	)
 	if err != nil {
 		return err
@@ -110,9 +110,9 @@ func insertSampleBuddyGroup(db *sql.DB, sample sampleBuddyGroup) error {
 		return err
 	}
 	if _, err := tx.Exec(`INSERT INTO buddy_group_members (
-		id, group_id, order_id, role, guest_name, display_name, guest_phone, status, joined_at
-	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		sample.ID+"-init", sample.ID, orderID, buddyRoleInitiator, sample.Name, display, sample.Phone, buddyMemberJoined, now,
+		id, group_id, order_id, role, guest_name, display_name, guest_phone, status, joined_at, guest_account_id
+	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		sample.ID+"-init", sample.ID, orderID, buddyRoleInitiator, sample.Name, display, sample.Phone, buddyMemberJoined, now, sample.Phone,
 	); err != nil {
 		return err
 	}
@@ -131,10 +131,10 @@ func insertSampleBuddyGroup(db *sql.DB, sample sampleBuddyGroup) error {
 			return err
 		}
 		if _, err := tx.Exec(`INSERT INTO buddy_group_members (
-			id, group_id, order_id, role, guest_name, display_name, guest_phone, status, joined_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, group_id, order_id, role, guest_name, display_name, guest_phone, status, joined_at, guest_account_id
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			fmt.Sprintf("%s-join-%d", sample.ID, i+1), sample.ID, joinOrderID, buddyRoleMember,
-			joiner.Name, maskDisplayName(joiner.Name), joiner.Phone, buddyMemberJoined, now,
+			joiner.Name, maskDisplayName(joiner.Name), joiner.Phone, buddyMemberJoined, now, joiner.Phone,
 		); err != nil {
 			return err
 		}

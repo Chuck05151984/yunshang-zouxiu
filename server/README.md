@@ -190,6 +190,8 @@ curl -H 'Content-Type: application/json' -d '{
 | 校验验证码 | POST | `/api/auth/sms/verify` | 5 分钟内有效、单次消费、最多尝试 5 次。成功后返回登录会话、手机号、脱敏手机号、昵称和是否新用户。首次登录会自动建号 |
 | 读取个人资料 | GET | `/api/profile` | 需带 `Authorization: Bearer <登录会话>` 或请求头 `登录会话`。未登录返回 401 和「请先登录」 |
 | 更新昵称 | PUT | `/api/profile` | JSON：`昵称`。去掉首尾空白后须为 1 到 20 个字 |
+| 苹果登录 | POST | `/api/auth/apple` | JSON：`身份令牌`、`随机数`，可选 `授权码`、`名字`。校验签名、issuer、audience、过期时间和 nonce。首次登录自动建号，再次登录回到同一账号。成功后返回与短信登录相同的登录态，并带 `账号编号`。苹果账号可以没有手机号 |
+| 注销账号 | POST | `/api/account/delete` | 需登录。删除该账号的会话和资料。苹果账号在配置了撤销密钥时，会向苹果撤销授权 |
 
 苹果审核演示账号始终可用：手机号 `13800138000`，验证码 `123456`。这个组合不依赖真实短信。该账号首次建号的默认昵称是「林晚」。其他手机号首次建号的默认昵称是「云裳客」加手机号后四位，例如 `17557280909` 对应「云裳客0909」。
 
@@ -211,6 +213,20 @@ curl -H 'Content-Type: application/json' -d '{
 `ALIYUN_SMS_ACCESS_KEY_ID`、`ALIYUN_SMS_ACCESS_KEY_SECRET`、`ALIYUN_SMS_SIGN_NAME`、`ALIYUN_SMS_TEMPLATE_CODE` 都设置后才会真实发送。未配置时进入安全测试模式：默认不返回验证码。只有显式设置 `SMS_DEV_ECHO=1` 时，发送接口才会在「测试提示」里给出验证码，方便本机调试。正式服务器不要设置 `SMS_DEV_ECHO`。
 
 上线时请在 `/etc/yunshang-zouxiu/admin.env` 补齐上述阿里云变量。密钥不要写进仓库、拉取请求或这份说明。
+
+苹果登录校验身份令牌时，audience 默认是 Bundle ID `live.yunshang.zouxiu`，可用 `YUNSHANG_APPLE_BUNDLE_ID` 或 `YUNSHANG_APPLE_CLIENT_ID` 覆盖。登录本身不需要苹果后台私钥。
+
+注销苹果账号时，如果要按苹果要求撤销授权，从环境变量读取，不要把密钥写进仓库：
+
+| 变量 | 作用 |
+|---|---|
+| `YUNSHANG_APPLE_TEAM_ID` | Apple Developer Team ID |
+| `YUNSHANG_APPLE_KEY_ID` | Sign in with Apple 私钥的 Key ID |
+| `YUNSHANG_APPLE_PRIVATE_KEY` | `.p8` 私钥全文。换行可写成 `\n` |
+| `YUNSHANG_APPLE_CLIENT_ID` | 一般等于 Bundle ID `live.yunshang.zouxiu` |
+| `YUNSHANG_APPLE_BUNDLE_ID` | 校验 identity token 的 audience。不设时与 Client ID 或默认 Bundle ID 相同 |
+
+这几项都配齐后，服务端会用授权码换 refresh token，并在注销时调用苹果的撤销接口。未配置时，苹果登录和本服务内的注销仍然可用，只是不会向苹果撤销授权。
 
 提交预约示例：
 
@@ -478,6 +494,7 @@ PY
 | `sms_verification_codes` | 短信验证码哈希、过期时间和尝试次数 |
 | `user_sessions` | 客人登录会话 |
 | `guest_profiles` | 客人昵称。手机号是主键 |
+| `guest_accounts` | 不依赖手机号的客人账号。已有手机号账号的编号仍等于手机号 |
 
 数据库列用英文。和规范里的中文叫法对应如下。
 

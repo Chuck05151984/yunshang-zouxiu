@@ -29,6 +29,11 @@ final class GuestSession {
         login?.phoneDigits ?? ""
     }
 
+    /// 按账号隔离本地资料时用的编号。手机号账号仍等于手机号。
+    var accountID: String {
+        login?.accountID ?? ""
+    }
+
     var maskedPhone: String {
         login?.maskedPhone ?? ""
     }
@@ -46,7 +51,8 @@ final class GuestSession {
             phoneDigits: phone,
             token: current.token,
             nickname: nickname,
-            maskedPhone: maskedPhone
+            maskedPhone: maskedPhone,
+            accountID: current.accountID
         )
         login = updated
         GuestSessionStore.save(updated)
@@ -66,9 +72,9 @@ final class GuestSession {
     /// 确认注销。清掉登录凭证，并记下这次已经注销。
     /// 昵称、地址、会员、已提交的预约和预约单由「我的」一起清。
     func deleteAccount() {
-        if let phone = login?.phoneDigits {
-            BuddyMembershipStore.clear(phone: phone)
-            AccountLookStore.shared.clear(phone: phone)
+        if let account = login?.accountID, !account.isEmpty {
+            BuddyMembershipStore.clear(phone: account)
+            AccountLookStore.shared.clear(phone: account)
         }
         login = nil
         didDeleteAccount = true

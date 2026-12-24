@@ -475,7 +475,8 @@ struct BuddyCreateView: View {
 
     private func fillLoggedInPhone() {
         if phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           let digits = session.login?.phoneDigits {
+           let digits = session.login?.phoneDigits,
+           MainlandMobile.isValid(digits) {
             phone = digits
         }
         if guestName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -535,7 +536,7 @@ struct BuddyCreateView: View {
             let result = try await TravelAPIClient.shared.createBuddyGroup(body)
             created = result.group
             createdOrderNo = result.order?.orderNo
-            BuddyMembershipStore.markJoined(groupID: result.group.id, phone: digits)
+            BuddyMembershipStore.markJoined(groupID: result.group.id, phone: session.accountID.isEmpty ? digits : session.accountID)
             notice = nil
         } catch let TravelAPIError.hint(hint) {
             notice = hint

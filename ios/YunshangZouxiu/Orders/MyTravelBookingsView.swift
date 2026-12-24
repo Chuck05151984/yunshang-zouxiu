@@ -176,13 +176,13 @@ struct MyTravelBookingsView: View {
     }
 
     private func load() async {
-        guard session.isLoggedIn, let phone = session.login?.phoneDigits else {
+        guard session.isLoggedIn else {
             orders = nil
             loadFailed = false
             return
         }
         do {
-            orders = try await TravelAPIClient.shared.fetchMyOrders(phone: phone)
+            orders = try await TravelAPIClient.shared.fetchMyOrders(phone: session.phoneDigits)
             loadFailed = false
         } catch {
             if orders == nil {

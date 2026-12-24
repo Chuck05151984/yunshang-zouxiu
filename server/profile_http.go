@@ -7,21 +7,33 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func (a *serverApp) requireGuest(c *gin.Context) (string, bool) {
-	phone, err := lookupGuestPhone(c.Request.Context(), a.db, guestTokenFrom(c), time.Now().UTC())
+func (a *serverApp) requireGuest(c *gin.Context) (guestAccount, bool) {
+	acc, err := lookupGuestAccount(c.Request.Context(), a.db, guestTokenFrom(c), time.Now().UTC())
 	if err != nil {
 		writeAPIError(c, err)
-		return "", false
+		return guestAccount{}, false
 	}
-	return phone, true
+	return acc, true
+}
+
+func (a *serverApp) optionalGuest(c *gin.Context) (guestAccount, bool) {
+	token := guestTokenFrom(c)
+	if token == "" {
+		return guestAccount{}, false
+	}
+	acc, err := lookupGuestAccount(c.Request.Context(), a.db, token, time.Now().UTC())
+	if err != nil {
+		return guestAccount{}, false
+	}
+	return acc, true
 }
 
 func (a *serverApp) apiGetProfile(c *gin.Context) {
-	phone, ok := a.requireGuest(c)
+	acc, ok := a.requireGuest(c)
 	if !ok {
 		return
 	}
-	profile, _, err := ensureGuestProfile(c.Request.Context(), a.db, phone, time.Now().UTC())
+	profile, err := ensureAccountProfile(c.Request.Context(), a.db, acc.ID, time.Now().UTC())
 	if err != nil {
 		writeAPIError(c, err)
 		return
@@ -30,7 +42,7 @@ func (a *serverApp) apiGetProfile(c *gin.Context) {
 }
 
 func (a *serverApp) apiUpdateProfile(c *gin.Context) {
-	phone, ok := a.requireGuest(c)
+	acc, ok := a.requireGuest(c)
 	if !ok {
 		return
 	}
@@ -39,7 +51,7 @@ func (a *serverApp) apiUpdateProfile(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"提示": "请用 JSON 提交昵称"})
 		return
 	}
-	profile, err := updateGuestNickname(c.Request.Context(), a.db, phone, in.Nickname, time.Now().UTC())
+	profile, err := updateAccountNickname(c.Request.Context(), a.db, acc.ID, in.Nickname, time.Now().UTC())
 	if err != nil {
 		writeAPIError(c, err)
 		return

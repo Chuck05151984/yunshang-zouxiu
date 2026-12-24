@@ -82,7 +82,7 @@ struct MyRunwayView: View {
         .task {
             await load()
         }
-        .onChange(of: session.phoneDigits) { _, _ in
+        .onChange(of: session.accountID) { _, _ in
             Task { await load() }
         }
         .onChange(of: session.isLoggedIn) { _, _ in

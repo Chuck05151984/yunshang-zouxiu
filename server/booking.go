@@ -131,6 +131,7 @@ type orderCreateInput struct {
 	WeightKG     int      `json:"体重公斤"`
 	ClothingSize string   `json:"服装尺码"`
 	AddOnIDs     []string `json:"已选加项"`
+	AccountID    string   `json:"-"`
 }
 
 type priceLine struct {
@@ -143,6 +144,7 @@ type bookingOrder struct {
 	ID                  string         `json:"编号"`
 	OrderNo             string         `json:"订单号"`
 	GuestPhone          string         `json:"手机号"`
+	GuestAccountID      string         `json:"-"`
 	GuestName           string         `json:"姓名"`
 	LookNumber          string         `json:"造型编号"`
 	PackageID           string         `json:"套餐编号"`
@@ -398,12 +400,13 @@ func createBookingOrder(ctx context.Context, db *sql.DB, in orderCreateInput) (b
 	if deliver == "" {
 		deliver = defaultDeliverables
 	}
+	accountID := resolveAccountID(cleaned.AccountID, cleaned.Phone)
 	_, err = db.ExecContext(ctx, insertOrderSQL,
 		id, orderNo, cleaned.Phone, cleaned.Name, cleaned.LookNumber, nullIfEmpty(cleaned.PackageID), string(lookJSON), string(pkgJSON),
 		cleaned.BookingMode, cleaned.ShootDate, cleaned.Session, cleaned.ScenicSpot, cleaned.ServiceMode, cleaned.HotelName, cleaned.HotelRoom,
 		cleaned.HeightCM, cleaned.WeightKG, cleaned.ClothingSize, base, string(addonsJSON), addonsTotal, base+addonsTotal,
 		deliver, statusPending, defaultStudioHubName, defaultStudioHubAddress, "", "", "景区接驳车往返妆造工作室与拍摄景点",
-		meet, depart, shoot, ret, "", now, now,
+		meet, depart, shoot, ret, "", accountID, now, now,
 	)
 	if err != nil {
 		return bookingOrder{}, err
@@ -567,7 +570,7 @@ func listOrdersByPhone(ctx context.Context, db *sql.DB, phone, mediaPrefix strin
 	if !phonePattern.MatchString(phone) {
 		return nil, errHint(http.StatusBadRequest, "请填写正确的手机号")
 	}
-	rows, err := db.QueryContext(ctx, orderSelect+` WHERE guest_phone = ? ORDER BY created_at DESC, id DESC`, phone)
+	rows, err := db.QueryContext(ctx, orderSelect+` WHERE guest_phone = ? AND (guest_account_id = '' OR guest_account_id = ?) ORDER BY created_at DESC, id DESC`, phone, phone)
 	if err != nil {
 		return nil, err
 	}
@@ -591,6 +594,41 @@ func listOrdersByPhone(ctx context.Context, db *sql.DB, phone, mediaPrefix strin
 		orders[i].Delivery = album
 	}
 	return orders, nil
+}
+
+func listOrdersForAccount(ctx context.Context, db *sql.DB, acc guestAccount, mediaPrefix string) ([]bookingOrder, error) {
+	rows, err := db.QueryContext(ctx, orderSelect+` WHERE guest_account_id = ? OR (guest_account_id = '' AND guest_phone = ? AND ? != '') ORDER BY created_at DESC, id DESC`,
+		acc.ID, acc.Phone, acc.Phone)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	orders := make([]bookingOrder, 0)
+	for rows.Next() {
+		order, err := scanOrder(rows)
+		if err != nil {
+			return nil, err
+		}
+		orders = append(orders, order)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	for i := range orders {
+		album, err := loadAlbum(ctx, db, orders[i].ID, mediaPrefix)
+		if err != nil {
+			return nil, err
+		}
+		orders[i].Delivery = album
+	}
+	return orders, nil
+}
+
+func orderBelongsToAccount(order bookingOrder, acc guestAccount) bool {
+	if order.GuestAccountID != "" {
+		return order.GuestAccountID == acc.ID
+	}
+	return acc.Phone != "" && order.GuestPhone == acc.Phone
 }
 
 func loadOrder(ctx context.Context, db *sql.DB, id, mediaPrefix string) (bookingOrder, error) {
@@ -618,15 +656,15 @@ const insertOrderSQL = `INSERT INTO booking_orders (
 		booking_mode, shoot_date, session, scenic_spot, service_mode, hotel_name, hotel_room_note,
 		height_cm, weight_kg, clothing_size, base_price_yuan, addons_json, addons_total_yuan, total_price_yuan,
 		deliverables_summary, status, studio_hub_name, studio_hub_address, partner_shop_note, stylist_note, shuttle_note,
-		meet_time, depart_time, shoot_time, return_time, buddy_group_id, created_at, updated_at
-	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+		meet_time, depart_time, shoot_time, return_time, buddy_group_id, guest_account_id, created_at, updated_at
+	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 const orderSelect = `SELECT id, order_no, guest_phone, guest_name, COALESCE(look_number, ''), COALESCE(package_id, ''),
 	look_snapshot, package_snapshot, booking_mode, shoot_date, session, scenic_spot, service_mode,
 	hotel_name, hotel_room_note, height_cm, weight_kg, clothing_size, base_price_yuan, addons_json,
 	addons_total_yuan, total_price_yuan, deliverables_summary, status, studio_hub_name, studio_hub_address,
 	partner_shop_note, stylist_note, shuttle_note, meet_time, depart_time, shoot_time, return_time,
-	COALESCE(buddy_group_id, ''), created_at, updated_at FROM booking_orders`
+	COALESCE(buddy_group_id, ''), COALESCE(guest_account_id, ''), created_at, updated_at FROM booking_orders`
 
 func scanOrder(row lookScanner) (bookingOrder, error) {
 	var order bookingOrder
@@ -637,7 +675,7 @@ func scanOrder(row lookScanner) (bookingOrder, error) {
 		&order.HotelName, &order.HotelRoomNote, &order.HeightCM, &order.WeightKG, &order.ClothingSize, &order.BasePrice, &addonsJSON,
 		&order.AddOnsTotal, &order.TotalPrice, &order.DeliverablesSummary, &order.Status, &order.StudioHubName, &order.StudioHubAddress,
 		&order.PartnerShopNote, &order.StylistNote, &order.ShuttleNote, &order.MeetTime, &order.DepartTime, &order.ShootTime, &order.ReturnTime,
-		&order.BuddyGroupID, &order.CreatedAt, &order.UpdatedAt,
+		&order.BuddyGroupID, &order.GuestAccountID, &order.CreatedAt, &order.UpdatedAt,
 	)
 	if err != nil {
 		return bookingOrder{}, err

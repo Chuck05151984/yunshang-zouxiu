@@ -56,6 +56,43 @@ func migrate(db *sql.DB) error {
 			return fmt.Errorf("建个人资料表: %w", err)
 		}
 	}
+	for _, stmt := range guestAccountSchema {
+		if _, err := db.Exec(stmt); err != nil {
+			return fmt.Errorf("建客人账号表: %w", err)
+		}
+	}
+	if err := addMissingColumns(db, "user_sessions", []columnDef{
+		{name: "account_id", decl: "TEXT NOT NULL DEFAULT ''"},
+	}); err != nil {
+		return err
+	}
+	if err := addMissingColumns(db, "booking_orders", []columnDef{
+		{name: "guest_account_id", decl: "TEXT NOT NULL DEFAULT ''"},
+	}); err != nil {
+		return err
+	}
+	if err := addMissingColumns(db, "buddy_groups", []columnDef{
+		{name: "initiator_account_id", decl: "TEXT NOT NULL DEFAULT ''"},
+	}); err != nil {
+		return err
+	}
+	if err := addMissingColumns(db, "buddy_group_members", []columnDef{
+		{name: "guest_account_id", decl: "TEXT NOT NULL DEFAULT ''"},
+	}); err != nil {
+		return err
+	}
+	if err := backfillGuestAccounts(db); err != nil {
+		return err
+	}
+	for _, stmt := range []string{
+		`CREATE INDEX IF NOT EXISTS booking_orders_account ON booking_orders (guest_account_id, created_at)`,
+		`CREATE INDEX IF NOT EXISTS buddy_group_members_account ON buddy_group_members (guest_account_id, group_id)`,
+		`CREATE INDEX IF NOT EXISTS user_sessions_account ON user_sessions (account_id, expires_at)`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			return fmt.Errorf("建账号索引: %w", err)
+		}
+	}
 	return nil
 }
 
@@ -144,6 +181,7 @@ var bookingSchema = []string{
 		shoot_time TEXT NOT NULL DEFAULT '',
 		return_time TEXT NOT NULL DEFAULT '',
 		buddy_group_id TEXT NOT NULL DEFAULT '',
+		guest_account_id TEXT NOT NULL DEFAULT '',
 		created_at TEXT NOT NULL,
 		updated_at TEXT NOT NULL
 	)`,
@@ -188,6 +226,7 @@ var buddySchema = []string{
 		meet_time TEXT NOT NULL DEFAULT '',
 		photographer TEXT NOT NULL DEFAULT '',
 		shuttle_note TEXT NOT NULL DEFAULT '',
+		initiator_account_id TEXT NOT NULL DEFAULT '',
 		created_at TEXT NOT NULL,
 		updated_at TEXT NOT NULL
 	)`,
@@ -201,7 +240,8 @@ var buddySchema = []string{
 		display_name TEXT NOT NULL,
 		guest_phone TEXT NOT NULL,
 		status TEXT NOT NULL DEFAULT '已加入',
-		joined_at TEXT NOT NULL
+		joined_at TEXT NOT NULL,
+		guest_account_id TEXT NOT NULL DEFAULT ''
 	)`,
 	`CREATE INDEX IF NOT EXISTS buddy_group_members_group ON buddy_group_members (group_id, status, joined_at)`,
 	`CREATE INDEX IF NOT EXISTS buddy_group_members_phone ON buddy_group_members (guest_phone, group_id)`,
@@ -223,7 +263,8 @@ var smsSchema = []string{
 		token TEXT PRIMARY KEY,
 		phone TEXT NOT NULL,
 		created_at TEXT NOT NULL,
-		expires_at TEXT NOT NULL
+		expires_at TEXT NOT NULL,
+		account_id TEXT NOT NULL DEFAULT ''
 	)`,
 	`CREATE INDEX IF NOT EXISTS user_sessions_phone ON user_sessions (phone, expires_at)`,
 }
@@ -236,6 +277,42 @@ var guestProfileSchema = []string{
 		created_at TEXT NOT NULL,
 		updated_at TEXT NOT NULL
 	)`,
+}
+
+// guestAccountSchema 用不依赖手机号的账号编号识别客人。
+// 已有手机号账号的编号仍等于手机号，避免旧预约和会话对不上。
+var guestAccountSchema = []string{
+	`CREATE TABLE IF NOT EXISTS guest_accounts (
+		id TEXT PRIMARY KEY,
+		phone TEXT NOT NULL DEFAULT '',
+		apple_sub TEXT NOT NULL DEFAULT '',
+		nickname TEXT NOT NULL DEFAULT '',
+		apple_refresh_token TEXT NOT NULL DEFAULT '',
+		created_at TEXT NOT NULL,
+		updated_at TEXT NOT NULL
+	)`,
+	`CREATE UNIQUE INDEX IF NOT EXISTS guest_accounts_phone ON guest_accounts (phone) WHERE phone != ''`,
+	`CREATE UNIQUE INDEX IF NOT EXISTS guest_accounts_apple_sub ON guest_accounts (apple_sub) WHERE apple_sub != ''`,
+}
+
+func backfillGuestAccounts(db *sql.DB) error {
+	if _, err := db.Exec(`INSERT OR IGNORE INTO guest_accounts (id, phone, apple_sub, nickname, apple_refresh_token, created_at, updated_at)
+		SELECT phone, phone, '', nickname, '', created_at, updated_at FROM guest_profiles WHERE phone != ''`); err != nil {
+		return fmt.Errorf("回填客人账号: %w", err)
+	}
+	if _, err := db.Exec(`UPDATE user_sessions SET account_id = phone WHERE account_id = '' AND phone != ''`); err != nil {
+		return fmt.Errorf("回填登录会话账号: %w", err)
+	}
+	if _, err := db.Exec(`UPDATE booking_orders SET guest_account_id = guest_phone WHERE guest_account_id = '' AND guest_phone != ''`); err != nil {
+		return fmt.Errorf("回填预约账号: %w", err)
+	}
+	if _, err := db.Exec(`UPDATE buddy_groups SET initiator_account_id = initiator_phone WHERE initiator_account_id = '' AND initiator_phone != ''`); err != nil {
+		return fmt.Errorf("回填拼团发起人账号: %w", err)
+	}
+	if _, err := db.Exec(`UPDATE buddy_group_members SET guest_account_id = guest_phone WHERE guest_account_id = '' AND guest_phone != ''`); err != nil {
+		return fmt.Errorf("回填拼团成员账号: %w", err)
+	}
+	return nil
 }
 
 // HasColumn 给测试确认迁移后的列是否存在。

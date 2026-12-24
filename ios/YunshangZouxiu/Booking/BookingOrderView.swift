@@ -599,7 +599,7 @@ struct BookingOrderView: View {
             contactName = login.nickname
         }
         if phone == BookingSample.maskedPhone || phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            phone = login.phoneDigits
+            phone = MainlandMobile.isValid(login.phoneDigits) ? login.phoneDigits : ""
         }
     }
 

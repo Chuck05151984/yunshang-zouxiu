@@ -1,6 +1,7 @@
 import Foundation
 
-/// 按登录手机号隔离保存试妆和走秀。未登录或新账号默认是空列表。
+/// 按登录账号编号隔离保存试妆和走秀。手机号账号的编号仍是手机号，旧数据可以继续读到。
+/// 苹果账号使用不依赖手机号的账号编号。未登录或新账号默认是空列表。
 final class AccountLookStore {
     static let shared = AccountLookStore()
 
@@ -96,8 +97,8 @@ final class AccountLookStore {
     }
 
     private func normalized(_ phone: String?) -> String? {
-        let digits = (phone ?? "").filter(\.isNumber)
-        return digits.isEmpty ? nil : digits
+        let trimmed = (phone ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 }
 

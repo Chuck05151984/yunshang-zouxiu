@@ -193,28 +193,35 @@ func verifySMSCode(ctx context.Context, db *sql.DB, phone, code string, now time
 }
 
 func issueUserSession(ctx context.Context, db *sql.DB, phone string, now time.Time) (map[string]any, error) {
+	acc, created, err := ensurePhoneAccount(ctx, db, phone, now)
+	if err != nil {
+		return nil, err
+	}
+	return issueAccountSession(ctx, db, acc, created, now)
+}
+
+func issueAccountSession(ctx context.Context, db *sql.DB, acc guestAccount, created bool, now time.Time) (map[string]any, error) {
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
 		return nil, err
 	}
 	token := hex.EncodeToString(buf)
-	_, err := db.ExecContext(ctx, `INSERT INTO user_sessions (token, phone, created_at, expires_at) VALUES (?, ?, ?, ?)`,
-		token, phone, now.UTC().Format(smsTimeLayout), now.Add(userSessionTTL).UTC().Format(smsTimeLayout),
+	phone := acc.Phone
+	_, err := db.ExecContext(ctx, `INSERT INTO user_sessions (token, phone, created_at, expires_at, account_id) VALUES (?, ?, ?, ?, ?)`,
+		token, phone, now.UTC().Format(smsTimeLayout), now.Add(userSessionTTL).UTC().Format(smsTimeLayout), acc.ID,
 	)
 	if err != nil {
 		return nil, err
 	}
-	profile, created, err := ensureGuestProfile(ctx, db, phone, now)
-	if err != nil {
-		return nil, err
-	}
+	profile := accountProfile(acc)
 	return map[string]any{
 		"登录结果":   "已登录",
 		"登录会话":   token,
-		"手机号":    phone,
+		"手机号":    profile.Phone,
 		"登录会话令牌": token,
 		"脱敏手机号":  profile.MaskedPhone,
 		"昵称":     profile.Nickname,
 		"是否新用户":  created,
+		"账号编号":   acc.ID,
 	}, nil
 }

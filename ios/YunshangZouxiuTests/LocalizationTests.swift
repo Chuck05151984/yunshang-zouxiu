@@ -90,4 +90,12 @@ final class LocalizationTests: XCTestCase {
         )
         XCTAssertEqual(L10n.display("差 1 位搭子", language: .zhHans), "差 1 位搭子")
     }
+
+    func testAppleSignInCopyIsLocalized() {
+        XCTAssertEqual(L10n.display("通过 Apple 登录", language: .english), "Sign in with Apple")
+        XCTAssertEqual(L10n.display("通过 Apple 登录", language: .zhHans), "通过 Apple 登录")
+        XCTAssertEqual(L10n.display("暂时无法通过 Apple 登录", language: .english), "Could not sign in with Apple.")
+        XCTAssertEqual(L10n.display("这个账号通过 Apple 登录，没有绑定手机号。", language: .english), "This account uses Sign in with Apple and has no phone number.")
+        XCTAssertEqual(L10n.display("Apple 登录校验失败", language: .english), "Apple sign-in verification failed.")
+    }
 }

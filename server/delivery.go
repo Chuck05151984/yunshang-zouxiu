@@ -139,40 +139,40 @@ func deleteDeliveryItem(ctx context.Context, db *sql.DB, storage, orderID, itemI
 	return nil
 }
 
-func deliveryFilePath(ctx context.Context, db *sql.DB, storage, itemID string) (string, string, string, error) {
+func deliveryFilePath(ctx context.Context, db *sql.DB, storage, itemID string) (string, string, string, string, error) {
 	if !validID(itemID) {
-		return "", "", "", errHint(http.StatusNotFound, "找不到这份成片")
+		return "", "", "", "", errHint(http.StatusNotFound, "找不到这份成片")
 	}
-	var fileName, orderID, phone string
-	err := db.QueryRowContext(ctx, `SELECT d.file_name, d.order_id, o.guest_phone
+	var fileName, orderID, phone, accountID string
+	err := db.QueryRowContext(ctx, `SELECT d.file_name, d.order_id, o.guest_phone, COALESCE(o.guest_account_id, '')
 		FROM delivery_items d JOIN booking_orders o ON o.id = d.order_id WHERE d.id = ?`, itemID).
-		Scan(&fileName, &orderID, &phone)
+		Scan(&fileName, &orderID, &phone, &accountID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", "", "", errHint(http.StatusNotFound, "找不到这份成片")
+		return "", "", "", "", errHint(http.StatusNotFound, "找不到这份成片")
 	}
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	if fileName == "" {
-		return "", "", "", errHint(http.StatusNotFound, "这份成片没有本地文件")
+		return "", "", "", "", errHint(http.StatusNotFound, "这份成片没有本地文件")
 	}
 	if fileName != filepath.Base(fileName) || strings.Contains(fileName, "..") {
-		return "", "", "", errHint(http.StatusNotFound, "找不到这份成片")
+		return "", "", "", "", errHint(http.StatusNotFound, "找不到这份成片")
 	}
 	full := filepath.Join(storage, "delivery", fileName)
 	cleanStorage, err := filepath.Abs(filepath.Join(storage, "delivery"))
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	cleanFull, err := filepath.Abs(full)
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	rel, err := filepath.Rel(cleanStorage, cleanFull)
 	if err != nil || strings.HasPrefix(rel, "..") {
-		return "", "", "", errHint(http.StatusNotFound, "找不到这份成片")
+		return "", "", "", "", errHint(http.StatusNotFound, "找不到这份成片")
 	}
-	return cleanFull, orderID, phone, nil
+	return cleanFull, orderID, phone, accountID, nil
 }
 
 func deliveryExt(category string, data []byte) (string, bool) {

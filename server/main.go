@@ -101,6 +101,11 @@ func main() {
 	} else {
 		log.Printf("短信验证码：未配置阿里云短信，当前为安全测试模式。")
 	}
+	if loadAppleAuthConfig().ready() {
+		log.Printf("苹果登录：已读取 Sign in with Apple 服务端配置。")
+	} else {
+		log.Printf("苹果登录：未配置撤销授权所需的环境变量，登录校验仍可用。")
+	}
 	if err := router.Run(addr); err != nil {
 		log.Fatal(err)
 	}

@@ -19,6 +19,7 @@ const (
 )
 
 type guestProfile struct {
+	AccountID   string `json:"账号编号"`
 	Phone       string `json:"手机号"`
 	MaskedPhone string `json:"脱敏手机号"`
 	Nickname    string `json:"昵称"`
@@ -53,7 +54,7 @@ func ensureGuestProfile(ctx context.Context, db *sql.DB, phone string, now time.
 	var nickname string
 	err := db.QueryRowContext(ctx, `SELECT nickname FROM guest_profiles WHERE phone = ?`, phone).Scan(&nickname)
 	if err == nil {
-		return guestProfile{Phone: phone, MaskedPhone: maskGuestPhone(phone), Nickname: nickname}, false, nil
+		return guestProfile{AccountID: phone, Phone: phone, MaskedPhone: maskGuestPhone(phone), Nickname: nickname}, false, nil
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return guestProfile{}, false, err
@@ -64,28 +65,68 @@ func ensureGuestProfile(ctx context.Context, db *sql.DB, phone string, now time.
 		phone, nickname, stamp, stamp)
 	if err != nil {
 		if loadErr := db.QueryRowContext(ctx, `SELECT nickname FROM guest_profiles WHERE phone = ?`, phone).Scan(&nickname); loadErr == nil {
-			return guestProfile{Phone: phone, MaskedPhone: maskGuestPhone(phone), Nickname: nickname}, false, nil
+			return guestProfile{AccountID: phone, Phone: phone, MaskedPhone: maskGuestPhone(phone), Nickname: nickname}, false, nil
 		}
 		return guestProfile{}, false, err
 	}
-	return guestProfile{Phone: phone, MaskedPhone: maskGuestPhone(phone), Nickname: nickname}, true, nil
+	return guestProfile{AccountID: phone, Phone: phone, MaskedPhone: maskGuestPhone(phone), Nickname: nickname}, true, nil
 }
 
-func updateGuestNickname(ctx context.Context, db *sql.DB, phone, nickname string, now time.Time) (guestProfile, error) {
+func ensureAccountProfile(ctx context.Context, db *sql.DB, accountID string, now time.Time) (guestProfile, error) {
+	acc, err := loadGuestAccount(ctx, db, accountID)
+	if err != nil {
+		if hint, ok := asHint(err); ok && hint.status == http.StatusUnauthorized && phonePattern.MatchString(accountID) {
+			profile, _, ensureErr := ensurePhoneAccount(ctx, db, accountID, now)
+			if ensureErr != nil {
+				return guestProfile{}, ensureErr
+			}
+			return accountProfile(profile), nil
+		}
+		return guestProfile{}, err
+	}
+	if acc.Nickname == "" && phonePattern.MatchString(acc.Phone) {
+		profile, _, ensureErr := ensurePhoneAccount(ctx, db, acc.Phone, now)
+		if ensureErr != nil {
+			return guestProfile{}, ensureErr
+		}
+		return accountProfile(profile), nil
+	}
+	if acc.Nickname == "" {
+		acc.Nickname = defaultAppleNickname("", acc.ID)
+		_, _ = db.ExecContext(ctx, `UPDATE guest_accounts SET nickname = ?, updated_at = ? WHERE id = ?`,
+			acc.Nickname, now.UTC().Format(smsTimeLayout), acc.ID)
+	}
+	return accountProfile(acc), nil
+}
+
+func updateAccountNickname(ctx context.Context, db *sql.DB, accountID, nickname string, now time.Time) (guestProfile, error) {
 	nickname = strings.TrimSpace(nickname)
 	n := utf8.RuneCountInString(nickname)
 	if n < 1 || n > maxNicknameRunes {
 		return guestProfile{}, errHint(http.StatusBadRequest, "昵称请填 1 到 20 个字")
 	}
-	if _, _, err := ensureGuestProfile(ctx, db, phone, now); err != nil {
-		return guestProfile{}, err
-	}
-	_, err := db.ExecContext(ctx, `UPDATE guest_profiles SET nickname = ?, updated_at = ? WHERE phone = ?`,
-		nickname, now.UTC().Format(smsTimeLayout), phone)
+	profile, err := ensureAccountProfile(ctx, db, accountID, now)
 	if err != nil {
 		return guestProfile{}, err
 	}
-	return guestProfile{Phone: phone, MaskedPhone: maskGuestPhone(phone), Nickname: nickname}, nil
+	stamp := now.UTC().Format(smsTimeLayout)
+	if _, err := db.ExecContext(ctx, `UPDATE guest_accounts SET nickname = ?, updated_at = ? WHERE id = ?`, nickname, stamp, accountID); err != nil {
+		return guestProfile{}, err
+	}
+	if phonePattern.MatchString(profile.Phone) {
+		if _, _, err := ensureGuestProfile(ctx, db, profile.Phone, now); err != nil {
+			return guestProfile{}, err
+		}
+		if _, err := db.ExecContext(ctx, `UPDATE guest_profiles SET nickname = ?, updated_at = ? WHERE phone = ?`, nickname, stamp, profile.Phone); err != nil {
+			return guestProfile{}, err
+		}
+	}
+	profile.Nickname = nickname
+	return profile, nil
+}
+
+func updateGuestNickname(ctx context.Context, db *sql.DB, phone, nickname string, now time.Time) (guestProfile, error) {
+	return updateAccountNickname(ctx, db, phone, nickname, now)
 }
 
 func guestTokenFrom(c *gin.Context) string {
@@ -99,25 +140,41 @@ func guestTokenFrom(c *gin.Context) string {
 	return ""
 }
 
-func lookupGuestPhone(ctx context.Context, db *sql.DB, token string, now time.Time) (string, error) {
+func lookupGuestAccount(ctx context.Context, db *sql.DB, token string, now time.Time) (guestAccount, error) {
 	token = strings.TrimSpace(token)
 	if token == "" {
-		return "", errHint(http.StatusUnauthorized, "请先登录")
+		return guestAccount{}, errHint(http.StatusUnauthorized, "请先登录")
 	}
-	var phone, expires string
-	err := db.QueryRowContext(ctx, `SELECT phone, expires_at FROM user_sessions WHERE token = ?`, token).Scan(&phone, &expires)
+	var phone, accountID, expires string
+	err := db.QueryRowContext(ctx, `SELECT phone, COALESCE(account_id, ''), expires_at FROM user_sessions WHERE token = ?`, token).
+		Scan(&phone, &accountID, &expires)
 	if errors.Is(err, sql.ErrNoRows) {
-		return "", errHint(http.StatusUnauthorized, "请先登录")
+		return guestAccount{}, errHint(http.StatusUnauthorized, "请先登录")
 	}
 	if err != nil {
-		return "", err
+		return guestAccount{}, err
 	}
 	expireAt, parseErr := parseSMSTime(expires)
 	if parseErr != nil || now.After(expireAt) {
-		return "", errHint(http.StatusUnauthorized, "请先登录")
+		return guestAccount{}, errHint(http.StatusUnauthorized, "请先登录")
 	}
-	if !phonePattern.MatchString(phone) {
-		return "", errHint(http.StatusUnauthorized, "请先登录")
+	accountID = resolveAccountID(accountID, phone)
+	if accountID == "" {
+		return guestAccount{}, errHint(http.StatusUnauthorized, "请先登录")
 	}
-	return phone, nil
+	if _, err := ensureAccountProfile(ctx, db, accountID, now); err != nil {
+		return guestAccount{}, err
+	}
+	return loadGuestAccount(ctx, db, accountID)
+}
+
+func lookupGuestPhone(ctx context.Context, db *sql.DB, token string, now time.Time) (string, error) {
+	acc, err := lookupGuestAccount(ctx, db, token, now)
+	if err != nil {
+		return "", err
+	}
+	if acc.Phone != "" {
+		return acc.Phone, nil
+	}
+	return acc.ID, nil
 }

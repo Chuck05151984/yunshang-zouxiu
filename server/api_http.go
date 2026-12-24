@@ -25,8 +25,10 @@ func (a *serverApp) mountAPI(router *gin.Engine) {
 	router.POST("/api/buddy-groups/:id/leave", a.apiLeaveBuddyGroup)
 	router.POST("/api/auth/sms/send", a.apiSMSSend)
 	router.POST("/api/auth/sms/verify", a.apiSMSVerify)
+	router.POST("/api/auth/apple", a.apiAppleLogin)
 	router.GET("/api/profile", a.apiGetProfile)
 	router.PUT("/api/profile", a.apiUpdateProfile)
+	router.POST("/api/account/delete", a.apiDeleteAccount)
 }
 
 func (a *serverApp) apiLooks(c *gin.Context) {
@@ -62,6 +64,9 @@ func (a *serverApp) apiCreateOrder(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"提示": "请用 JSON 提交预约"})
 		return
 	}
+	if acc, ok := a.optionalGuest(c); ok {
+		in.AccountID = acc.ID
+	}
 	order, err := createBookingOrder(c.Request.Context(), a.db, in)
 	if err != nil {
 		writeAPIError(c, err)
@@ -76,6 +81,15 @@ func (a *serverApp) apiCreateOrder(c *gin.Context) {
 }
 
 func (a *serverApp) apiMyOrders(c *gin.Context) {
+	if acc, ok := a.optionalGuest(c); ok {
+		orders, err := listOrdersForAccount(c.Request.Context(), a.db, acc, "/api/delivery/")
+		if err != nil {
+			writeAPIError(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, orders)
+		return
+	}
 	phone := strings.TrimSpace(c.Query("phone"))
 	if phone == "" {
 		phone = strings.TrimSpace(c.Query("手机号"))
@@ -89,6 +103,19 @@ func (a *serverApp) apiMyOrders(c *gin.Context) {
 }
 
 func (a *serverApp) apiOrder(c *gin.Context) {
+	order, err := loadOrder(c.Request.Context(), a.db, c.Param("id"), "/api/delivery/")
+	if err != nil {
+		writeAPIError(c, err)
+		return
+	}
+	if acc, ok := a.optionalGuest(c); ok {
+		if !orderBelongsToAccount(order, acc) {
+			c.JSON(http.StatusNotFound, gin.H{"提示": "没有这笔订单"})
+			return
+		}
+		c.JSON(http.StatusOK, order)
+		return
+	}
 	phone := strings.TrimSpace(c.Query("phone"))
 	if phone == "" {
 		phone = strings.TrimSpace(c.Query("手机号"))
@@ -97,12 +124,7 @@ func (a *serverApp) apiOrder(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"提示": "请填写正确的手机号"})
 		return
 	}
-	order, err := loadOrder(c.Request.Context(), a.db, c.Param("id"), "/api/delivery/")
-	if err != nil {
-		writeAPIError(c, err)
-		return
-	}
-	if order.GuestPhone != phone {
+	if order.GuestPhone != phone || (order.GuestAccountID != "" && order.GuestAccountID != phone) {
 		c.JSON(http.StatusNotFound, gin.H{"提示": "没有这笔订单"})
 		return
 	}
@@ -114,14 +136,26 @@ func (a *serverApp) apiDeliveryFile(c *gin.Context) {
 	if phone == "" {
 		phone = strings.TrimSpace(c.Query("手机号"))
 	}
-	path, _, owner, err := deliveryFilePath(c.Request.Context(), a.db, a.storage, c.Param("id"))
+	path, _, ownerPhone, ownerAccount, err := deliveryFilePath(c.Request.Context(), a.db, a.storage, c.Param("id"))
 	if err != nil {
 		writeAPIError(c, err)
 		return
 	}
 	adminOK := a.sessions.valid(tokenFrom(c))
 	if !adminOK {
-		if !phonePattern.MatchString(phone) || phone != owner {
+		allowed := false
+		if guestTokenFrom(c) == "" {
+			if session := strings.TrimSpace(c.Query("session")); session != "" {
+				c.Request.Header.Set("Authorization", "Bearer "+session)
+			}
+		}
+		if acc, ok := a.optionalGuest(c); ok {
+			allowed = ownerAccount == acc.ID || (ownerAccount == "" && acc.Phone != "" && ownerPhone == acc.Phone)
+		}
+		if !allowed && phonePattern.MatchString(phone) && phone == ownerPhone && (ownerAccount == "" || ownerAccount == phone) {
+			allowed = true
+		}
+		if !allowed {
 			c.JSON(http.StatusNotFound, gin.H{"提示": "找不到这份成片"})
 			return
 		}

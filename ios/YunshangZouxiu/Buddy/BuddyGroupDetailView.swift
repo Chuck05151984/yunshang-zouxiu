@@ -135,8 +135,8 @@ struct BuddyGroupDetailView: View {
     }
 
     private var alreadyJoined: Bool {
-        guard let phone = session.login?.phoneDigits else { return false }
-        return BuddyMembershipStore.hasJoined(groupID: detail.id, phone: phone)
+        guard let account = session.login?.accountID, !account.isEmpty else { return false }
+        return BuddyMembershipStore.hasJoined(groupID: detail.id, phone: account)
     }
 
     private var topBar: some View {
@@ -446,7 +446,8 @@ struct BuddyGroupDetailView: View {
 
     private func fillLoggedInPhone() {
         if phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           let digits = session.login?.phoneDigits {
+           let digits = session.login?.phoneDigits,
+           MainlandMobile.isValid(digits) {
             phone = digits
         }
         if guestName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -515,7 +516,7 @@ struct BuddyGroupDetailView: View {
         do {
             let result = try await TravelAPIClient.shared.joinBuddyGroup(id: detail.id, body: body)
             detail = result.group
-            BuddyMembershipStore.markJoined(groupID: detail.id, phone: digits)
+            BuddyMembershipStore.markJoined(groupID: detail.id, phone: session.accountID.isEmpty ? digits : session.accountID)
             joinedOrderNo = result.order?.orderNo
             showJoinForm = false
             if let orderNo = result.order?.orderNo, !orderNo.isEmpty {
@@ -526,7 +527,7 @@ struct BuddyGroupDetailView: View {
             onChanged()
         } catch let TravelAPIError.hint(hint) {
             if hint.contains(L("不能重复加入")) {
-                BuddyMembershipStore.markJoined(groupID: detail.id, phone: digits)
+                BuddyMembershipStore.markJoined(groupID: detail.id, phone: session.accountID.isEmpty ? digits : session.accountID)
             }
             notice = hint
         } catch {
@@ -540,16 +541,17 @@ struct BuddyGroupDetailView: View {
             notice = L("当前是示例拼拍团，连上服务后才能退出。")
             return
         }
-        guard let digits = session.login?.phoneDigits else {
+        guard session.isLoggedIn else {
             notice = L("请先登录")
             return
         }
+        let digits = session.phoneDigits
         isSubmitting = true
         defer { isSubmitting = false }
         do {
             let result = try await TravelAPIClient.shared.leaveBuddyGroup(id: detail.id, phone: digits)
             detail = result.group
-            BuddyMembershipStore.markLeft(groupID: detail.id, phone: digits)
+            BuddyMembershipStore.markLeft(groupID: detail.id, phone: session.accountID.isEmpty ? digits : session.accountID)
             notice = result.hint.isEmpty ? L("已退出拼拍") : result.hint
             joinedOrderNo = nil
             onChanged()

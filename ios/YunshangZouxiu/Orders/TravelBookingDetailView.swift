@@ -52,7 +52,7 @@ struct TravelBookingDetailView: View {
                     progressTimeline(order)
                     scheduleCard(order)
                     priceCard(order)
-                    DeliveryAlbumSection(album: order.delivery, phone: session.login?.phoneDigits ?? order.guestPhone)
+                    DeliveryAlbumSection(album: order.delivery, phone: session.phoneDigits.isEmpty ? order.guestPhone : session.phoneDigits)
                 }
                 .padding(.horizontal, Theme.pageInset)
                 .padding(.bottom, 28)
@@ -220,12 +220,12 @@ struct TravelBookingDetailView: View {
     }
 
     private func reload() async {
-        guard let phone = session.login?.phoneDigits else {
+        guard session.isLoggedIn else {
             if order == nil { loadFailed = true }
             return
         }
         do {
-            order = try await TravelAPIClient.shared.fetchOrder(id: orderID, phone: phone)
+            order = try await TravelAPIClient.shared.fetchOrder(id: orderID, phone: session.phoneDigits)
             loadFailed = false
         } catch {
             if order == nil {
