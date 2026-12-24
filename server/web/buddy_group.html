@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拼团详情 · 云裳走秀</title>
+  <link rel="stylesheet" {{attr "href" .Links.CSS}}>
+</head>
+<body>
+  {{template "topbar" .}}
+  <main class="content order-detail">
+    <p class="back-link"><a {{attr "href" .Links.BuddyGroups}}>返回约拍拼团</a></p>
+    {{if .Missing}}
+    <h1>没有这个拼拍团</h1>
+    <p class="sub">请回到列表重新选择。</p>
+    {{else}}
+    <div class="content-head">
+      <div>
+        <h1>拼团详情</h1>
+        <p class="sub">团号 {{.Group.GroupNo}} · {{.Group.Status}} · {{.Group.CurrentSize}}/{{.Group.TargetSize}}</p>
+      </div>
+    </div>
+    {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+
+    <section class="detail-card">
+      <h2>行程与造型</h2>
+      <dl class="detail-grid">
+        <div><dt>造型</dt><dd>{{.Group.LookName}}（{{.Group.LookNumber}}）</dd></div>
+        <div><dt>发起人</dt><dd>{{.Group.InitiatorName}} · {{.Group.InitiatorPhone}}</dd></div>
+        <div><dt>拍摄日期</dt><dd>{{.Group.ShootDate}}</dd></div>
+        <div><dt>黄金光线场次</dt><dd>{{.Group.SessionLabel}}</dd></div>
+        <div><dt>横店景点</dt><dd>{{.Group.ScenicSpot}}</dd></div>
+        <div><dt>可拼名额</dt><dd>{{.Group.RemainSlots}}</dd></div>
+        <div><dt>拼拍单人价</dt><dd>{{yuan .Group.BuddyPrice}}</dd></div>
+        <div><dt>每人立省</dt><dd>{{yuan .Group.Savings}}</dd></div>
+        <div><dt>搭子要求</dt><dd>{{if .Group.Requirements}}{{.Group.Requirements}}{{else}}未填写{{end}}</dd></div>
+      </dl>
+    </section>
+
+    <section class="detail-card">
+      <h2>拼团成员</h2>
+      <div class="table-wrap">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>角色</th>
+              <th>姓名</th>
+              <th>手机号</th>
+              <th>状态</th>
+              <th>预约单</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Group.AdminMembers}}
+            <tr>
+              <td>{{.Role}}</td>
+              <td>{{.Name}}</td>
+              <td>{{.Phone}}</td>
+              <td>{{.Status}}</td>
+              <td><a {{attr "href" (print $.Links.OrderPrefix .OrderID)}}>{{.OrderNo}}</a></td>
+            </tr>
+            {{else}}
+            <tr><td class="empty" colspan="5">还没有成员。</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="detail-card">
+      <h2>整团排班</h2>
+      <p class="sub">填写一次后，会同步到该团所有仍有效的成员预约单。拼团按约定时间一起到化妆室，再专车统一送去拍摄。</p>
+      <form method="post" {{attr "action" .ScheduleAction}}>
+        <div class="form-grid">
+          <label class="box-field">
+            <span>妆造工作室</span>
+            <input name="妆造工作室" value="{{.Schedule.StudioHubName}}" maxlength="40" required>
+          </label>
+          <label class="box-field">
+            <span>建议到达时间</span>
+            <input name="建议到达时间" value="{{.Schedule.MeetTime}}" placeholder="05:40" required>
+          </label>
+          <label class="box-field span-2">
+            <span>工作室地址</span>
+            <input name="工作室地址" value="{{.Schedule.StudioHubAddress}}" maxlength="80" required>
+          </label>
+          <label class="box-field">
+            <span>摄影师</span>
+            <input name="摄影师" value="{{.Schedule.Photographer}}" maxlength="40" placeholder="例如：阿年">
+          </label>
+          <label class="box-field">
+            <span>专车接驳安排</span>
+            <input name="专车接驳安排" value="{{.Schedule.ShuttleNote}}" maxlength="80" placeholder="例如：白色商务车 06:10 出发">
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button type="submit" class="primary">一键同步整团排班</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="detail-card">
+      <h2>修改拼团状态</h2>
+      <form method="post" {{attr "action" .StatusAction}}>
+        <div class="form-grid">
+          <label class="box-field">
+            <span>拼团状态</span>
+            <select name="拼团状态">
+              {{range .Statuses}}
+              <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+              {{end}}
+            </select>
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button type="submit" class="primary">保存状态</button>
+        </div>
+      </form>
+    </section>
+    {{end}}
+  </main>
+</body>
+</html>

@@ -51,34 +51,46 @@ type AddOn struct {
 }
 
 type Package struct {
-	ID            string `json:"编号"`
-	Number        string `json:"序号"`
-	Name          string `json:"名称"`
-	Summary       string `json:"简介"`
-	ImageName     string `json:"主图"`
-	Category      string `json:"分类"`
-	SeriesLabel   string `json:"系列名"`
-	IncludedItems string `json:"包含项目"`
-	IncludedLine  string `json:"列表包含项目"`
-	Duration      string `json:"使用时长"`
-	Scene         string `json:"适合场景"`
-	DetailLine    string `json:"列表说明"`
-	Price         int    `json:"价格"`
-	Deposit       int    `json:"押金"`
-	FullyBooked   bool   `json:"是否已约满"`
-	ListingStatus string `json:"上架或下架"`
-	CeremonyZone  bool   `json:"是否用于仪式专区"`
+	ID            string       `json:"编号"`
+	Number        string       `json:"序号"`
+	Name          string       `json:"名称"`
+	Summary       string       `json:"简介"`
+	ImageName     string       `json:"主图"`
+	Category      string       `json:"分类"`
+	SeriesLabel   string       `json:"系列名"`
+	IncludedItems string       `json:"包含项目"`
+	IncludedLine  string       `json:"列表包含项目"`
+	Duration      string       `json:"使用时长"`
+	Scene         string       `json:"适合场景"`
+	DetailLine    string       `json:"列表说明"`
+	Price         int          `json:"价格"`
+	Deposit       int          `json:"押金"`
+	FullyBooked   bool         `json:"是否已约满"`
+	ListingStatus string       `json:"上架或下架"`
+	CeremonyZone  bool         `json:"是否用于仪式专区"`
+	Shoot         ShootProfile `json:"横店拍摄"`
+}
+
+// ShootProfile 是 1.1a 横店旅拍的妆造时长、推荐景点和透明价格。
+type ShootProfile struct {
+	DurationMinutes int      `json:"妆造时长分钟"`
+	Spots           []string `json:"推荐景点"`
+	SoloPrice       int      `json:"单人价格"`
+	BuddyPrice      int      `json:"双人同行价格"`
+	HotelVIPPrice   int      `json:"酒店上门妆造加价"`
+	Deliverables    string   `json:"成片交付"`
 }
 
 type Look struct {
-	Number        string     `json:"编号"`
-	Name          string     `json:"名称"`
-	Category      string     `json:"分类"`
-	ItemCount     int        `json:"包含项目数"`
-	StartingPrice int        `json:"起步价"`
-	ImageName     string     `json:"模特图片"`
-	PackageID     *string    `json:"对应的套餐"`
-	Items         []LookItem `json:"项目"`
+	Number        string       `json:"编号"`
+	Name          string       `json:"名称"`
+	Category      string       `json:"分类"`
+	ItemCount     int          `json:"包含项目数"`
+	StartingPrice int          `json:"起步价"`
+	ImageName     string       `json:"模特图片"`
+	PackageID     *string      `json:"对应的套餐"`
+	Shoot         ShootProfile `json:"横店拍摄"`
+	Items         []LookItem   `json:"项目"`
 }
 
 type LookItem struct {
@@ -183,11 +195,15 @@ func Apply(db *sql.DB, file File) (Result, error) {
 		inserted, err := insert(tx, `INSERT OR IGNORE INTO packages (
 			id, number, name, summary, image_name, category, series_label,
 			included_items, included_line, duration, scene, detail_line,
-			price_yuan, deposit_yuan, is_fully_booked, listing_status, used_in_ceremony_zone
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			price_yuan, deposit_yuan, is_fully_booked, listing_status, used_in_ceremony_zone,
+			styling_duration_minutes, recommended_spots, solo_price_yuan, buddy_price_yuan,
+			hotel_vip_price_yuan, included_deliverables
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			item.ID, item.Number, item.Name, item.Summary, item.ImageName, item.Category, item.SeriesLabel,
 			item.IncludedItems, item.IncludedLine, item.Duration, item.Scene, item.DetailLine,
 			item.Price, item.Deposit, boolInt(item.FullyBooked), item.ListingStatus, boolInt(item.CeremonyZone),
+			item.Shoot.DurationMinutes, joinSpots(item.Shoot.Spots), item.Shoot.SoloPrice, item.Shoot.BuddyPrice,
+			item.Shoot.HotelVIPPrice, item.Shoot.Deliverables,
 		)
 		if err != nil {
 			return Result{}, fmt.Errorf("写入套餐 %s: %w", item.Name, err)
@@ -210,9 +226,13 @@ func Apply(db *sql.DB, file File) (Result, error) {
 	}
 	for _, look := range file.Looks {
 		inserted, err := insert(tx, `INSERT OR IGNORE INTO looks (
-			number, name, category, item_count, starting_price_yuan, image_name, package_id
-		) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			number, name, category, item_count, starting_price_yuan, image_name, package_id,
+			styling_duration_minutes, recommended_spots, solo_price_yuan, buddy_price_yuan,
+			hotel_vip_price_yuan, included_deliverables
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			look.Number, look.Name, look.Category, look.ItemCount, look.StartingPrice, look.ImageName, nullString(look.PackageID),
+			look.Shoot.DurationMinutes, joinSpots(look.Shoot.Spots), look.Shoot.SoloPrice, look.Shoot.BuddyPrice,
+			look.Shoot.HotelVIPPrice, look.Shoot.Deliverables,
 		)
 		if err != nil {
 			return Result{}, fmt.Errorf("写入造型 %s: %w", look.Name, err)
@@ -320,11 +340,71 @@ func Apply(db *sql.DB, file File) (Result, error) {
 		}
 	}
 
+	if err := enrichShootFields(tx, file); err != nil {
+		return Result{}, err
+	}
+
 	if err := tx.Commit(); err != nil {
 		return Result{}, fmt.Errorf("保存示例数据: %w", err)
 	}
 	rolled = true
 	return result, nil
+}
+
+// enrichShootFields 给已经在库里的造型和套餐补上 1.1a 拍摄字段。
+// 只在推荐景点还是空的时候写入，避免覆盖后来改过的内容，也不改原来的名称、起步价等列。
+func enrichShootFields(tx *sql.Tx, file File) error {
+	for _, item := range file.Packages {
+		if _, err := tx.Exec(`UPDATE packages SET
+			styling_duration_minutes = ?, recommended_spots = ?, solo_price_yuan = ?,
+			buddy_price_yuan = ?, hotel_vip_price_yuan = ?, included_deliverables = ?
+			WHERE id = ? AND recommended_spots = ''`,
+			item.Shoot.DurationMinutes, joinSpots(item.Shoot.Spots), item.Shoot.SoloPrice,
+			item.Shoot.BuddyPrice, item.Shoot.HotelVIPPrice, item.Shoot.Deliverables, item.ID,
+		); err != nil {
+			return fmt.Errorf("补齐套餐 %s 的横店拍摄字段: %w", item.Name, err)
+		}
+	}
+	for _, look := range file.Looks {
+		if _, err := tx.Exec(`UPDATE looks SET
+			styling_duration_minutes = ?, recommended_spots = ?, solo_price_yuan = ?,
+			buddy_price_yuan = ?, hotel_vip_price_yuan = ?, included_deliverables = ?
+			WHERE number = ? AND recommended_spots = ''`,
+			look.Shoot.DurationMinutes, joinSpots(look.Shoot.Spots), look.Shoot.SoloPrice,
+			look.Shoot.BuddyPrice, look.Shoot.HotelVIPPrice, look.Shoot.Deliverables, look.Number,
+		); err != nil {
+			return fmt.Errorf("补齐造型 %s 的横店拍摄字段: %w", look.Name, err)
+		}
+	}
+	return nil
+}
+
+func joinSpots(spots []string) string {
+	return strings.Join(spots, "、")
+}
+
+func validateShoot(kind, name string, shoot ShootProfile) error {
+	if shoot.DurationMinutes <= 0 {
+		return fmt.Errorf("%s %s 缺少妆造时长分钟", kind, name)
+	}
+	if len(shoot.Spots) == 0 {
+		return fmt.Errorf("%s %s 缺少推荐景点", kind, name)
+	}
+	for _, spot := range shoot.Spots {
+		if strings.TrimSpace(spot) == "" {
+			return fmt.Errorf("%s %s 有空的推荐景点", kind, name)
+		}
+	}
+	if shoot.SoloPrice <= 0 || shoot.BuddyPrice <= 0 {
+		return fmt.Errorf("%s %s 的单人价格和双人同行价格须大于 0", kind, name)
+	}
+	if shoot.HotelVIPPrice < 0 {
+		return fmt.Errorf("%s %s 的酒店上门妆造加价不能是负数", kind, name)
+	}
+	if strings.TrimSpace(shoot.Deliverables) == "" {
+		return fmt.Errorf("%s %s 缺少成片交付", kind, name)
+	}
+	return nil
 }
 
 func (file File) validate() error {
@@ -373,6 +453,9 @@ func (file File) validate() error {
 		if !listingStatuses[item.ListingStatus] {
 			return fmt.Errorf("套餐 %s 的上架状态 %q 不在已定名称里", item.Name, item.ListingStatus)
 		}
+		if err := validateShoot("套餐", item.Name, item.Shoot); err != nil {
+			return err
+		}
 		packageIDs[item.ID] = true
 	}
 	if len(file.Packages) == 0 {
@@ -409,6 +492,9 @@ func (file File) validate() error {
 			if !packageIDs[*look.PackageID] {
 				return fmt.Errorf("造型 %s 的对应套餐 %s 不在套餐示例里", look.Name, *look.PackageID)
 			}
+		}
+		if err := validateShoot("造型", look.Name, look.Shoot); err != nil {
+			return err
 		}
 		for _, item := range look.Items {
 			if err := requireID("造型项目", item.ID, item.Name, seen); err != nil {

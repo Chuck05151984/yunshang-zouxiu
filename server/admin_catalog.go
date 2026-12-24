@@ -133,7 +133,7 @@ func createRentalShop(ctx context.Context, db *sql.DB, rawName string) (rentalSh
 	return rentalShop{ID: id, Name: name, GarmentCount: 0}, nil
 }
 
-func listRentalGarments(ctx context.Context, db *sql.DB, shopID string) ([]rentalGarment, error) {
+func listRentalGarments(ctx context.Context, db *sql.DB, shopID, photoPrefix string) ([]rentalGarment, error) {
 	if !validID(shopID) {
 		return nil, errHint(http.StatusNotFound, "没有这家店铺")
 	}
@@ -166,7 +166,7 @@ func listRentalGarments(ctx context.Context, db *sql.DB, shopID string) ([]renta
 		}
 		garment.ShopName = shopName
 		garment.ShopID = shopID
-		garment.Photo = "/后台/衣服照片/" + url.PathEscape(garment.ID)
+		garment.Photo = photoPrefix + url.PathEscape(garment.ID)
 		garments = append(garments, garment)
 	}
 	if err := rows.Err(); err != nil {
@@ -175,7 +175,7 @@ func listRentalGarments(ctx context.Context, db *sql.DB, shopID string) ([]renta
 	return garments, nil
 }
 
-func saveRentalGarment(ctx context.Context, db *sql.DB, storage, shopID string, in garmentInput, photo []byte) (rentalGarment, error) {
+func saveRentalGarment(ctx context.Context, db *sql.DB, storage, shopID string, in garmentInput, photo []byte, photoPrefix string) (rentalGarment, error) {
 	cleaned, err := cleanGarment(in)
 	if err != nil {
 		return rentalGarment{}, err
@@ -222,7 +222,7 @@ func saveRentalGarment(ctx context.Context, db *sql.DB, storage, shopID string, 
 	}
 	return rentalGarment{
 		ID:            id,
-		Photo:         "/后台/衣服照片/" + url.PathEscape(id),
+		Photo:         photoPrefix + url.PathEscape(id),
 		Name:          cleaned.Name,
 		Dynasty:       cleaned.Dynasty,
 		Color:         cleaned.Color,

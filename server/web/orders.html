@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>预约与排班 · 云裳走秀</title>
+  <link rel="stylesheet" {{attr "href" .Links.CSS}}>
+</head>
+<body>
+  {{template "topbar" .}}
+  <div class="shell">
+    <aside class="sidebar">
+      <p class="side-label">预约筛选</p>
+      <form class="filter-form" method="get" {{attr "action" .Links.Orders}}>
+        <label class="box-field">
+          <span>订单状态</span>
+          <select name="状态">
+            {{range .Statuses}}
+            <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+            {{end}}
+          </select>
+        </label>
+        <label class="box-field">
+          <span>拍摄日期</span>
+          <input type="date" name="日期" value="{{.Date}}">
+        </label>
+        <button type="submit" class="primary block">筛选</button>
+      </form>
+      <p class="side-note">客人在应用里提交预约后，会出现在这里。确认档期、安排妆造工作室和接驳，再按拍摄进度更新状态。</p>
+    </aside>
+    <main class="content">
+      <div class="content-head">
+        <div>
+          <h1>预约与排班</h1>
+          <p class="sub">共 {{len .Orders}} 笔预约。点进一笔可查看尺码、地点、价格，并安排拍摄日行程。</p>
+        </div>
+      </div>
+      {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
+      <div class="table-wrap">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>订单号</th>
+              <th>客人</th>
+              <th>造型</th>
+              <th>拍摄日期</th>
+              <th>场次</th>
+              <th>景点</th>
+              <th>总价</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{if .Orders}}
+            {{range .Orders}}
+            <tr>
+              <td><a {{attr "href" (print $.Links.OrderPrefix .ID)}}>{{.OrderNo}}</a></td>
+              <td>{{.GuestName}}<br><span class="muted">{{.GuestPhone}}</span></td>
+              <td>{{if index .LookSnapshot "名称"}}{{index .LookSnapshot "名称"}}{{else}}{{.LookNumber}}{{end}}</td>
+              <td>{{.ShootDate}}</td>
+              <td>{{.SessionLabel}}</td>
+              <td>{{.ScenicSpot}}</td>
+              <td class="num">{{yuan .TotalPrice}}</td>
+              <td><span class="status-pill">{{.StatusLabel}}</span></td>
+            </tr>
+            {{end}}
+            {{else}}
+            <tr>
+              <td class="empty" colspan="8">还没有符合条件的预约。</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
