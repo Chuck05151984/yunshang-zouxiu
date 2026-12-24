@@ -11,7 +11,7 @@ import UIKit
 /// 「联系客服」打开联系客服，返回回到这里。
 /// 「联系客服」下面是「账号」，一行朱红色的「注销账号」。点了从底部弹出确认。
 /// 点「取消」、点变暗的地方，或把顶部灰条向下拖，只关掉确认层，什么都不清。
-/// 点「确认注销」后，清掉这次打开应用里的登录、保存过的昵称、改过的收货地址、会员开通或续费、这次提交的预约，以及预约单里还没提交的项目。
+/// 点「确认注销」后，先带着当前登录凭证请求服务端注销。服务端确认成功后，才清掉这次打开应用里的登录、保存过的昵称、改过的收货地址、会员开通或续费、这次提交的预约，以及预约单里还没提交的项目。失败时保持登录，并给出提示。
 /// 「我的」未登录时：头像是「云」，名字是「未登录」，副标题是「登录后可查看个人资料、预约与约拍」。
 /// 「去登录」打开手机号登录。登录成功回到这里，显示当前账号的真实昵称和脱敏手机号。
 /// 没登录就返回，仍停在未登录的「我的」。未登录仍可浏览会员中心、试妆、走秀和联系客服。
@@ -46,6 +46,8 @@ struct ProfileView: View {
     @State private var showMyBookings = false
     @State private var showReservationCart = false
     @State private var showDeleteConfirm = false
+    @State private var isDeletingAccount = false
+    @State private var deleteAccountError: String?
     @State private var pendingLogin: PendingLogin?
 
     init(
@@ -276,12 +278,23 @@ struct ProfileView: View {
                     Color.black.opacity(0.4)
                         .ignoresSafeArea()
                         .contentShape(Rectangle())
-                        .onTapGesture { showDeleteConfirm = false }
+                        .onTapGesture {
+                            if !isDeletingAccount {
+                                showDeleteConfirm = false
+                                deleteAccountError = nil
+                            }
+                        }
                         .transition(.opacity)
                         .accessibilityHidden(true)
                     DeleteAccountConfirmCover(
+                        isDeleting: isDeletingAccount,
+                        errorMessage: deleteAccountError,
                         onConfirm: { confirmDeleteAccount() },
-                        onCancel: { showDeleteConfirm = false }
+                        onCancel: {
+                            guard !isDeletingAccount else { return }
+                            showDeleteConfirm = false
+                            deleteAccountError = nil
+                        }
                     )
                     .transition(.move(edge: .bottom))
                 }
@@ -838,6 +851,7 @@ struct ProfileView: View {
                 .frame(height: 1)
                 .padding(.horizontal, Theme.pageInset)
             Button {
+                deleteAccountError = nil
                 showDeleteConfirm = true
             } label: {
                 HStack(spacing: 6) {
@@ -863,22 +877,31 @@ struct ProfileView: View {
         }
     }
 
-    /// 清掉这次打开应用里属于这个账号的内容，然后「我的」变成未登录。
+    /// 先请求服务端注销。成功后才清掉这次打开应用里属于这个账号的内容，「我的」变成未登录。
     /// 试妆和走秀的示例没有另一份内存记录，这里不改示例。页面在未登录时先不显示，再次登录后示例会重新出现。
     /// 还开着的试妆照片和预约下单填写，由那两页自己丢掉。
     private func confirmDeleteAccount() {
-        guard !session.didDeleteAccount else { return }
-        Task {
-            try? await TravelAPIClient.shared.deleteAccount()
+        guard !session.didDeleteAccount, session.isLoggedIn, !isDeletingAccount else { return }
+        isDeletingAccount = true
+        deleteAccountError = nil
+        Task { @MainActor in
+            defer { isDeletingAccount = false }
+            do {
+                try await TravelAPIClient.shared.deleteAccount()
+            } catch {
+                deleteAccountError = L("暂时无法注销账号，请稍后再试")
+                return
+            }
+            session.deleteAccount()
+            sessionNickname.nickname = nil
+            sessionShippingAddresses.addresses = nil
+            SessionMembership.shared.clear()
+            SubmittedReservations.clear()
+            draft.clear()
+            showReservationCart = false
+            showDeleteConfirm = false
+            deleteAccountError = nil
         }
-        session.deleteAccount()
-        sessionNickname.nickname = nil
-        sessionShippingAddresses.addresses = nil
-        SessionMembership.shared.clear()
-        SubmittedReservations.clear()
-        draft.clear()
-        showReservationCart = false
-        showDeleteConfirm = false
     }
 
     private var placeholder: some View {
@@ -1021,6 +1044,8 @@ struct ProfileView: View {
 /// 从底部弹出的注销确认。点「取消」、点变暗的地方，或把灰条向下拖，都不清资料。
 private struct DeleteAccountConfirmCover: View {
     @Environment(\.languageRuntime) private var languageRuntime
+    var isDeleting: Bool
+    var errorMessage: String?
     var onConfirm: () -> Void
     var onCancel: () -> Void
 
@@ -1053,8 +1078,17 @@ private struct DeleteAccountConfirmCover: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
 
+            if let errorMessage, !errorMessage.isEmpty {
+                Text(errorMessage)
+                    .font(Theme.pingfang(13))
+                    .foregroundStyle(Theme.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+                    .accessibilityAddTraits(.isStaticText)
+            }
+
             Button(action: onConfirm) {
-                Text(L("确认注销"))
+                Text(L(isDeleting ? "正在注销" : "确认注销"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -1062,6 +1096,7 @@ private struct DeleteAccountConfirmCover: View {
                     .background(Capsule().fill(Theme.buttonBlack))
             }
             .buttonStyle(.plain)
+            .disabled(isDeleting)
             .padding(.top, 22)
             .accessibilityHint(L("清除这次打开应用期间的登录和资料"))
 
@@ -1077,6 +1112,7 @@ private struct DeleteAccountConfirmCover: View {
                     }
             }
             .buttonStyle(.plain)
+            .disabled(isDeleting)
             .padding(.top, 12)
             .accessibilityHint(L("不清除资料"))
         }
@@ -1104,7 +1140,7 @@ private struct DeleteAccountConfirmCover: View {
             .gesture(
                 DragGesture(minimumDistance: 20)
                     .onEnded { value in
-                        if value.translation.height > 48 {
+                        if !isDeleting, value.translation.height > 48 {
                             onCancel()
                         }
                     }

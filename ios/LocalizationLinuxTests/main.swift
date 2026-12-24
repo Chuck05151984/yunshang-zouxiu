@@ -13,8 +13,9 @@ struct LocalizationLinuxTests {
         failed += check("中文模式不改写接口用原文", testChineseModeKeepsSourceCopy)
         failed += check("日期场次和剩余名额完整英文化", testBuddyCardCopyIsFullyEnglish)
         failed += check("苹果登录文案中英文", testAppleSignInCopyIsLocalized)
+        failed += check("注销账号文案中英文", testDeleteAccountCopyIsLocalized)
         if failed == 0 {
-            print("全部通过：9 项")
+            print("全部通过：10 项")
         } else {
             print("失败 \(failed) 项")
             exit(1)
@@ -123,5 +124,14 @@ struct LocalizationLinuxTests {
             && L10n.display("暂时无法通过 Apple 登录", language: .english) == "Could not sign in with Apple."
             && L10n.display("这个账号通过 Apple 登录，没有绑定手机号。", language: .english) == "This account uses Sign in with Apple and has no phone number."
             && L10n.display("Apple 登录校验失败", language: .english) == "Apple sign-in verification failed."
+    }
+
+    static func testDeleteAccountCopyIsLocalized() -> Bool {
+        L10n.display("账号已注销", language: .zhHans) == "账号已注销"
+            && L10n.display("账号已注销", language: .english) == "Account deleted"
+            && L10n.display("正在注销", language: .zhHans) == "正在注销"
+            && L10n.display("正在注销", language: .english) == "Deleting"
+            && L10n.display("暂时无法注销账号，请稍后再试", language: .zhHans) == "暂时无法注销账号，请稍后再试"
+            && L10n.display("暂时无法注销账号，请稍后再试", language: .english) == "Could not delete this account. Please try again later."
     }
 }

@@ -17,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"math/big"
 	"net/http"
 	"net/url"
@@ -24,15 +25,17 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 )
 
 const (
 	appleIssuer     = "https://appleid.apple.com"
 	appleKeysURL    = "https://appleid.apple.com/auth/keys"
 	appleTokenURL   = "https://appleid.apple.com/auth/token"
-	appleRevokeURL  = "https://appleid.apple.com/auth/revoke"
 	defaultAppleAud = "live.yunshang.zouxiu"
 )
+
+var appleRevokeURL = "https://appleid.apple.com/auth/revoke"
 
 type appleLoginInput struct {
 	IdentityToken     string `json:"身份令牌"`
@@ -402,6 +405,38 @@ func exchangeAppleCode(ctx context.Context, code string) (string, error) {
 	return strings.TrimSpace(parsed.RefreshToken), nil
 }
 
+type appleRevokeError struct {
+	Status  int
+	Summary string
+	Err     error
+}
+
+func (e *appleRevokeError) Error() string {
+	if e == nil {
+		return "apple revoke failed"
+	}
+	if e.Status > 0 {
+		if e.Summary != "" {
+			return fmt.Sprintf("HTTP %d %s", e.Status, e.Summary)
+		}
+		return fmt.Sprintf("HTTP %d", e.Status)
+	}
+	if e.Summary != "" {
+		return e.Summary
+	}
+	if e.Err != nil {
+		return e.Err.Error()
+	}
+	return "apple revoke failed"
+}
+
+func (e *appleRevokeError) Unwrap() error {
+	if e == nil {
+		return nil
+	}
+	return e.Err
+}
+
 func revokeAppleAccount(ctx context.Context, refreshToken string) error {
 	refreshToken = strings.TrimSpace(refreshToken)
 	if refreshToken == "" {
@@ -413,7 +448,7 @@ func revokeAppleAccount(ctx context.Context, refreshToken string) error {
 	}
 	secret, err := appleClientSecret(cfg, time.Now().UTC())
 	if err != nil {
-		return err
+		return &appleRevokeError{Summary: "client secret unavailable", Err: err}
 	}
 	form := url.Values{}
 	form.Set("client_id", cfg.ClientID)
@@ -422,23 +457,98 @@ func revokeAppleAccount(ctx context.Context, refreshToken string) error {
 	form.Set("token_type_hint", "refresh_token")
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, appleRevokeURL, strings.NewReader(form.Encode()))
 	if err != nil {
-		return err
+		return &appleRevokeError{Summary: "request failed", Err: err}
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		return err
+		return &appleRevokeError{Summary: "network error", Err: err}
 	}
 	defer resp.Body.Close()
+	body, readErr := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("apple revoke status %d", resp.StatusCode)
+		return &appleRevokeError{
+			Status:  resp.StatusCode,
+			Summary: appleRevokeBodySummary(body),
+			Err:     readErr,
+		}
 	}
 	return nil
 }
 
+func appleRevokeBodySummary(body []byte) string {
+	trimmed := strings.TrimSpace(string(body))
+	if trimmed == "" {
+		return ""
+	}
+	var parsed struct {
+		Error            string `json:"error"`
+		ErrorDescription string `json:"error_description"`
+	}
+	if err := json.Unmarshal(body, &parsed); err == nil {
+		parts := make([]string, 0, 2)
+		if code := sanitizeAppleRevokeText(parsed.Error); code != "" {
+			parts = append(parts, code)
+		}
+		if desc := sanitizeAppleRevokeText(parsed.ErrorDescription); desc != "" {
+			parts = append(parts, desc)
+		}
+		return strings.Join(parts, " ")
+	}
+	return sanitizeAppleRevokeText(trimmed)
+}
+
+func sanitizeAppleRevokeText(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	var b strings.Builder
+	for _, r := range raw {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_' || r == '-' || r == ' ' || r == '.' {
+			b.WriteRune(r)
+		}
+		if b.Len() >= 80 {
+			break
+		}
+	}
+	return strings.TrimSpace(b.String())
+}
+
+func logAppleRevocation(ctx context.Context, acc guestAccount) {
+	if acc.AppleSub == "" {
+		return
+	}
+	refreshToken := strings.TrimSpace(acc.AppleRefreshToken)
+	if refreshToken == "" {
+		log.Printf("注销账号：Sign in with Apple 撤销已跳过（没有刷新令牌）")
+		return
+	}
+	if !loadAppleAuthConfig().ready() {
+		log.Printf("注销账号：Sign in with Apple 撤销已跳过（未配置）")
+		return
+	}
+	if err := revokeAppleAccount(ctx, refreshToken); err != nil {
+		log.Printf("注销账号：Sign in with Apple 撤销失败：%s", appleRevokeLogSummary(err))
+		return
+	}
+	log.Printf("注销账号：Sign in with Apple 撤销成功")
+}
+
+func appleRevokeLogSummary(err error) string {
+	if err == nil {
+		return ""
+	}
+	var revokeErr *appleRevokeError
+	if errors.As(err, &revokeErr) {
+		return revokeErr.Error()
+	}
+	return sanitizeAppleRevokeText(err.Error())
+}
+
 func deleteGuestAccount(ctx context.Context, db *sql.DB, acc guestAccount) error {
 	if acc.AppleSub != "" {
-		_ = revokeAppleAccount(ctx, acc.AppleRefreshToken)
+		logAppleRevocation(ctx, acc)
 	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
