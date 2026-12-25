@@ -33,6 +33,10 @@ protocol GuestDataAccessing {
 
     /// 删除已上传的照片和生成的效果在服务端的副本。第一版照片留在页面上，这里先把接口留出来。
     func deleteTryOnPhoto() async throws
+
+    /// 获取我的订单。按约定要登录后才能看自己的订单。
+    /// 登录页这一版还没做，所以这里直接返回示例订单，调用的页面不要先拦一层登录。
+    func fetchMyOrders() async throws -> [GuestOrder]
 }
 
 struct SampleGuestDataAccess: GuestDataAccessing {
@@ -78,5 +82,9 @@ struct SampleGuestDataAccess: GuestDataAccessing {
 
     func deleteTryOnPhoto() async throws {
         // 第一版没有把照片存到服务端。页面自己清掉预览和效果。接口留在这里。
+    }
+
+    func fetchMyOrders() async throws -> [GuestOrder] {
+        SampleData.myOrders
     }
 }
