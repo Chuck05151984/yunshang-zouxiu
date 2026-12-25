@@ -226,7 +226,7 @@ struct EditProfileView: View {
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             Spacer(minLength: 8)
-            Text(displayedMaskedPhone)
+            Text(displayedMaskedPhone.isEmpty ? L("未绑定手机号") : displayedMaskedPhone)
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .multilineTextAlignment(.trailing)
@@ -238,7 +238,7 @@ struct EditProfileView: View {
     }
 
     private var phoneNote: some View {
-        Text(L("登录用的手机号，这一版只显示，不能修改。"))
+        Text(L(displayedMaskedPhone.isEmpty ? "这个账号通过 Apple 登录，没有绑定手机号。" : "登录用的手机号，这一版只显示，不能修改。"))
             .font(Theme.pingfang(12))
             .foregroundStyle(Theme.hint)
             .fixedSize(horizontal: false, vertical: true)

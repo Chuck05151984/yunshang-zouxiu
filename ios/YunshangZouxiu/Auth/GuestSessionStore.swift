@@ -1,15 +1,18 @@
 import Foundation
 import Security
 
-/// 登录成功后把手机号、会话令牌和昵称放进钥匙串，关掉应用后再打开仍保持登录。
+/// 登录成功后把账号编号、手机号、会话令牌和昵称放进钥匙串，关掉应用后再打开仍保持登录。
+/// 苹果账号可以没有手机号，这时只靠账号编号识别。
 enum GuestSessionStore {
     private static let service = "live.yunshang.zouxiu.session"
+    private static let accountIDAccount = "accountID"
     private static let phoneAccount = "phone"
     private static let tokenAccount = "token"
     private static let nicknameAccount = "nickname"
     private static let maskedPhoneAccount = "maskedPhone"
 
     static func save(_ login: GuestLogin) {
+        write(account: accountIDAccount, value: login.accountID)
         write(account: phoneAccount, value: login.phoneDigits)
         write(account: tokenAccount, value: login.token)
         write(account: nicknameAccount, value: login.nickname)
@@ -18,10 +21,14 @@ enum GuestSessionStore {
     }
 
     static func load() -> GuestLogin? {
-        guard let phone = read(account: phoneAccount),
-              let token = read(account: tokenAccount),
-              !phone.isEmpty,
-              !token.isEmpty else {
+        guard let token = read(account: tokenAccount), !token.isEmpty else {
+            GuestAuthToken.current = nil
+            return nil
+        }
+        let phone = read(account: phoneAccount) ?? ""
+        let storedAccount = read(account: accountIDAccount) ?? ""
+        let accountID = storedAccount.isEmpty ? phone : storedAccount
+        guard !accountID.isEmpty else {
             GuestAuthToken.current = nil
             return nil
         }
@@ -30,11 +37,13 @@ enum GuestSessionStore {
             phoneDigits: phone,
             token: token,
             nickname: read(account: nicknameAccount),
-            maskedPhone: read(account: maskedPhoneAccount)
+            maskedPhone: read(account: maskedPhoneAccount),
+            accountID: accountID
         )
     }
 
     static func clear() {
+        delete(account: accountIDAccount)
         delete(account: phoneAccount)
         delete(account: tokenAccount)
         delete(account: nicknameAccount)

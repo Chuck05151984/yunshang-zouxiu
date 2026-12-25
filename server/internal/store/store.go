@@ -11,8 +11,10 @@ import (
 )
 
 // 套餐、造型、合作地点／合作方，以及后台录入的租赁店和衣服。
-// 预约、订单、会员、剧集、客人都不建表。
-// 没有迁移版本表。表只在不存在时创建，已有表启动时不改结构。
+// 1.1a 另建预约订单和成片交付表。1.1b 另建拼拍团、成员、短信验证码、登录会话和个人资料表。
+// 苹果登录另建不依赖手机号的客人账号表，并给会话、预约和拼团补上账号编号。
+// 已有表只做安全加列，不删行、不改已有列。
+// 没有迁移版本表。表只在不存在时创建；已有库启动时按缺列补齐。
 var schema = []string{
 	`CREATE TABLE IF NOT EXISTS packages (
 		id TEXT PRIMARY KEY,
@@ -138,6 +140,10 @@ func Open(path string) (*sql.DB, error) {
 			_ = db.Close()
 			return nil, fmt.Errorf("建表: %w", err)
 		}
+	}
+	if err := migrate(db); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("迁移数据库: %w", err)
 	}
 	return db, nil
 }

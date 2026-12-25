@@ -504,6 +504,7 @@ struct SMSVerifyResult: Codable {
     let nickname: String
     let maskedPhone: String
     let isNewUser: Bool
+    let accountID: String
 
     enum CodingKeys: String, CodingKey {
         case result = "登录结果"
@@ -513,6 +514,7 @@ struct SMSVerifyResult: Codable {
         case nickname = "昵称"
         case maskedPhone = "脱敏手机号"
         case isNewUser = "是否新用户"
+        case accountID = "账号编号"
     }
 
     init(from decoder: Decoder) throws {
@@ -524,6 +526,7 @@ struct SMSVerifyResult: Codable {
         nickname = try container.decodeIfPresent(String.self, forKey: .nickname) ?? ""
         maskedPhone = try container.decodeIfPresent(String.self, forKey: .maskedPhone) ?? ""
         isNewUser = try container.decodeIfPresent(Bool.self, forKey: .isNewUser) ?? false
+        accountID = try container.decodeIfPresent(String.self, forKey: .accountID) ?? ""
     }
 
     var token: String {
@@ -536,17 +539,20 @@ struct GuestRemoteProfile: Codable, Equatable {
     let phone: String
     let maskedPhone: String
     let nickname: String
+    let accountID: String
 
     enum CodingKeys: String, CodingKey {
         case phone = "手机号"
         case maskedPhone = "脱敏手机号"
         case nickname = "昵称"
+        case accountID = "账号编号"
     }
 
-    init(phone: String, maskedPhone: String, nickname: String) {
+    init(phone: String, maskedPhone: String, nickname: String, accountID: String = "") {
         self.phone = phone
         self.maskedPhone = maskedPhone
         self.nickname = nickname
+        self.accountID = accountID
     }
 
     init(from decoder: Decoder) throws {
@@ -554,6 +560,21 @@ struct GuestRemoteProfile: Codable, Equatable {
         phone = try container.decodeIfPresent(String.self, forKey: .phone) ?? ""
         maskedPhone = try container.decodeIfPresent(String.self, forKey: .maskedPhone) ?? ""
         nickname = try container.decodeIfPresent(String.self, forKey: .nickname) ?? ""
+        accountID = try container.decodeIfPresent(String.self, forKey: .accountID) ?? ""
+    }
+}
+
+struct AppleLoginBody: Encodable {
+    let identityToken: String
+    let authorizationCode: String
+    let nonce: String
+    let fullName: String
+
+    enum CodingKeys: String, CodingKey {
+        case identityToken = "身份令牌"
+        case authorizationCode = "授权码"
+        case nonce = "随机数"
+        case fullName = "名字"
     }
 }
 

@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 /// 手机号登录。未登录就去做要登录的事时，盖在原来那一页上面。
@@ -19,6 +20,7 @@ struct LoginView: View {
     @State private var isSendingCode = false
     @State private var countdown = 0
     @State private var countdownTask: Task<Void, Never>?
+    @State private var appleNonce = ""
     @FocusState private var focused: Field?
 
     init(
@@ -67,7 +69,7 @@ struct LoginView: View {
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
                 .padding(.top, 28)
-            Text(L("手机号登录"))
+            Text(L("登录云裳走秀"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 8)
@@ -147,7 +149,41 @@ struct LoginView: View {
 
             loginButton
                 .padding(.top, 22)
+
+            appleDivider
+                .padding(.top, 22)
+            appleButton
+                .padding(.top, 16)
         }
+    }
+
+    private var appleDivider: some View {
+        HStack(spacing: 12) {
+            hairline
+            Text(L("或"))
+                .font(Theme.pingfang(12))
+                .foregroundStyle(Theme.hint)
+            hairline
+        }
+    }
+
+    private var appleButton: some View {
+        SignInWithAppleButton(.signIn) { request in
+            focused = nil
+            notice = nil
+            let nonce = AppleSignInNonce.random()
+            appleNonce = nonce
+            request.requestedScopes = [.fullName, .email]
+            request.nonce = AppleSignInNonce.sha256(nonce)
+        } onCompletion: { result in
+            Task { await handleApple(result) }
+        }
+        .signInWithAppleButtonStyle(.black)
+        .frame(maxWidth: .infinity)
+        .frame(height: 52)
+        .environment(\.locale, languageRuntime.language == .english ? Locale(identifier: "en") : Locale(identifier: "zh-Hans"))
+        .accessibilityLabel(L("通过 Apple 登录"))
+        .disabled(isSubmitting)
     }
 
     private func fieldLabel(_ title: String) -> some View {
@@ -280,6 +316,43 @@ struct LoginView: View {
             notice = hint
         } catch {
             notice = L("暂时无法登录")
+        }
+    }
+
+    private func handleApple(_ result: Result<ASAuthorization, Error>) async {
+        guard !isSubmitting else { return }
+        switch result {
+        case .failure(let error):
+            if let authError = error as? ASAuthorizationError, authError.code == .canceled {
+                return
+            }
+            notice = L("暂时无法通过 Apple 登录")
+        case .success(let authorization):
+            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                  let tokenData = credential.identityToken,
+                  let identityToken = String(data: tokenData, encoding: .utf8),
+                  !identityToken.isEmpty else {
+                notice = L("Apple 登录凭证无效")
+                return
+            }
+            let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            let name = AppleSignInNonce.displayName(from: credential.fullName)
+            isSubmitting = true
+            defer { isSubmitting = false }
+            do {
+                let login = try await client.loginWithApple(
+                    identityToken: identityToken,
+                    authorizationCode: code,
+                    nonce: appleNonce,
+                    fullName: name
+                )
+                session.signIn(login)
+                onLoggedIn()
+            } catch GuestLoginError.hint(let hint) {
+                notice = hint
+            } catch {
+                notice = L("暂时无法通过 Apple 登录")
+            }
         }
     }
 }

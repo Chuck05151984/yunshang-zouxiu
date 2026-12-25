@@ -112,4 +112,23 @@ final class AccountLookStoreTests: XCTestCase {
         XCTAssertFalse(store.saveTryOn(phone: nil, item: item))
         XCTAssertTrue(store.tryOns(phone: nil).isEmpty)
     }
+
+    func testAppleAccountIDIsIsolatedFromPhoneAccounts() {
+        store.saveTryOn(
+            phone: "15167912098",
+            item: SavedTryOn(id: "try-phone", title: "手机号账号", imageName: "look-01", cropX: 0.5, cropY: 0.2)
+        )
+        store.saveTryOn(
+            phone: "apple-abc123",
+            item: SavedTryOn(id: "try-apple", title: "苹果账号", imageName: "look-02", cropX: 0.5, cropY: 0.2)
+        )
+
+        XCTAssertEqual(store.tryOns(phone: "15167912098").map(\.id), ["try-phone"])
+        XCTAssertEqual(store.tryOns(phone: "apple-abc123").map(\.id), ["try-apple"])
+        XCTAssertTrue(store.runways(phone: "apple-abc123").isEmpty)
+
+        store.clear(phone: "apple-abc123")
+        XCTAssertTrue(store.tryOns(phone: "apple-abc123").isEmpty)
+        XCTAssertEqual(store.tryOns(phone: "15167912098").map(\.id), ["try-phone"])
+    }
 }

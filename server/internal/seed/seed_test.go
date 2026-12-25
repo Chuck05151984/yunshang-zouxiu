@@ -205,6 +205,44 @@ func TestSampleGarmentPricesMatchLookSums(t *testing.T) {
 	}
 }
 
+func TestEnrichExistingLooksWithoutChangingOldColumns(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old.sqlite")
+	db, err := store.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := loadSample(t)
+	if _, err := Apply(db, file); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE looks SET starting_price_yuan = 721, recommended_spots = '', solo_price_yuan = 0 WHERE number = '01'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	db, err = store.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if _, err := Apply(db, file); err != nil {
+		t.Fatal(err)
+	}
+	var starting, solo int
+	var spots, name string
+	if err := db.QueryRow(`SELECT name, starting_price_yuan, recommended_spots, solo_price_yuan FROM looks WHERE number = '01'`).Scan(&name, &starting, &spots, &solo); err != nil {
+		t.Fatal(err)
+	}
+	if name != "齐胸春罗" || starting != 721 {
+		t.Fatalf("原有造型列被改动: %s %d", name, starting)
+	}
+	if spots == "" || solo != 1280 {
+		t.Fatalf("拍摄字段未补齐: %s %d", spots, solo)
+	}
+}
+
 func TestCopySampleGarmentPhotosSkipsExisting(t *testing.T) {
 	file := loadSample(t)
 	_, caller, _, ok := runtime.Caller(0)

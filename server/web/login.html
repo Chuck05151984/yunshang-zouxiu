@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>后台登录 · 云裳走秀</title>
-  <link rel="stylesheet" href="/后台/静态/admin.css">
+  <link rel="stylesheet" {{attr "href" .Links.CSS}}>
 </head>
 <body>
   {{template "topbar" .}}
@@ -12,10 +12,10 @@
     <p class="eyebrow">平台运营人员使用</p>
     <h1>后台登录</h1>
     <p class="lead">登录后，可以新增租赁店，并为店铺录入衣服。</p>
-    <form method="post" action="/后台/登录">
+    <form method="post" {{attr "action" .Links.Login}}>
       <label class="line-field">
         <span>账号</span>
-        <input name="账号" value="{{.Account}}" placeholder="请输入示例账号" autocomplete="username" required>
+        <input name="账号" value="{{.Account}}" placeholder="{{.Placeholder}}" autocomplete="username" required>
       </label>
       <label class="line-field">
         <span>密码</span>
@@ -24,7 +24,7 @@
       {{if .Error}}<p class="form-error">{{.Error}}</p>{{end}}
       <button type="submit" class="primary block">登录</button>
     </form>
-    <p class="login-note">第一版使用示例账号</p>
+    <p class="login-note">{{.Note}}</p>
   </main>
 </body>
 </html>

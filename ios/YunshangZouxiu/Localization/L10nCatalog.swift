@@ -782,5 +782,18 @@ extension L10n {
         "%@ 公斤": "%@ kg",
         "%@ 秒后重发": "Resend in %@s",
         "%@，风格相似，%@起": "%@, similar style, from %@",
+        "登录云裳走秀": "Sign in to Yunshang Runway",
+        "通过 Apple 登录": "Sign in with Apple",
+        "或": "or",
+        "暂时无法通过 Apple 登录": "Could not sign in with Apple.",
+        "Apple 登录凭证无效": "The Apple sign-in credential is invalid.",
+        "请提交 Apple 身份令牌": "Please submit the Apple identity token.",
+        "请提交登录随机数": "Please submit the sign-in nonce.",
+        "暂时无法校验 Apple 登录": "Could not verify Apple sign-in right now.",
+        "Apple 登录已过期，请重新登录": "Apple sign-in expired. Please try again.",
+        "Apple 登录校验失败": "Apple sign-in verification failed.",
+        "请用 JSON 提交 Apple 登录凭证": "Please submit the Apple sign-in credential as JSON.",
+        "未绑定手机号": "No phone number",
+        "这个账号通过 Apple 登录，没有绑定手机号。": "This account uses Sign in with Apple and has no phone number.",
     ]
 }

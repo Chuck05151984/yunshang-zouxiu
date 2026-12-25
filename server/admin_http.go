@@ -6,7 +6,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -18,13 +17,23 @@ type serverApp struct {
 	db       *sql.DB
 	storage  string
 	sessions *sessions
+	auth     adminCredentials
+	sms      smsSender
 }
 
-func newApp(db *sql.DB, storageDir string) *serverApp {
-	return &serverApp{db: db, storage: storageDir, sessions: newSessions()}
+func newApp(db *sql.DB, storageDir string, auth adminCredentials) *serverApp {
+	app := &serverApp{db: db, storage: storageDir, sessions: newSessions(), auth: auth}
+	if cfg := loadAliyunSMSConfig(); cfg.ready() {
+		app.sms = newAliyunSMSClient(cfg)
+	}
+	return app
 }
 
 func newRouterAt(db *sql.DB, storageDir string) *gin.Engine {
+	return newRouterWithAuth(db, storageDir, loadAdminCredentials())
+}
+
+func newRouterWithAuth(db *sql.DB, storageDir string, auth adminCredentials) *gin.Engine {
 	if storageDir == "" {
 		dir, err := os.MkdirTemp("", "yunshang-admin-")
 		if err != nil {
@@ -32,7 +41,7 @@ func newRouterAt(db *sql.DB, storageDir string) *gin.Engine {
 		}
 		storageDir = dir
 	}
-	return newApp(db, storageDir).router()
+	return newApp(db, storageDir, auth).router()
 }
 
 func (a *serverApp) router() *gin.Engine {
@@ -41,6 +50,49 @@ func (a *serverApp) router() *gin.Engine {
 	_ = router.SetTrustedProxies(nil)
 	router.GET("/health", health(a.db))
 	router.GET(homeLooksPath, homeLooks(a.db))
+	router.GET("/privacy", a.privacy)
+	router.GET("/privacy/", a.privacy)
+	router.GET("/privacy/index.html", a.privacy)
+	a.mountAPI(router)
+
+	a.mountAdmin(router, true)
+	a.mountAdmin(router, false)
+	return router
+}
+
+func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
+	if english {
+		router.GET("/admin/static/admin.css", a.adminCSS)
+		router.GET("/admin/login", a.loginPage)
+		router.POST("/admin/login", a.login)
+		router.POST("/admin/logout", a.logout)
+
+		api := router.Group("/admin", a.requireAPI)
+		api.GET("/rental-shops", a.listShopsAPI)
+		api.POST("/rental-shops", a.createShopAPI)
+		api.GET("/rental-shops/:id/garments", a.listGarmentsAPI)
+		api.POST("/rental-shops/:id/garments", a.createGarmentAPI)
+		api.GET("/garment-photos/:id", a.garmentPhoto)
+		api.GET("/delivery/:id", a.adminDeliveryFile)
+
+		pages := router.Group("/admin", a.requirePage)
+		pages.GET("", a.shopPage)
+		pages.GET("/shops/:id", a.shopPage)
+		pages.POST("/shops", a.createShopPage)
+		pages.POST("/shops/:id/garments", a.createGarmentPage)
+		pages.GET("/orders", a.ordersPage)
+		pages.GET("/orders/:id", a.orderDetailPage)
+		pages.POST("/orders/:id/schedule", a.saveOrderSchedulePage)
+		pages.POST("/orders/:id/status", a.saveOrderStatusPage)
+		pages.POST("/orders/:id/delivery", a.uploadDeliveryPage)
+		pages.POST("/orders/:id/delivery/:item/delete", a.deleteDeliveryPage)
+		pages.POST("/orders/:id/deliver", a.markDeliveredPage)
+		pages.GET("/buddy-groups", a.buddyGroupsPage)
+		pages.GET("/buddy-groups/:id", a.buddyGroupDetailPage)
+		pages.POST("/buddy-groups/:id/schedule", a.saveBuddySchedulePage)
+		pages.POST("/buddy-groups/:id/status", a.saveBuddyStatusPage)
+		return
+	}
 
 	router.GET("/后台/静态/admin.css", a.adminCSS)
 	router.GET("/后台/登录", a.loginPage)
@@ -53,13 +105,24 @@ func (a *serverApp) router() *gin.Engine {
 	api.GET("/租赁店/:id/衣服", a.listGarmentsAPI)
 	api.POST("/租赁店/:id/衣服", a.createGarmentAPI)
 	api.GET("/衣服照片/:id", a.garmentPhoto)
+	api.GET("/成片/:id", a.adminDeliveryFile)
 
 	pages := router.Group("/后台", a.requirePage)
 	pages.GET("", a.shopPage)
 	pages.GET("/店铺/:id", a.shopPage)
 	pages.POST("/店铺", a.createShopPage)
 	pages.POST("/店铺/:id/衣服", a.createGarmentPage)
-	return router
+	pages.GET("/预约", a.ordersPage)
+	pages.GET("/预约/:id", a.orderDetailPage)
+	pages.POST("/预约/:id/排班", a.saveOrderSchedulePage)
+	pages.POST("/预约/:id/状态", a.saveOrderStatusPage)
+	pages.POST("/预约/:id/成片", a.uploadDeliveryPage)
+	pages.POST("/预约/:id/成片/:item/删除", a.deleteDeliveryPage)
+	pages.POST("/预约/:id/交付", a.markDeliveredPage)
+	pages.GET("/拼团", a.buddyGroupsPage)
+	pages.GET("/拼团/:id", a.buddyGroupDetailPage)
+	pages.POST("/拼团/:id/排班", a.saveBuddySchedulePage)
+	pages.POST("/拼团/:id/状态", a.saveBuddyStatusPage)
 }
 
 func (a *serverApp) requireAPI(c *gin.Context) {
@@ -72,7 +135,7 @@ func (a *serverApp) requireAPI(c *gin.Context) {
 
 func (a *serverApp) requirePage(c *gin.Context) {
 	if !a.sessions.valid(tokenFrom(c)) {
-		c.Redirect(http.StatusFound, "/后台/登录")
+		c.Redirect(http.StatusFound, adminPathsFrom(c).loginURL())
 		c.Abort()
 		return
 	}
@@ -81,12 +144,16 @@ func (a *serverApp) requirePage(c *gin.Context) {
 
 func (a *serverApp) login(c *gin.Context) {
 	account, password, asJSON := readCredentials(c)
-	if !exampleCredentials(account, password) {
+	if !a.auth.matches(account, password) {
+		hint := "账号或密码不正确"
+		if !a.auth.ready {
+			hint = "后台登录还没有设置"
+		}
 		if asJSON {
-			c.JSON(http.StatusUnauthorized, gin.H{"提示": "账号或密码不正确"})
+			c.JSON(http.StatusUnauthorized, gin.H{"提示": hint})
 			return
 		}
-		a.renderLogin(c, http.StatusUnauthorized, "账号或密码不正确", account)
+		a.renderLogin(c, http.StatusUnauthorized, hint, account)
 		return
 	}
 	token, err := a.sessions.start()
@@ -104,14 +171,14 @@ func (a *serverApp) login(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"登录结果": "已登录", "后台登录信息": token})
 		return
 	}
-	c.Redirect(http.StatusSeeOther, "/后台")
+	c.Redirect(http.StatusSeeOther, adminPathsFrom(c).homeURL())
 }
 
 func (a *serverApp) logout(c *gin.Context) {
 	a.sessions.end(tokenFrom(c))
 	clearAdminCookie(c)
 	if c.PostForm("页面") == "1" {
-		c.Redirect(http.StatusSeeOther, "/后台/登录")
+		c.Redirect(http.StatusSeeOther, adminPathsFrom(c).loginURL())
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"登录结果": "已退出"})
@@ -158,7 +225,7 @@ func (a *serverApp) createShopAPI(c *gin.Context) {
 }
 
 func (a *serverApp) listGarmentsAPI(c *gin.Context) {
-	garments, err := listRentalGarments(c.Request.Context(), a.db, c.Param("id"))
+	garments, err := listRentalGarments(c.Request.Context(), a.db, c.Param("id"), adminPathsFrom(c).photoPrefix())
 	if err != nil {
 		writeAPIError(c, err)
 		return
@@ -176,7 +243,7 @@ func (a *serverApp) createGarmentAPI(c *gin.Context) {
 		writeAPIError(c, err)
 		return
 	}
-	garment, err := saveRentalGarment(c.Request.Context(), a.db, a.storage, c.Param("id"), in, photo)
+	garment, err := saveRentalGarment(c.Request.Context(), a.db, a.storage, c.Param("id"), in, photo, adminPathsFrom(c).photoPrefix())
 	if err != nil {
 		writeAPIError(c, err)
 		return
@@ -338,7 +405,7 @@ func (a *serverApp) createShopPage(c *gin.Context) {
 		}, status)
 		return
 	}
-	c.Redirect(http.StatusSeeOther, "/后台/店铺/"+url.PathEscape(shop.ID))
+	c.Redirect(http.StatusSeeOther, adminPathsFrom(c).shopURL(shop.ID))
 }
 
 func (a *serverApp) createGarmentPage(c *gin.Context) {
@@ -349,12 +416,12 @@ func (a *serverApp) createGarmentPage(c *gin.Context) {
 		a.renderShop(c, id, shopFormState{OpenGarment: true, GarmentError: hint, Draft: draft}, status)
 		return
 	}
-	if _, err := saveRentalGarment(c.Request.Context(), a.db, a.storage, id, in, photo); err != nil {
+	if _, err := saveRentalGarment(c.Request.Context(), a.db, a.storage, id, in, photo, adminPathsFrom(c).photoPrefix()); err != nil {
 		hint, status := explainAdmin(err)
 		a.renderShop(c, id, shopFormState{OpenGarment: true, GarmentError: hint, Draft: draft}, status)
 		return
 	}
-	c.Redirect(http.StatusSeeOther, "/后台/店铺/"+url.PathEscape(id))
+	c.Redirect(http.StatusSeeOther, adminPathsFrom(c).shopURL(id))
 }
 
 func explainAdmin(err error) (string, int) {

@@ -296,7 +296,7 @@ struct ProfileView: View {
         .onChange(of: session.isLoggedIn) { _, _ in
             Task { await load() }
         }
-        .onChange(of: session.phoneDigits) { _, _ in
+        .onChange(of: session.accountID) { _, _ in
             Task { await load() }
         }
     }
@@ -456,7 +456,7 @@ struct ProfileView: View {
                     .font(Theme.songti(22))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
-                Text(Lf("手机号 %@", String(describing: profile.maskedPhone)))
+                Text(profile.maskedPhone.isEmpty ? L("通过 Apple 登录") : Lf("手机号 %@", String(describing: profile.maskedPhone)))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .lineLimit(1)
@@ -868,6 +868,9 @@ struct ProfileView: View {
     /// 还开着的试妆照片和预约下单填写，由那两页自己丢掉。
     private func confirmDeleteAccount() {
         guard !session.didDeleteAccount else { return }
+        Task {
+            try? await TravelAPIClient.shared.deleteAccount()
+        }
         session.deleteAccount()
         sessionNickname.nickname = nil
         sessionShippingAddresses.addresses = nil
@@ -1002,8 +1005,9 @@ struct ProfileView: View {
         do {
             let remote = try await TravelAPIClient.shared.fetchProfile()
             let phone = remote.phone.isEmpty ? session.phoneDigits : remote.phone
+            let account = remote.accountID.isEmpty ? session.accountID : remote.accountID
             session.applyProfile(
-                nickname: GuestProfileIdentity.resolvedNickname(phone: phone, serverNickname: remote.nickname),
+                nickname: GuestProfileIdentity.resolvedNickname(phone: phone.isEmpty ? account : phone, serverNickname: remote.nickname),
                 maskedPhone: GuestProfileIdentity.resolvedMaskedPhone(phone: phone, serverMasked: remote.maskedPhone),
                 phoneDigits: phone
             )

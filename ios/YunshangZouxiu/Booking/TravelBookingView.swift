@@ -651,7 +651,8 @@ struct TravelBookingView: View {
 
     private func fillLoggedInPhone() {
         if phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           let digits = session.login?.phoneDigits {
+           let digits = session.login?.phoneDigits,
+           MainlandMobile.isValid(digits) {
             phone = digits
         }
         if guestName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
