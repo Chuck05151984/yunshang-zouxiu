@@ -10,7 +10,9 @@ import UniformTypeIdentifiers
 struct TryOnView: View {
     let presetPackageID: String?
     private let client: GuestDataAccessing
+    let draft: ReservationDraft
     var onBack: () -> Void
+    var onGoHome: () -> Void
 
     @State private var options: TryOnOptions?
     @State private var loadFailed = false
@@ -29,11 +31,22 @@ struct TryOnView: View {
     @State private var showResult = false
     @State private var focusEffectID: String?
     @State private var generateTask: Task<Void, Never>?
+    @State private var showBooking = false
+    @State private var bookingSubject: BookingSubject?
+    @State private var isOpeningBooking = false
 
-    init(presetPackageID: String?, client: GuestDataAccessing, onBack: @escaping () -> Void) {
+    init(
+        presetPackageID: String?,
+        client: GuestDataAccessing,
+        draft: ReservationDraft,
+        onBack: @escaping () -> Void,
+        onGoHome: @escaping () -> Void
+    ) {
         self.presetPackageID = presetPackageID
         self.client = client
+        self.draft = draft
         self.onBack = onBack
+        self.onGoHome = onGoHome
     }
 
     var body: some View {
@@ -105,12 +118,28 @@ struct TryOnView: View {
                     focusID: $focusEffectID,
                     onBack: { showResult = false },
                     onChangeLook: { showResult = false },
-                    onDeletePhoto: deletePhoto
+                    onDeletePhoto: deletePhoto,
+                    onReserve: { effect in
+                        Task { await openBooking(effect) }
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showResult)
+        .overlay {
+            if showBooking, let bookingSubject {
+                BookingOrderView(
+                    subject: bookingSubject,
+                    client: client,
+                    draft: draft,
+                    onBack: { showBooking = false },
+                    onGoHome: onGoHome
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showBooking)
     }
 
     private var canGenerate: Bool {
@@ -570,6 +599,23 @@ struct TryOnView: View {
         }
     }
 
+    /// 选了套餐就按那一套预约，不加项。没选套餐就按这次试妆的造型预约。
+    private func openBooking(_ effect: TryOnEffect) async {
+        guard !isOpeningBooking else { return }
+        isOpeningBooking = true
+        defer { isOpeningBooking = false }
+        if let id = effect.selection.packageID {
+            if let detail = try? await client.fetchExperiencePackage(id: id) {
+                bookingSubject = .package(detail.package, addOns: [])
+                showBooking = true
+                return
+            }
+        }
+        let looks = (try? await client.fetchHomeRunwayLooks(category: nil)) ?? []
+        bookingSubject = .tryOn(effect, looks: looks)
+        showBooking = true
+    }
+
     private func deletePhoto() {
         showResult = false
         preview = nil
@@ -637,9 +683,21 @@ private struct TryOnPrivacySheet: View {
 }
 
 #Preview("试妆") {
-    TryOnView(presetPackageID: nil, client: SampleGuestDataAccess(), onBack: {})
+    TryOnView(
+        presetPackageID: nil,
+        client: SampleGuestDataAccess(),
+        draft: ReservationDraft(),
+        onBack: {},
+        onGoHome: {}
+    )
 }
 
 #Preview("从雅集进入") {
-    TryOnView(presetPackageID: "package-gathering", client: SampleGuestDataAccess(), onBack: {})
+    TryOnView(
+        presetPackageID: "package-gathering",
+        client: SampleGuestDataAccess(),
+        draft: ReservationDraft(),
+        onBack: {},
+        onGoHome: {}
+    )
 }

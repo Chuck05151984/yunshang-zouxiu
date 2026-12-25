@@ -3,13 +3,14 @@ import SwiftUI
 import UIKit
 
 /// 试妆结果。没有单独的设计图，顶栏、字体、胶囊按钮和套餐详情、试妆页同一套。
-/// 效果图是示例图。「看我走秀」和「预约这套」这一版不打开新页面。
+/// 效果图是示例图。「看我走秀」这一版不打开新页面。「预约这套」打开预约下单。
 struct TryOnResultView: View {
     let effects: [TryOnEffect]
     @Binding var focusID: String?
     var onBack: () -> Void
     var onChangeLook: () -> Void
     var onDeletePhoto: () -> Void
+    var onReserve: (TryOnEffect) -> Void
 
     @State private var saveMessage: String?
 
@@ -221,7 +222,9 @@ struct TryOnResultView: View {
                 .accessibilityHint("走秀视频还没做")
             }
             Button {
-                // 预约下单是后面的功能，这一版不新做，也不跳转。
+                if let current {
+                    onReserve(current)
+                }
             } label: {
                 Text("预约这套")
                     .font(Theme.pingfang(15))
@@ -231,7 +234,7 @@ struct TryOnResultView: View {
                     .background(Capsule().fill(Theme.buttonBlack))
             }
             .buttonStyle(.plain)
-            .accessibilityHint("预约下单还没做")
+            .accessibilityHint("打开预约下单")
             HStack(spacing: 12) {
                 outlineButton("保存效果图", action: saveCurrentEffect)
                 outlineButton("删除我的照片", action: onDeletePhoto)

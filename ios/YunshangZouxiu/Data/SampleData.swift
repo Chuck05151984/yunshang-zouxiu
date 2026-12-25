@@ -83,7 +83,7 @@ enum SampleData {
         PackageAddOn(id: "addon-extra-look", name: "加换一套造型", price: 150)
     ]
 
-    /// 我的订单设计图上的三笔。预约下单还没做，所以不是提交出来的，就是这三笔示例。
+    /// 我的订单设计图上的三笔。提交预约不写进这里，所以仍是这三笔示例。
     /// 照片不另做，用对应套餐在列表和详情里已经在用的那张。
     static let myOrders: [GuestOrder] = [
         GuestOrder(

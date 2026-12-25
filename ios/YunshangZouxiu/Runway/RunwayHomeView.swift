@@ -61,9 +61,13 @@ struct RunwayHomeView: View {
         .animation(.easeInOut(duration: 0.2), value: showPackages)
         .overlay {
             if showTryOn {
-                TryOnView(presetPackageID: nil, client: client, onBack: {
-                    showTryOn = false
-                })
+                TryOnView(
+                    presetPackageID: nil,
+                    client: client,
+                    draft: draft,
+                    onBack: { showTryOn = false },
+                    onGoHome: { showTryOn = false }
+                )
                 .transition(.move(edge: .trailing))
             }
         }
