@@ -361,24 +361,37 @@ struct RunwayVideoView: View {
         .buttonStyle(.plain)
     }
 
-    /// 和试妆结果「保存效果图」一样，存进手机相册。没有视频文件时存的是这张示例图。
+    /// 登录后写入当前账号的「我的走秀」，并尽量存进相册。没有视频文件时存的是这张示例图。
     private func saveSample() {
-        guard let image = UIImage(named: sample.imageName) else {
-            saveMessage = "暂时无法保存"
-            return
-        }
-        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
-            Task { @MainActor in
-                guard status == .authorized || status == .limited else {
-                    saveMessage = "需要允许访问相册。可以在手机设置中开启权限。"
-                    return
-                }
-                PHPhotoLibrary.shared().performChanges {
-                    PHAssetChangeRequest.creationRequestForAsset(from: image)
-                } completionHandler: { saved, _ in
-                    Task { @MainActor in
-                        saveMessage = saved ? "已保存到相册" : "暂时无法保存"
-                    }
+        let item = SavedRunway(
+            id: sample.effect.id,
+            title: lookName,
+            subtitle: sample.isSample ? "示例效果" : lookMeta,
+            imageName: sample.imageName,
+            cropX: 0.50,
+            cropY: 0.30
+        )
+        Task { @MainActor in
+            do {
+                try await client.saveRunway(item)
+            } catch {
+                saveMessage = "请先登录后再保存走秀"
+                return
+            }
+            guard let image = UIImage(named: sample.imageName) else {
+                saveMessage = "已记入我的走秀"
+                return
+            }
+            let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+            guard status == .authorized || status == .limited else {
+                saveMessage = "已记入我的走秀。需要允许访问相册才能同时存进相册。"
+                return
+            }
+            PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.creationRequestForAsset(from: image)
+            } completionHandler: { saved, _ in
+                Task { @MainActor in
+                    saveMessage = saved ? "已保存到相册，并记入我的走秀" : "已记入我的走秀，但相册没有保存成功"
                 }
             }
         }

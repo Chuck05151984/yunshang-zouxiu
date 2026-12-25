@@ -32,6 +32,7 @@ struct TravelBookingView: View {
     @State private var submittedOrder: TravelBookingOrder?
     @State private var showMyBookings = false
     @State private var pendingLogin: PendingLogin?
+    @State private var buddyCreate: BuddyCreateSeed?
     @FocusState private var focusedField: Field?
 
     var body: some View {
@@ -87,6 +88,17 @@ struct TravelBookingView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showMyBookings)
+        .fullScreenCover(item: $buddyCreate) { seed in
+            BuddyCreateView(
+                seed: seed,
+                client: client,
+                draft: draft,
+                onBack: { buddyCreate = nil },
+                onCreated: { _ in
+                    buddyCreate = nil
+                }
+            )
+        }
         .loginCover(pending: $pendingLogin, client: client)
         .task {
             await loadLook()
@@ -196,6 +208,27 @@ struct TravelBookingView: View {
             Text("填写预约")
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
+            HStack(spacing: 10) {
+                Text("单人预约")
+                    .font(Theme.pingfang(13))
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
+                    .background(Capsule().fill(Theme.buttonBlack))
+                Button {
+                    buddyCreate = BuddyCreateSeed(lookNumber: lookNumber)
+                } label: {
+                    Text("发起拼拍")
+                        .font(Theme.pingfang(13))
+                        .foregroundStyle(Theme.title)
+                        .padding(.horizontal, 12)
+                        .frame(height: 32)
+                        .background(Capsule().stroke(Theme.buttonBlack, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("切换到拼拍模式")
+            }
+            .padding(.top, 8)
         }
         .padding(.top, 8)
     }
@@ -646,7 +679,9 @@ struct TravelBookingView: View {
             phone = digits
         }
         if guestName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            guestName = SampleData.guestProfile.nickname
+            if let nickname = session.login?.nickname, !nickname.isEmpty {
+                guestName = nickname
+            }
         }
     }
 

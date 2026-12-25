@@ -3,7 +3,7 @@ import SwiftUI
 /// 手机号登录。未登录就去做要登录的事时，盖在原来那一页上面。
 /// 左上角返回，回到打开登录页之前的那一页，不登录。
 /// 登录成功后关掉这一页，继续原来的操作。
-/// 第一版用示例验证码，不发短信，也不接服务端。没有底部导航，右边也没有预约单。
+/// 对接短信验证码。审核演示号在线上还没升级时仍可本地通过。没有底部导航，右边也没有预约单。
 struct LoginView: View {
     private let client: GuestDataAccessing
     var onBack: () -> Void
@@ -15,6 +15,9 @@ struct LoginView: View {
     @State private var codeHint: String?
     @State private var notice: String?
     @State private var isSubmitting = false
+    @State private var isSendingCode = false
+    @State private var countdown = 0
+    @State private var countdownTask: Task<Void, Never>?
     @FocusState private var focused: Field?
 
     init(
@@ -93,7 +96,7 @@ struct LoginView: View {
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 8)
-            Text("提交预约、查看订单、保存试妆和走秀时，需要先登录。")
+            Text("提交预约、加入拼拍、查看订单、保存试妆和走秀时，需要先登录。")
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.secondary)
                 .lineSpacing(4)
@@ -143,7 +146,7 @@ struct LoginView: View {
             .padding(.bottom, 12)
             hairline
 
-            Text("获取验证码不会发送短信。")
+            Text("验证码会发送到这个手机号。审核演示号可直接使用固定验证码登录。")
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)
@@ -189,9 +192,9 @@ struct LoginView: View {
             focused = nil
             Task { await requestCode() }
         } label: {
-            Text("获取验证码")
+            Text(codeButtonTitle)
                 .font(Theme.pingfang(13))
-                .foregroundStyle(Theme.body)
+                .foregroundStyle(countdown > 0 || isSendingCode ? Theme.hint : Theme.body)
                 .padding(.horizontal, 12)
                 .frame(height: 34)
                 .background(Capsule().fill(Theme.background))
@@ -200,7 +203,14 @@ struct LoginView: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityHint("不会发送真实短信")
+        .disabled(countdown > 0 || isSendingCode)
+        .accessibilityHint("向这个手机号发送验证码")
+    }
+
+    private var codeButtonTitle: String {
+        if isSendingCode { return "正在发送" }
+        if countdown > 0 { return "\(countdown) 秒后重发" }
+        return "获取验证码"
     }
 
     private var loginButton: some View {
@@ -239,14 +249,33 @@ struct LoginView: View {
             notice = "请输入手机号"
             return
         }
+        guard countdown == 0, !isSendingCode else { return }
+        isSendingCode = true
+        defer { isSendingCode = false }
         do {
             codeHint = try await client.requestVerificationCode(phoneDigits: digits)
+            startCountdown()
         } catch GuestLoginError.invalidPhone {
             codeHint = nil
             notice = "请输入 11 位手机号"
+        } catch GuestLoginError.hint(let hint) {
+            codeHint = nil
+            notice = hint
         } catch {
             codeHint = nil
             notice = "暂时无法获取验证码"
+        }
+    }
+
+    private func startCountdown() {
+        countdownTask?.cancel()
+        countdown = 60
+        countdownTask = Task { @MainActor in
+            while countdown > 0 {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if Task.isCancelled { return }
+                countdown -= 1
+            }
         }
     }
 
@@ -272,6 +301,8 @@ struct LoginView: View {
             notice = "请输入 11 位手机号"
         } catch GuestLoginError.incorrectCode {
             notice = "验证码不正确"
+        } catch GuestLoginError.hint(let hint) {
+            notice = hint
         } catch {
             notice = "暂时无法登录"
         }

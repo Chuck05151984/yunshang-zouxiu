@@ -190,6 +190,11 @@ struct BookingOrderView: View {
                 notice = "这套已约满，暂时不能预约"
             }
         }
+        .onChange(of: session.isLoggedIn) { _, loggedIn in
+            if loggedIn {
+                fillLoggedInContact()
+            }
+        }
         .onChange(of: session.didDeleteAccount) { _, deleted in
             if deleted {
                 discardEnteredDetails()
@@ -612,14 +617,28 @@ struct BookingOrderView: View {
         notice = subject.isFullyBooked ? "这套已约满，暂时不能预约" : nil
     }
 
-    /// 联系人和手机号跟「我的」用同一份示例。客人已经改过联系人时，不再盖掉。
+    /// 已登录时预填当前账号的昵称和手机号。未登录仍用原来的示例联系人。
     private func loadProfile() async {
+        if session.isLoggedIn {
+            fillLoggedInContact()
+            return
+        }
         guard let profile = try? await client.fetchPersonalProfile() else { return }
         if contactName == BookingSample.contactName {
             contactName = profile.nickname
         }
         if phone == BookingSample.maskedPhone {
             phone = profile.maskedPhone
+        }
+    }
+
+    private func fillLoggedInContact() {
+        guard let login = session.login else { return }
+        if contactName == BookingSample.contactName || contactName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            contactName = login.nickname
+        }
+        if phone == BookingSample.maskedPhone || phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            phone = login.phoneDigits
         }
     }
 

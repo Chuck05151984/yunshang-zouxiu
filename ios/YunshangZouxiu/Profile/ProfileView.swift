@@ -12,11 +12,12 @@ import UIKit
 /// 「联系客服」下面是「账号」，一行朱红色的「注销账号」。点了从底部弹出确认。
 /// 点「取消」、点变暗的地方，或把顶部灰条向下拖，只关掉确认层，什么都不清。
 /// 点「确认注销」后，清掉这次打开应用里的登录、保存过的昵称、改过的收货地址、会员开通或续费、这次提交的预约，以及预约单里还没提交的项目。
-/// 「我的」变成未登录：头像是「未」，名字是「未登录」，下面提示「账号已注销」。会员中心、个人信息、试妆、走秀和注销账号都不再显示。
-/// 「去登录」打开手机号登录。登录成功回到这里，重新显示资料。没登录就返回，仍停在未登录的「我的」。
-/// 还没确认过注销时，没登录也仍显示示例用户，和原来一样。
+/// 「我的」未登录时：头像是「云」，名字是「未登录」，副标题是「登录后可查看个人资料、预约与约拍」。
+/// 「去登录」打开手机号登录。登录成功回到这里，显示当前账号的真实昵称和脱敏手机号。
+/// 没登录就返回，仍停在未登录的「我的」。未登录仍可浏览会员中心、试妆、走秀和联系客服。
+/// 点「编辑资料」「我的预约」时先登录。
 /// 右上角预约单打开预约单。
-/// 查看「我的」这一版不要求登录，直接显示示例用户。底部「订单」由打开这一页的地方先确认登录。
+/// 底部「订单」由打开这一页的地方先确认登录。
 /// 底部「试妆」不带某一套套餐，返回回到这里。
 struct ProfileView: View {
     private let client: GuestDataAccessing
@@ -91,6 +92,11 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showTryOn)
+        .onChange(of: showTryOn) { _, showing in
+            if !showing {
+                Task { await load() }
+            }
+        }
         .overlay {
             if showMemberCenter {
                 MemberCenterView(
@@ -135,6 +141,11 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showMyTryOns)
+        .onChange(of: showMyTryOns) { _, showing in
+            if !showing {
+                Task { await load() }
+            }
+        }
         .overlay {
             if showMyRunways {
                 MyRunwayView(
@@ -164,15 +175,21 @@ struct ProfileView: View {
                 .transition(.move(edge: .trailing))
             }
         }
+        .onChange(of: showMyRunways) { _, showing in
+            if !showing {
+                Task { await load() }
+            }
+        }
         .animation(.easeInOut(duration: 0.22), value: showMyRunways)
         .overlay {
-            if showEditProfile, let profile {
+            if showEditProfile, session.isLoggedIn {
                 EditProfileView(
-                    profile: shown(profile),
+                    profile: shownProfile,
                     client: client,
                     draft: draft,
                     onBack: { showEditProfile = false },
                     onSave: { nickname in
+                        session.updateNickname(nickname)
                         sessionNickname.nickname = nickname
                         showEditProfile = false
                     },
@@ -274,6 +291,19 @@ struct ProfileView: View {
         .task {
             await load()
         }
+        .onChange(of: session.isLoggedIn) { _, _ in
+            Task { await load() }
+        }
+        .onChange(of: session.phoneDigits) { _, _ in
+            Task { await load() }
+        }
+    }
+
+    private var shownProfile: GuestProfile {
+        if let login = session.login {
+            return GuestProfile(nickname: login.nickname, maskedPhone: login.maskedPhone)
+        }
+        return GuestProfile(nickname: "未登录", maskedPhone: "")
     }
 
     private var topBar: some View {
@@ -320,10 +350,9 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var content: some View {
-        if session.didDeleteAccount {
+        if !session.isLoggedIn {
             loggedOutContent
-        } else if let profile, let addresses, let looks, let membership {
-            let shownProfile = shown(profile)
+        } else if let addresses, let looks, let membership {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header(shownProfile)
@@ -363,7 +392,9 @@ struct ProfileView: View {
                         trailing: shownProfile.nickname,
                         hint: "打开编辑资料"
                     ) {
-                        showEditProfile = true
+                        LoginGate.enter(session: session, pending: $pendingLogin) {
+                            showEditProfile = true
+                        }
                     }
                     Rectangle()
                         .fill(Theme.line)
@@ -385,7 +416,9 @@ struct ProfileView: View {
                         showMyTryOns = true
                     }
                     .padding(.top, 10)
-                    if !looks.tryOns.isEmpty {
+                    if looks.tryOns.isEmpty {
+                        emptyLookHint("还没有保存过的试妆")
+                    } else {
                         thumbnailGrid(looks.tryOns, showsPlay: false)
                             .padding(.top, 2)
                     }
@@ -398,7 +431,9 @@ struct ProfileView: View {
                         showMyRunways = true
                     }
                     .padding(.top, 16)
-                    if !looks.runways.isEmpty {
+                    if looks.runways.isEmpty {
+                        emptyLookHint("还没有保存过的走秀")
+                    } else {
                         thumbnailGrid(looks.runways, showsPlay: true)
                             .padding(.top, 2)
                     }
@@ -457,7 +492,9 @@ struct ProfileView: View {
             Spacer(minLength: 12)
 
             Button {
-                showEditProfile = true
+                LoginGate.enter(session: session, pending: $pendingLogin) {
+                    showEditProfile = true
+                }
             } label: {
                 Text("编辑资料")
                     .font(Theme.pingfang(13))
@@ -519,6 +556,15 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(hint)
+    }
+
+    private func emptyLookHint(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.pingfang(13))
+            .foregroundStyle(Theme.hint)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Theme.pageInset)
+            .padding(.top, 6)
     }
 
     private func countText(_ count: Int, unit: String) -> String {
@@ -595,22 +641,40 @@ struct ProfileView: View {
         .background(Theme.placeholder)
     }
 
-    /// 确认注销之后的「我的」。帮助和联系客服还在，底部导航不变。
+    /// 未登录的「我的」。可继续浏览会员、试妆、走秀和客服；个人资料和预约要先登录。
     private var loggedOutContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 loggedOutHeader
                     .padding(.top, 12)
-                Text("账号已注销")
-                    .font(Theme.pingfang(14))
-                    .foregroundStyle(Theme.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 14)
-                    .background(Theme.placeholder)
-                    .padding(.horizontal, Theme.pageInset)
-                    .padding(.top, 20)
-                    .accessibilityAddTraits(.isStaticText)
+
+                if session.didDeleteAccount {
+                    Text("账号已注销")
+                        .font(Theme.pingfang(14))
+                        .foregroundStyle(Theme.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 14)
+                        .background(Theme.placeholder)
+                        .padding(.horizontal, Theme.pageInset)
+                        .padding(.top, 20)
+                        .accessibilityAddTraits(.isStaticText)
+                }
+
+                if let membership {
+                    linkRow(
+                        title: "会员中心",
+                        trailing: membership.currentPlanName,
+                        hint: "打开会员中心"
+                    ) {
+                        showMemberCenter = true
+                    }
+                    .padding(.top, 6)
+                    Rectangle()
+                        .fill(Theme.line)
+                        .frame(height: 1)
+                        .padding(.horizontal, Theme.pageInset)
+                }
 
                 linkRow(
                     title: "我的预约",
@@ -621,7 +685,64 @@ struct ProfileView: View {
                         showMyBookings = true
                     }
                 }
-                .padding(.top, 10)
+                .padding(.top, membership == nil ? 10 : 0)
+
+                sectionTitle("个人信息")
+                    .padding(.top, 14)
+                linkRow(
+                    title: "昵称与手机号",
+                    trailing: "登录后查看",
+                    hint: "打开编辑资料"
+                ) {
+                    LoginGate.enter(session: session, pending: $pendingLogin) {
+                        showEditProfile = true
+                    }
+                }
+                Rectangle()
+                    .fill(Theme.line)
+                    .frame(height: 1)
+                    .padding(.horizontal, Theme.pageInset)
+                if let addresses {
+                    linkRow(
+                        title: "收货地址",
+                        trailing: countText(shownAddressCount(addresses), unit: "个地址"),
+                        hint: "打开收货地址"
+                    ) {
+                        showShippingAddresses = true
+                    }
+                }
+
+                if let looks {
+                    linkRow(
+                        title: "我的试妆",
+                        trailing: countText(looks.tryOns.count, unit: "张"),
+                        hint: "打开我的试妆"
+                    ) {
+                        showMyTryOns = true
+                    }
+                    .padding(.top, 10)
+                    if looks.tryOns.isEmpty {
+                        emptyLookHint("登录后可查看自己保存的试妆")
+                    } else {
+                        thumbnailGrid(looks.tryOns, showsPlay: false)
+                            .padding(.top, 2)
+                    }
+
+                    linkRow(
+                        title: "我的走秀",
+                        trailing: countText(looks.runways.count, unit: "段"),
+                        hint: "打开我的走秀"
+                    ) {
+                        showMyRunways = true
+                    }
+                    .padding(.top, 16)
+                    if looks.runways.isEmpty {
+                        emptyLookHint("登录后可查看自己保存的走秀")
+                    } else {
+                        thumbnailGrid(looks.runways, showsPlay: true)
+                            .padding(.top, 2)
+                    }
+                }
 
                 sectionTitle("帮助")
                     .padding(.top, 22)
@@ -649,7 +770,7 @@ struct ProfileView: View {
                 .fill(Theme.line)
                 .frame(width: 68, height: 68)
                 .overlay {
-                    Text("未")
+                    Text("云")
                         .font(Theme.songti(26))
                         .foregroundStyle(Theme.title)
                 }
@@ -660,7 +781,7 @@ struct ProfileView: View {
                     .font(Theme.songti(22))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
-                Text("登录后可以查看资料和保存的内容")
+                Text("登录后可查看个人资料、预约与约拍")
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .lineLimit(2)
@@ -687,7 +808,7 @@ struct ProfileView: View {
         .padding(.horizontal, Theme.pageInset)
     }
 
-    /// 联系客服下面的「账号」。确认注销之后不再显示，也不做「退出登录」。
+    /// 联系客服下面的「账号」。已登录时可退出登录或注销账号。
     private var accountSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             Rectangle()
@@ -696,6 +817,30 @@ struct ProfileView: View {
                 .padding(.horizontal, Theme.pageInset)
             sectionTitle("账号")
                 .padding(.top, 14)
+            Button {
+                session.signOut()
+                sessionNickname.nickname = nil
+            } label: {
+                HStack(spacing: 6) {
+                    Text("退出登录")
+                        .font(Theme.pingfang(16))
+                        .foregroundStyle(Theme.body)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .regular))
+                        .foregroundStyle(Theme.hint)
+                }
+                .padding(.horizontal, Theme.pageInset)
+                .padding(.vertical, 15)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("退出当前登录")
+            Rectangle()
+                .fill(Theme.line)
+                .frame(height: 1)
+                .padding(.horizontal, Theme.pageInset)
             Button {
                 showDeleteConfirm = true
             } label: {
@@ -818,11 +963,12 @@ struct ProfileView: View {
         }
     }
 
-    /// 这次打开应用里保存过昵称时，盖住示例「林晚」。头像字仍是昵称的第一个字。
-    /// 手机号不改。没保存过就仍是拉下来的示例。
+    /// 已登录时显示当前账号的真实昵称和脱敏手机号，不用示例「林晚」。
     private func shown(_ profile: GuestProfile) -> GuestProfile {
-        guard let nickname = sessionNickname.nickname else { return profile }
-        return GuestProfile(nickname: nickname, maskedPhone: profile.maskedPhone)
+        if session.isLoggedIn {
+            return shownProfile
+        }
+        return profile
     }
 
     /// 这次打开应用里改过地址时，个数用改过的那一份。没改过就用刚加载的示例条数。
@@ -833,20 +979,41 @@ struct ProfileView: View {
     private func load() async {
         loadFailed = false
         do {
-            let loadedProfile = try await client.fetchPersonalProfile()
             let loadedAddresses = try await client.fetchShippingAddresses()
             let loadedLooks = try await client.fetchMyTryOnsAndRunways()
             let loadedMembership = try await client.fetchMembershipCenter()
-            profile = loadedProfile
             addresses = loadedAddresses
             looks = loadedLooks
             membership = loadedMembership
+            if session.isLoggedIn {
+                await syncRemoteProfile()
+                profile = shownProfile
+            } else {
+                profile = nil
+            }
         } catch {
             profile = nil
             addresses = nil
             looks = nil
             membership = nil
             loadFailed = true
+        }
+    }
+
+    /// 进入「我的」或登录成功后，向服务端同步真实资料。失败时继续用会话里已保存的昵称和手机号。
+    private func syncRemoteProfile() async {
+        guard session.isLoggedIn else { return }
+        do {
+            let remote = try await TravelAPIClient.shared.fetchProfile()
+            let phone = remote.phone.isEmpty ? session.phoneDigits : remote.phone
+            session.applyProfile(
+                nickname: GuestProfileIdentity.resolvedNickname(phone: phone, serverNickname: remote.nickname),
+                maskedPhone: GuestProfileIdentity.resolvedMaskedPhone(phone: phone, serverMasked: remote.maskedPhone),
+                phoneDigits: phone
+            )
+            sessionNickname.nickname = session.nickname
+        } catch {
+            sessionNickname.nickname = session.nickname
         }
     }
 }

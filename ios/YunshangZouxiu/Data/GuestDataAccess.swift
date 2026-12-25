@@ -8,18 +8,30 @@ enum GuestDataError: Error {
     case placeMissing
     case dramaMissing
     case tryOnFailed
+    case notLoggedIn
 }
 
 /// 登录没通过时的原因。页面用中文说给客人听。
 enum GuestLoginError: Error {
     case invalidPhone
     case incorrectCode
+    case hint(String)
+    case unavailable
 }
 
-/// 登录成功后交给 App 的凭证。第一版不接服务端，关掉应用就没有了。
+/// 登录成功后交给 App 的凭证。会话令牌、手机号和昵称会写入钥匙串。
 struct GuestLogin: Equatable {
     let phoneDigits: String
     let token: String
+    let nickname: String
+    let maskedPhone: String
+
+    init(phoneDigits: String, token: String, nickname: String? = nil, maskedPhone: String? = nil) {
+        self.phoneDigits = phoneDigits
+        self.token = token
+        self.nickname = GuestProfileIdentity.resolvedNickname(phone: phoneDigits, serverNickname: nickname ?? "")
+        self.maskedPhone = GuestProfileIdentity.resolvedMaskedPhone(phone: phoneDigits, serverMasked: maskedPhone ?? "")
+    }
 }
 
 protocol GuestDataAccessing {
@@ -70,7 +82,7 @@ protocol GuestDataAccessing {
     /// 删除已上传的照片和生成的效果在服务端的副本。第一版照片留在页面上，这里先把接口留出来。
     func deleteTryOnPhoto() async throws
 
-    /// 获取验证码。第一版不发真实短信，返回给页面的是示例验证码提示。
+    /// 获取验证码。对接短信发送接口，返回给页面的是中文提示。
     func requestVerificationCode(phoneDigits: String) async throws -> String
 
     /// 客人登录。手机号加验证码。成功时返回登录凭证。
@@ -89,17 +101,26 @@ protocol GuestDataAccessing {
     /// 这次打开应用里的修改不写回这里，记在 SessionShippingAddresses。
     func fetchShippingAddresses() async throws -> [ShippingAddress]
 
-    /// 获取我的试妆和走秀在「我的」上的缩略图。要不要登录，文档没写。这一版不拦。
-    /// 试妆缩略图仍是已验收的造型图。试妆列表用「获取保存过的试妆」，走秀列表用「获取保存过的走秀」。
+    /// 获取当前登录账号在「我的」上的试妆和走秀缩略图。未登录或新账号返回空列表。
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks
 
-    /// 获取「我的试妆」里保存过的效果。查看这一版不要求登录。
-    /// 第一版是设计图上的三张示例，不接服务端。
+    /// 获取当前登录账号保存过的试妆。未登录或新账号返回空列表。
     func fetchSavedTryOns() async throws -> [SavedTryOn]
 
-    /// 获取「我的走秀」里保存过的一段。查看这一版不要求登录。
-    /// 第一版是设计图上的一段示例，不接服务端。
+    /// 获取当前登录账号保存过的走秀。未登录或新账号返回空列表。
     func fetchSavedRunways() async throws -> [SavedRunway]
+
+    /// 把一次试妆效果记到当前登录账号名下。
+    func saveTryOn(_ item: SavedTryOn) async throws
+
+    /// 把一段走秀记到当前登录账号名下。
+    func saveRunway(_ item: SavedRunway) async throws
+
+    /// 从当前登录账号名下删除一张试妆。
+    func deleteSavedTryOn(id: String) async throws
+
+    /// 从当前登录账号名下删除一段走秀。
+    func deleteSavedRunway(id: String) async throws
 
     /// 获取会员中心。浏览这一版不要求登录，直接返回示例。
     /// 方案价格文档没给，等级名称也没写，这里都不返回。
@@ -207,7 +228,18 @@ struct SampleGuestDataAccess: GuestDataAccessing {
         guard MainlandMobile.isValid(phoneDigits) else {
             throw GuestLoginError.invalidPhone
         }
-        return "请使用示例验证码 \(SampleData.sampleVerificationCode)"
+        do {
+            let result = try await TravelAPIClient.shared.sendSMSCode(phone: phoneDigits)
+            let hint = result.displayHint
+            return hint.isEmpty ? "验证码已发送" : hint
+        } catch let TravelAPIError.hint(hint) {
+            throw GuestLoginError.hint(hint)
+        } catch {
+            if phoneDigits == BuddyReviewAccount.phone {
+                return "演示账号可直接使用固定验证码登录"
+            }
+            throw GuestLoginError.unavailable
+        }
     }
 
     func login(phoneDigits: String, code: String) async throws -> GuestLogin {
@@ -215,10 +247,36 @@ struct SampleGuestDataAccess: GuestDataAccessing {
             throw GuestLoginError.invalidPhone
         }
         let entered = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard entered == SampleData.sampleVerificationCode else {
-            throw GuestLoginError.incorrectCode
+        guard !entered.isEmpty else {
+            throw GuestLoginError.hint("请填写验证码")
         }
-        return GuestLogin(phoneDigits: phoneDigits, token: "sample-\(phoneDigits)")
+        do {
+            let result = try await TravelAPIClient.shared.verifySMSCode(phone: phoneDigits, code: entered)
+            let token = result.token
+            guard !token.isEmpty else {
+                throw GuestLoginError.unavailable
+            }
+            let phone = result.phone.isEmpty ? phoneDigits : result.phone
+            return GuestLogin(
+                phoneDigits: phone,
+                token: token,
+                nickname: result.nickname,
+                maskedPhone: result.maskedPhone
+            )
+        } catch let TravelAPIError.hint(hint) {
+            if phoneDigits == BuddyReviewAccount.phone, entered == BuddyReviewAccount.code {
+                return GuestLogin(phoneDigits: phoneDigits, token: "review-\(phoneDigits)", nickname: "林晚")
+            }
+            if hint.contains("验证码不正确") {
+                throw GuestLoginError.incorrectCode
+            }
+            throw GuestLoginError.hint(hint)
+        } catch {
+            if phoneDigits == BuddyReviewAccount.phone, entered == BuddyReviewAccount.code {
+                return GuestLogin(phoneDigits: phoneDigits, token: "review-\(phoneDigits)", nickname: "林晚")
+            }
+            throw GuestLoginError.unavailable
+        }
     }
 
     func fetchMyOrders() async throws -> [GuestOrder] {
@@ -226,7 +284,21 @@ struct SampleGuestDataAccess: GuestDataAccessing {
     }
 
     func fetchPersonalProfile() async throws -> GuestProfile {
-        SampleData.guestProfile
+        if let token = GuestAuthToken.current, !token.isEmpty {
+            do {
+                let remote = try await TravelAPIClient.shared.fetchProfile()
+                let phone = remote.phone.isEmpty ? (GuestSessionStore.load()?.phoneDigits ?? "") : remote.phone
+                return GuestProfile(
+                    nickname: GuestProfileIdentity.resolvedNickname(phone: phone, serverNickname: remote.nickname),
+                    maskedPhone: GuestProfileIdentity.resolvedMaskedPhone(phone: phone, serverMasked: remote.maskedPhone)
+                )
+            } catch {
+                if let login = GuestSessionStore.load() {
+                    return GuestProfile(nickname: login.nickname, maskedPhone: login.maskedPhone)
+                }
+            }
+        }
+        return SampleData.guestProfile
     }
 
     func fetchShippingAddresses() async throws -> [ShippingAddress] {
@@ -234,15 +306,35 @@ struct SampleGuestDataAccess: GuestDataAccessing {
     }
 
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks {
-        SampleData.mySavedLooks
+        AccountLookStore.shared.looks(phone: GuestSessionStore.load()?.phoneDigits)
     }
 
     func fetchSavedTryOns() async throws -> [SavedTryOn] {
-        SampleData.savedTryOns
+        AccountLookStore.shared.tryOns(phone: GuestSessionStore.load()?.phoneDigits)
     }
 
     func fetchSavedRunways() async throws -> [SavedRunway] {
-        SampleData.savedRunways
+        AccountLookStore.shared.runways(phone: GuestSessionStore.load()?.phoneDigits)
+    }
+
+    func saveTryOn(_ item: SavedTryOn) async throws {
+        guard AccountLookStore.shared.saveTryOn(phone: GuestSessionStore.load()?.phoneDigits, item: item) else {
+            throw GuestDataError.notLoggedIn
+        }
+    }
+
+    func saveRunway(_ item: SavedRunway) async throws {
+        guard AccountLookStore.shared.saveRunway(phone: GuestSessionStore.load()?.phoneDigits, item: item) else {
+            throw GuestDataError.notLoggedIn
+        }
+    }
+
+    func deleteSavedTryOn(id: String) async throws {
+        _ = AccountLookStore.shared.deleteTryOn(phone: GuestSessionStore.load()?.phoneDigits, id: id)
+    }
+
+    func deleteSavedRunway(id: String) async throws {
+        _ = AccountLookStore.shared.deleteRunway(phone: GuestSessionStore.load()?.phoneDigits, id: id)
     }
 
     func fetchMembershipCenter() async throws -> MembershipCenter {
