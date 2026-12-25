@@ -120,6 +120,112 @@ enum SampleData {
         experiencePackages.first { $0.id == "package-ceremony" }?.startingPrice ?? 0
     }
 
+    /// 合作地点。三个城市各三行，都是示例名称，不是真实店名。
+    /// 杭州的三行按设计图。乌镇、横店文档没有具体地点，名称仍是示例口吻，用来区分当前城市。
+    /// 照片三张：景区 p-travel 裁在 35%，酒店 p-gather 裁在 20%，旅拍点 r8 裁在 40%。同一类三个城市共用。
+    /// 可约套餐只引用已有套餐编号，价格到那些套餐的起步价去读。
+    static let partnerPlaces: [PartnerPlace] = makePartnerPlaces()
+
+    static func partnerPlaces(in city: PartnerCity) -> [PartnerPlace] {
+        partnerPlaces.filter { $0.city == city && $0.status == .active }
+    }
+
+    static func partnerPlaceDetail(id: String) -> PartnerPlaceDetail? {
+        guard let place = partnerPlaces.first(where: { $0.id == id && $0.status == .active }) else {
+            return nil
+        }
+        let packages = place.packageIDs.compactMap { partnerPackageLine(id: $0) }
+        return PartnerPlaceDetail(
+            placeID: place.id,
+            name: place.name,
+            selectableSpots: place.selectableSpots,
+            supportsHotelDelivery: place.supportsHotelDelivery,
+            packages: packages
+        )
+    }
+
+    /// 设计图上雅集旁边是「园林或古镇」，旅拍旁边是「景区拍摄」。
+    /// 这两句已经在套餐说明里，取逗号后面的短句，不另写一套，也不另写价格。
+    private static func partnerPackageLine(id: String) -> PartnerPlacePackageLine? {
+        guard let package = experiencePackages.first(where: { $0.id == id }) else { return nil }
+        return PartnerPlacePackageLine(
+            packageID: package.id,
+            name: package.name,
+            scene: placePackageScene(package),
+            startingPrice: package.startingPrice
+        )
+    }
+
+    private static func placePackageScene(_ package: ExperiencePackage) -> String {
+        let parts = package.detailLine.split(separator: "，", maxSplits: 1, omittingEmptySubsequences: false)
+        if parts.count == 2 {
+            let scene = parts[1].trimmingCharacters(in: .whitespaces)
+            if !scene.isEmpty { return String(scene) }
+        }
+        return package.scene
+    }
+
+    private static func makePartnerPlaces() -> [PartnerPlace] {
+        let cities: [(PartnerCity, String, [String])] = [
+            (.hangzhou, "示例", ["示例景点一", "示例景点二"]),
+            (.wuzhen, "乌镇示例", ["示例景点三", "示例景点四"]),
+            (.hengdian, "横店示例", ["示例景点五", "示例景点六"])
+        ]
+        return cities.flatMap { item in
+            let (city, namePrefix, spots) = item
+            return partnerRows(city: city, namePrefix: namePrefix, spots: spots)
+        }
+    }
+
+    /// 景区可约雅集体验、全套旅拍。酒店支持送到酒店，可约基础体验、雅集体验。
+    /// 旅拍点不支持送到酒店，可约全套旅拍、雅集体验。
+    private static func partnerRows(city: PartnerCity, namePrefix: String, spots: [String]) -> [PartnerPlace] {
+        [
+            PartnerPlace(
+                id: "place-\(city.sampleCode)-scenic",
+                city: city,
+                number: "01",
+                kind: .scenic,
+                name: "\(namePrefix)景区",
+                rowNote: "可选取景点",
+                imageName: "p-travel",
+                imageFocusY: 0.35,
+                supportsHotelDelivery: false,
+                selectableSpots: spots,
+                packageIDs: ["package-gathering", "package-travel"],
+                status: .active
+            ),
+            PartnerPlace(
+                id: "place-\(city.sampleCode)-hotel",
+                city: city,
+                number: "02",
+                kind: .hotel,
+                name: "\(namePrefix)酒店",
+                rowNote: "支持送到酒店",
+                imageName: "p-gather",
+                imageFocusY: 0.20,
+                supportsHotelDelivery: true,
+                selectableSpots: [],
+                packageIDs: ["package-basic", "package-gathering"],
+                status: .active
+            ),
+            PartnerPlace(
+                id: "place-\(city.sampleCode)-photo",
+                city: city,
+                number: "03",
+                kind: .photoSpot,
+                name: "\(namePrefix)旅拍点",
+                rowNote: "当地可约旅拍",
+                imageName: "r8",
+                imageFocusY: 0.40,
+                supportsHotelDelivery: false,
+                selectableSpots: [],
+                packageIDs: ["package-travel", "package-gathering"],
+                status: .active
+            )
+        ]
+    }
+
     /// 四套详情用同一组可选加项。名称和价格按已确认的设计图，不另起一套。
     static let packageAddOns: [PackageAddOn] = [
         PackageAddOn(id: "addon-follow", name: "加跟拍 1 小时", price: 300),
