@@ -10,6 +10,7 @@ struct RunwayHomeView: View {
     @State private var draft = ReservationDraft()
     @State private var showMenu = false
     @State private var showPackages = false
+    @State private var showCeremonies = false
     @State private var showTryOn = false
     @State private var showOrders = false
     @State private var showProfile = false
@@ -61,6 +62,33 @@ struct RunwayHomeView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: showPackages)
+        .overlay {
+            if showCeremonies {
+                CeremonyZoneView(
+                    client: client,
+                    draft: draft,
+                    onGoHome: { showCeremonies = false },
+                    onOpenPackages: {
+                        showCeremonies = false
+                        showPackages = true
+                    },
+                    onOpenTryOn: {
+                        showCeremonies = false
+                        showTryOn = true
+                    },
+                    onOpenOrders: {
+                        showCeremonies = false
+                        showOrders = true
+                    },
+                    onOpenProfile: {
+                        showCeremonies = false
+                        showProfile = true
+                    }
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showCeremonies)
         .overlay {
             if showTryOn {
                 TryOnView(
@@ -141,6 +169,9 @@ struct RunwayHomeView: View {
                     case .packages:
                         showMenu = false
                         showPackages = true
+                    case .ceremonies:
+                        showMenu = false
+                        showCeremonies = true
                     case .tryOn:
                         showMenu = false
                         showTryOn = true
@@ -152,8 +183,8 @@ struct RunwayHomeView: View {
                     case .profile:
                         showMenu = false
                         showProfile = true
-                    case .ceremonies, .places, .dramaLooks:
-                        // 仪式专区、合作地点、剧集同款这一版不做。
+                    case .places, .dramaLooks:
+                        // 合作地点、剧集同款这一版不做。
                         break
                     }
                 })

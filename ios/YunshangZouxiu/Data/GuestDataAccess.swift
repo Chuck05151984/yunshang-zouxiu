@@ -33,6 +33,10 @@ protocol GuestDataAccessing {
     /// 获取套餐详情。参数是列表里点开的那一套。
     func fetchExperiencePackage(id: String) async throws -> ExperiencePackageDetail
 
+    /// 获取仪式专区。专区不传就是全部：婚服、成人礼、节日。浏览不用登录。
+    /// 第一版是设计图上的三行示例，价格沿用已有仪式礼服。
+    func fetchCeremonyOfferings(zone: CeremonyZone?) async throws -> [CeremonyOffering]
+
     /// 获取试妆选项。款式、妆容、发型和可以选的套餐造型。
     func fetchTryOnOptions() async throws -> TryOnOptions
 
@@ -102,6 +106,12 @@ struct SampleGuestDataAccess: GuestDataAccessing {
             throw GuestDataError.packageMissing
         }
         return ExperiencePackageDetail(package: package, addOns: SampleData.packageAddOns)
+    }
+
+    func fetchCeremonyOfferings(zone: CeremonyZone?) async throws -> [CeremonyOffering] {
+        let offerings = SampleData.ceremonyOfferings
+        guard let zone else { return offerings }
+        return offerings.filter { $0.zone == zone }
     }
 
     func fetchTryOnOptions() async throws -> TryOnOptions {
