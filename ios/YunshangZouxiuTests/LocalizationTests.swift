@@ -115,6 +115,14 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.display("确认注销账号", language: .english), "Delete this account?")
         XCTAssertEqual(L10n.display("确认注销", language: .english), "Delete account")
         XCTAssertEqual(L10n.display("注销账号", language: .zhHans), "注销账号")
+        XCTAssertEqual(
+            L10n.display("注销会删除服务器上的账号和登录状态。如果使用了通过 Apple 登录，还会撤销本应用的授权。本机上这个账号的资料也会被清除，且不能恢复。", language: .zhHans),
+            "注销会删除服务器上的账号和登录状态。如果使用了通过 Apple 登录，还会撤销本应用的授权。本机上这个账号的资料也会被清除，且不能恢复。"
+        )
+        XCTAssertEqual(
+            L10n.display("注销会删除服务器上的账号和登录状态。如果使用了通过 Apple 登录，还会撤销本应用的授权。本机上这个账号的资料也会被清除，且不能恢复。", language: .english),
+            "Deleting this account removes your account and sign-in state on the server, and revokes Sign in with Apple if you used it. Local data for this account on this device is also cleared. This cannot be undone."
+        )
     }
 
     func testRecentFeatureChromeIsLocalized() {

@@ -53,6 +53,8 @@ func (a *serverApp) router() *gin.Engine {
 	router.GET("/privacy", a.privacy)
 	router.GET("/privacy/", a.privacy)
 	router.GET("/privacy/index.html", a.privacy)
+	router.GET("/privacy/en", a.privacyEN)
+	router.GET("/privacy/en/", a.privacyEN)
 	a.mountAPI(router)
 
 	a.mountAdmin(router, true)
