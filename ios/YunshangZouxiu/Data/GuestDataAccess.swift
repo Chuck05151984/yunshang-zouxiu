@@ -37,6 +37,18 @@ protocol GuestDataAccessing {
     /// 获取我的订单。按约定要登录后才能看自己的订单。
     /// 登录页这一版还没做，所以这里直接返回示例订单，调用的页面不要先拦一层登录。
     func fetchMyOrders() async throws -> [GuestOrder]
+
+    /// 获取个人信息。查看「我的」要不要登录，文档没写。
+    /// 登录页这一版还没做，这里直接返回示例用户，调用的页面不要先拦一层登录。
+    func fetchPersonalProfile() async throws -> GuestProfile
+
+    /// 获取收货地址。具体字段文档没写，这一版只用来数有几个。
+    /// 登录页还没做，直接返回示例。
+    func fetchShippingAddresses() async throws -> [ShippingAddress]
+
+    /// 获取我的试妆和走秀。要不要登录，文档没写。
+    /// 登录页还没做，直接返回示例。点进去的列表这一版不新做。
+    func fetchMyTryOnsAndRunways() async throws -> MySavedLooks
 }
 
 struct SampleGuestDataAccess: GuestDataAccessing {
@@ -86,5 +98,17 @@ struct SampleGuestDataAccess: GuestDataAccessing {
 
     func fetchMyOrders() async throws -> [GuestOrder] {
         SampleData.myOrders
+    }
+
+    func fetchPersonalProfile() async throws -> GuestProfile {
+        SampleData.guestProfile
+    }
+
+    func fetchShippingAddresses() async throws -> [ShippingAddress] {
+        SampleData.shippingAddresses
+    }
+
+    func fetchMyTryOnsAndRunways() async throws -> MySavedLooks {
+        SampleData.mySavedLooks
     }
 }
