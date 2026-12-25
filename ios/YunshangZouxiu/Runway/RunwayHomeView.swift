@@ -9,6 +9,7 @@ struct RunwayHomeView: View {
     @State private var model: RunwayPlaybackModel
     @State private var draft = ReservationDraft()
     @State private var showMenu = false
+    @State private var showPackages = false
     @State private var showLookList = false
     @State private var listedLook: RunwayLook?
     @State private var pressWatch = PressWatch()
@@ -46,6 +47,15 @@ struct RunwayHomeView: View {
                 LookListSheet(look: listedLook, client: client, draft: draft)
             }
         }
+        .overlay {
+            if showPackages {
+                PackageListView(client: client, draft: draft, onBack: {
+                    showPackages = false
+                })
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: showPackages)
     }
 
     private var screen: some View {
@@ -75,9 +85,11 @@ struct RunwayHomeView: View {
         .background(Theme.background)
         .overlay {
             if showMenu {
-                RunwayMenuOverlay(onClose: { showMenu = false }, onSelect: { _ in
-                    // 套餐、仪式专区、合作地点、试妆、剧集同款、订单、我的都是后面的页面。
-                    // 首页只把入口放在菜单里，这一版不打开它们。
+                RunwayMenuOverlay(onClose: { showMenu = false }, onSelect: { destination in
+                    // 这一版只衔接套餐列表。其余菜单项仍不打开页面。
+                    guard destination == .packages else { return }
+                    showMenu = false
+                    showPackages = true
                 })
                 .transition(.opacity)
             }
