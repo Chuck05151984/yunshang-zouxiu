@@ -424,6 +424,24 @@ struct RunwayHomeView: View {
             Text("全套造型 \(look.itemCount) 项 · \(PriceFormat.yuan(look.startingPrice)) 起")
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.secondary)
+            if look.hasTravelInfo {
+                if let minutes = look.durationMinutes {
+                    Text("预计妆造 \(minutes) 分钟")
+                        .font(Theme.pingfang(12))
+                        .foregroundStyle(Theme.secondary)
+                }
+                if !look.recommendedSpots.isEmpty {
+                    Text("横店推荐 \(look.recommendedSpots.joined(separator: "、"))")
+                        .font(Theme.pingfang(12))
+                        .foregroundStyle(Theme.secondary)
+                }
+                if let solo = look.soloPrice {
+                    let buddy = look.buddyPrice.map { " · 拼拍参考 \(PriceFormat.yuan($0))" } ?? ""
+                    Text("单人参考 \(PriceFormat.yuan(solo))\(buddy)")
+                        .font(Theme.pingfang(12))
+                        .foregroundStyle(Theme.secondary)
+                }
+            }
         }
         .accessibilityElement(children: .combine)
     }

@@ -13,6 +13,7 @@ struct LookListSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var content: LookListContent?
+    @State private var travelCard: TravelLookCard?
     @State private var loadFailed = false
     /// 预约页只由这一份内容打开。再配一个布尔开关时，第一次点「预约这套」会先打开空白页。
     @State private var presentedBooking: PresentedBooking?
@@ -125,6 +126,13 @@ struct LookListSheet: View {
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 6)
+            if let travelCard {
+                travelInfo(travelCard)
+                    .padding(.top, 8)
+            } else if look.hasTravelInfo {
+                travelInfoFromLook
+                    .padding(.top, 8)
+            }
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 8)
@@ -266,6 +274,10 @@ struct LookListSheet: View {
     }
 
     private func load() async {
+        travelCard = TravelLookCatalog.shared.cached(number: look.number)
+        if travelCard == nil {
+            travelCard = await TravelLookCatalog.shared.look(number: look.number)
+        }
         do {
             content = try await client.fetchLookList(for: look)
             loadFailed = false
@@ -273,6 +285,40 @@ struct LookListSheet: View {
             content = nil
             loadFailed = true
         }
+    }
+
+    private func travelInfo(_ card: TravelLookCard) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if card.durationMinutes > 0 {
+                Text("预计妆造 \(card.durationMinutes) 分钟")
+            }
+            if !card.recommendedSpots.isEmpty {
+                Text("横店推荐 \(card.recommendedSpots.joined(separator: "、"))")
+            }
+            if card.soloPrice > 0 {
+                let buddy = card.buddyPrice > 0 ? " · 拼拍参考 \(PriceFormat.yuan(card.buddyPrice))" : ""
+                Text("单人参考 \(PriceFormat.yuan(card.soloPrice))\(buddy)")
+            }
+        }
+        .font(Theme.pingfang(12))
+        .foregroundStyle(Theme.secondary)
+    }
+
+    private var travelInfoFromLook: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let minutes = look.durationMinutes {
+                Text("预计妆造 \(minutes) 分钟")
+            }
+            if !look.recommendedSpots.isEmpty {
+                Text("横店推荐 \(look.recommendedSpots.joined(separator: "、"))")
+            }
+            if let solo = look.soloPrice {
+                let buddy = look.buddyPrice.map { " · 拼拍参考 \(PriceFormat.yuan($0))" } ?? ""
+                Text("单人参考 \(PriceFormat.yuan(solo))\(buddy)")
+            }
+        }
+        .font(Theme.pingfang(12))
+        .foregroundStyle(Theme.secondary)
     }
 }
 

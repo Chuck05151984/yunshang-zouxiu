@@ -37,6 +37,12 @@
 		A1B200000000000000000088 /* ShippingAddressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShippingAddressView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000008A /* ContactSupportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactSupportView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000008C /* AddressFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressFormView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000090 /* TravelAPIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelAPIModels.swift; sourceTree = "<group>"; };
+		A1B200000000000000000092 /* TravelAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelAPIClient.swift; sourceTree = "<group>"; };
+		A1B200000000000000000094 /* TravelBookingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelBookingView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000096 /* MyTravelBookingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTravelBookingsView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000098 /* TravelBookingDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelBookingDetailView.swift; sourceTree = "<group>"; };
+		A1B20000000000000000009A /* DeliveryAlbumViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryAlbumViews.swift; sourceTree = "<group>"; };
 		A1B200000000000000000062 /* Booking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Booking.swift; sourceTree = "<group>"; };
 		A1B200000000000000000064 /* BookingOrderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingOrderView.swift; sourceTree = "<group>"; };
 		A1B20000000000000000007E /* ReservationCartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationCartView.swift; sourceTree = "<group>"; };
@@ -85,6 +91,12 @@
 		A1B200000000000000000089 /* ShippingAddressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000088 /* ShippingAddressView.swift */; };
 		A1B20000000000000000008B /* ContactSupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000008A /* ContactSupportView.swift */; };
 		A1B20000000000000000008D /* AddressFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000008C /* AddressFormView.swift */; };
+		A1B200000000000000000091 /* TravelAPIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000090 /* TravelAPIModels.swift */; };
+		A1B200000000000000000093 /* TravelAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000092 /* TravelAPIClient.swift */; };
+		A1B200000000000000000095 /* TravelBookingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000094 /* TravelBookingView.swift */; };
+		A1B200000000000000000097 /* MyTravelBookingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000096 /* MyTravelBookingsView.swift */; };
+		A1B200000000000000000099 /* TravelBookingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000098 /* TravelBookingDetailView.swift */; };
+		A1B20000000000000000009B /* DeliveryAlbumViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000009A /* DeliveryAlbumViews.swift */; };
 		A1B200000000000000000063 /* Booking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000062 /* Booking.swift */; };
 		A1B200000000000000000065 /* BookingOrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000064 /* BookingOrderView.swift */; };
 		A1B20000000000000000007F /* ReservationCartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000007E /* ReservationCartView.swift */; };
@@ -136,6 +148,8 @@
 				A1B200000000000000000074 /* Drama.swift */,
 				A1B20000000000000000003A /* SampleData.swift */,
 				A1B20000000000000000003C /* GuestDataAccess.swift */,
+				A1B200000000000000000090 /* TravelAPIModels.swift */,
+				A1B200000000000000000092 /* TravelAPIClient.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -203,6 +217,9 @@
 			children = (
 				A1B20000000000000000005C /* OrdersView.swift */,
 				A1B200000000000000000084 /* OrderDetailView.swift */,
+				A1B200000000000000000096 /* MyTravelBookingsView.swift */,
+				A1B200000000000000000098 /* TravelBookingDetailView.swift */,
+				A1B20000000000000000009A /* DeliveryAlbumViews.swift */,
 			);
 			path = Orders;
 			sourceTree = "<group>";
@@ -232,6 +249,7 @@
 			children = (
 				A1B200000000000000000064 /* BookingOrderView.swift */,
 				A1B20000000000000000007E /* ReservationCartView.swift */,
+				A1B200000000000000000094 /* TravelBookingView.swift */,
 			);
 			path = Booking;
 			sourceTree = "<group>";
@@ -333,6 +351,12 @@
 				A1B200000000000000000075 /* Drama.swift in Sources */,
 				A1B200000000000000000077 /* DramaLooksView.swift in Sources */,
 				A1B200000000000000000079 /* DramaDetailView.swift in Sources */,
+				A1B200000000000000000091 /* TravelAPIModels.swift in Sources */,
+				A1B200000000000000000093 /* TravelAPIClient.swift in Sources */,
+				A1B200000000000000000095 /* TravelBookingView.swift in Sources */,
+				A1B200000000000000000097 /* MyTravelBookingsView.swift in Sources */,
+				A1B200000000000000000099 /* TravelBookingDetailView.swift in Sources */,
+				A1B20000000000000000009B /* DeliveryAlbumViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

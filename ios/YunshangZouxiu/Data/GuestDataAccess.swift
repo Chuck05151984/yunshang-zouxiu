@@ -114,6 +114,20 @@ protocol GuestDataAccessing {
 
 struct SampleGuestDataAccess: GuestDataAccessing {
     func fetchHomeRunwayLooks(category: RunwayCategory?) async throws -> [RunwayLook] {
+        do {
+            let cards = try await TravelAPIClient.shared.fetchLooks(category: category?.rawValue)
+            await MainActor.run {
+                TravelLookCatalog.shared.remember(cards)
+            }
+            let looks = cards.compactMap { $0.asRunwayLook() }
+            if !looks.isEmpty {
+                return looks
+            }
+        } catch {
+            await MainActor.run {
+                TravelLookCatalog.shared.markListUnavailable()
+            }
+        }
         let looks = SampleData.homeRunwayLooks
         guard let category else { return looks }
         return looks.filter { $0.category == category }
