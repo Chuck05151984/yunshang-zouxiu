@@ -25,6 +25,7 @@
 		A1B200000000000000000052 /* TryOnPhotoCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnPhotoCheck.swift; sourceTree = "<group>"; };
 		A1B200000000000000000054 /* TryOnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000080 /* MyTryOnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTryOnView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000082 /* MyRunwayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyRunwayView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000056 /* TryOnResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnResultView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000058 /* TryOnCameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnCameraPicker.swift; sourceTree = "<group>"; };
 		A1B20000000000000000005A /* Order.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Order.swift; sourceTree = "<group>"; };
@@ -67,6 +68,7 @@
 		A1B200000000000000000053 /* TryOnPhotoCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000052 /* TryOnPhotoCheck.swift */; };
 		A1B200000000000000000055 /* TryOnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000054 /* TryOnView.swift */; };
 		A1B200000000000000000081 /* MyTryOnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000080 /* MyTryOnView.swift */; };
+		A1B200000000000000000083 /* MyRunwayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000082 /* MyRunwayView.swift */; };
 		A1B200000000000000000057 /* TryOnResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000056 /* TryOnResultView.swift */; };
 		A1B200000000000000000059 /* TryOnCameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000058 /* TryOnCameraPicker.swift */; };
 		A1B20000000000000000005B /* Order.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000005A /* Order.swift */; };
@@ -133,6 +135,7 @@
 			children = (
 				A1B20000000000000000003E /* RunwayPlaybackModel.swift */,
 				A1B20000000000000000006A /* RunwayVideoView.swift */,
+				A1B200000000000000000082 /* MyRunwayView.swift */,
 				A1B200000000000000000040 /* RunwayHomeView.swift */,
 				A1B200000000000000000042 /* RunwayMenuOverlay.swift */,
 				A1B200000000000000000044 /* LookListSheet.swift */,
@@ -302,6 +305,7 @@
 				A1B200000000000000000067 /* GuestSession.swift in Sources */,
 				A1B200000000000000000069 /* LoginView.swift in Sources */,
 				A1B20000000000000000006B /* RunwayVideoView.swift in Sources */,
+				A1B200000000000000000083 /* MyRunwayView.swift in Sources */,
 				A1B20000000000000000006D /* Ceremony.swift in Sources */,
 				A1B20000000000000000006F /* CeremonyZoneView.swift in Sources */,
 				A1B200000000000000000071 /* PartnerPlace.swift in Sources */,

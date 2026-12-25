@@ -89,12 +89,16 @@ protocol GuestDataAccessing {
     func fetchShippingAddresses() async throws -> [ShippingAddress]
 
     /// 获取我的试妆和走秀在「我的」上的缩略图。要不要登录，文档没写。这一版不拦。
-    /// 试妆缩略图仍是已验收的造型图。列表用「获取保存过的试妆」。
+    /// 试妆缩略图仍是已验收的造型图。试妆列表用「获取保存过的试妆」，走秀列表用「获取保存过的走秀」。
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks
 
     /// 获取「我的试妆」里保存过的效果。查看这一版不要求登录。
     /// 第一版是设计图上的三张示例，不接服务端。
     func fetchSavedTryOns() async throws -> [SavedTryOn]
+
+    /// 获取「我的走秀」里保存过的一段。查看这一版不要求登录。
+    /// 第一版是设计图上的一段示例，不接服务端。
+    func fetchSavedRunways() async throws -> [SavedRunway]
 
     /// 获取会员中心。浏览这一版不要求登录，直接返回示例。
     /// 方案价格文档没给，等级名称也没写，这里都不返回。
@@ -220,6 +224,10 @@ struct SampleGuestDataAccess: GuestDataAccessing {
 
     func fetchSavedTryOns() async throws -> [SavedTryOn] {
         SampleData.savedTryOns
+    }
+
+    func fetchSavedRunways() async throws -> [SavedRunway] {
+        SampleData.savedRunways
     }
 
     func fetchMembershipCenter() async throws -> MembershipCenter {
