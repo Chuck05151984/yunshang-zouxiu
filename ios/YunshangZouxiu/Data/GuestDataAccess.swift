@@ -91,6 +91,11 @@ protocol GuestDataAccessing {
     /// 直接返回示例。点进去的列表这一版不新做。
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks
 
+    /// 获取会员中心。浏览这一版不要求登录，直接返回示例。
+    /// 方案价格文档没给，等级名称也没写，这里都不返回。
+    /// 开通和续费第一版怎么处理文档没写，这个方法不改会员状态。
+    func fetchMembershipCenter() async throws -> MembershipCenter
+
     /// 提交预约。按约定要登录后才能提交。点「提交订单」时，页面会先确认登录。
     /// 第一版不接服务端，也不接支付。成功时订单状态是已预约，费用和押金按提交的数字原样返回。
     /// 不写进「我的订单」。那一页仍是原来的三笔示例。
@@ -206,6 +211,10 @@ struct SampleGuestDataAccess: GuestDataAccessing {
 
     func fetchMyTryOnsAndRunways() async throws -> MySavedLooks {
         SampleData.mySavedLooks
+    }
+
+    func fetchMembershipCenter() async throws -> MembershipCenter {
+        SampleData.membershipCenter
     }
 
     func submitReservation(_ submission: ReservationSubmission) async throws -> ReservationReceipt {
