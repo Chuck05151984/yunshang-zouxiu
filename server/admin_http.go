@@ -74,6 +74,12 @@ func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
 		api.POST("/rental-shops/:id/garments", a.createGarmentAPI)
 		api.GET("/garment-photos/:id", a.garmentPhoto)
 		api.GET("/delivery/:id", a.adminDeliveryFile)
+		api.GET("/partner-places", a.listPartnersAPI)
+		api.POST("/partner-places", a.createPartnerAPI)
+		api.GET("/partner-places/:id", a.getPartnerAPI)
+		api.PUT("/partner-places/:id", a.updatePartnerAPI)
+		api.POST("/partner-places/:id/status", a.setPartnerStatusAPI)
+		api.GET("/partner-photos/:id", a.adminPartnerPhoto)
 
 		pages := router.Group("/admin", a.requirePage)
 		pages.GET("", a.shopPage)
@@ -91,6 +97,12 @@ func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
 		pages.GET("/buddy-groups/:id", a.buddyGroupDetailPage)
 		pages.POST("/buddy-groups/:id/schedule", a.saveBuddySchedulePage)
 		pages.POST("/buddy-groups/:id/status", a.saveBuddyStatusPage)
+		pages.GET("/partners", a.partnersPage)
+		pages.GET("/partners/new", a.newPartnerPage)
+		pages.POST("/partners", a.createPartnerPage)
+		pages.GET("/partners/:id", a.partnerDetailPage)
+		pages.POST("/partners/:id", a.updatePartnerPage)
+		pages.POST("/partners/:id/status", a.setPartnerStatusPage)
 		return
 	}
 
@@ -106,6 +118,12 @@ func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
 	api.POST("/租赁店/:id/衣服", a.createGarmentAPI)
 	api.GET("/衣服照片/:id", a.garmentPhoto)
 	api.GET("/成片/:id", a.adminDeliveryFile)
+	api.GET("/合作方", a.listPartnersAPI)
+	api.POST("/合作方", a.createPartnerAPI)
+	api.GET("/合作方/:id", a.getPartnerAPI)
+	api.PUT("/合作方/:id", a.updatePartnerAPI)
+	api.POST("/合作方/:id/状态", a.setPartnerStatusAPI)
+	api.GET("/地点照片/:id", a.adminPartnerPhoto)
 
 	pages := router.Group("/后台", a.requirePage)
 	pages.GET("", a.shopPage)
@@ -123,6 +141,12 @@ func (a *serverApp) mountAdmin(router *gin.Engine, english bool) {
 	pages.GET("/拼团/:id", a.buddyGroupDetailPage)
 	pages.POST("/拼团/:id/排班", a.saveBuddySchedulePage)
 	pages.POST("/拼团/:id/状态", a.saveBuddyStatusPage)
+	pages.GET("/合作地点", a.partnersPage)
+	pages.GET("/合作地点/新增", a.newPartnerPage)
+	pages.POST("/合作地点", a.createPartnerPage)
+	pages.GET("/合作地点/:id", a.partnerDetailPage)
+	pages.POST("/合作地点/:id", a.updatePartnerPage)
+	pages.POST("/合作地点/:id/状态", a.setPartnerStatusPage)
 }
 
 func (a *serverApp) requireAPI(c *gin.Context) {

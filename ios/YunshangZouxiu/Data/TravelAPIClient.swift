@@ -57,6 +57,34 @@ actor TravelAPIClient {
         try await get("/api/looks/\(number)", as: TravelLookCard.self)
     }
 
+    func fetchPartnerPlaces(city: String) async throws -> RemotePartnerPlaceList {
+        var path = "/api/partner-places"
+        if !city.isEmpty {
+            var components = URLComponents()
+            components.queryItems = [URLQueryItem(name: "城市", value: city)]
+            if let query = components.percentEncodedQuery {
+                path += "?\(query)"
+            }
+        }
+        return try await get(path, as: RemotePartnerPlaceList.self)
+    }
+
+    func fetchPartnerPlaceDetail(id: String) async throws -> RemotePartnerPlaceDetail {
+        let encodedID = id.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? id
+        return try await get("/api/partner-places/\(encodedID)", as: RemotePartnerPlaceDetail.self)
+    }
+
+    func resolvedMediaURL(path: String) async -> URL? {
+        let raw = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return nil }
+        if let absolute = URL(string: raw), absolute.scheme == "http" || absolute.scheme == "https" {
+            return absolute
+        }
+        let base = await activeBase()
+        let relative = raw.hasPrefix("/") ? raw : "/\(raw)"
+        return URL(string: relative, relativeTo: base)?.absoluteURL
+    }
+
     func createOrder(_ body: TravelOrderCreateBody) async throws -> TravelBookingOrder {
         try await post("/api/orders", body: body, as: TravelBookingOrder.self)
     }

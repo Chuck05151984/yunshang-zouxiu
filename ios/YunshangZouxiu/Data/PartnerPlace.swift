@@ -56,6 +56,8 @@ struct PartnerPlace: Identifiable, Equatable {
     /// 列表行上的一句，例如「可选取景点」「支持送到酒店」。
     let rowNote: String
     let imageName: String
+    /// 后台上传的照片地址。空着时仍用客户端资源名 `imageName`。
+    let imageURL: String
     /// 缩略图竖直裁切，和设计图 object-position 的第二个百分比一致。0 靠上，1 靠下。
     let imageFocusY: Double
     let supportsHotelDelivery: Bool
@@ -64,6 +66,36 @@ struct PartnerPlace: Identifiable, Equatable {
     /// 可约套餐的编号，价格到已有套餐里去读。
     let packageIDs: [String]
     let status: PartnerCooperation
+
+    init(
+        id: String,
+        city: PartnerCity,
+        number: String,
+        kind: PartnerPlaceKind,
+        name: String,
+        rowNote: String,
+        imageName: String,
+        imageFocusY: Double,
+        supportsHotelDelivery: Bool,
+        selectableSpots: [String],
+        packageIDs: [String],
+        status: PartnerCooperation,
+        imageURL: String = ""
+    ) {
+        self.id = id
+        self.city = city
+        self.number = number
+        self.kind = kind
+        self.name = name
+        self.rowNote = rowNote
+        self.imageName = imageName
+        self.imageURL = imageURL
+        self.imageFocusY = imageFocusY
+        self.supportsHotelDelivery = supportsHotelDelivery
+        self.selectableSpots = selectableSpots
+        self.packageIDs = packageIDs
+        self.status = status
+    }
 }
 
 /// 「获取地点可约套餐」交回来的一行。名称和起步价都是已有套餐上的，不另写。

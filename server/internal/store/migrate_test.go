@@ -36,6 +36,12 @@ func TestMigrateExistingDatabaseKeepsRows(t *testing.T) {
 	if _, err := old.Exec(`INSERT INTO rental_shops (id, name, created_at) VALUES ('shop-demo', '示例租赁店', '2000-01-01T00:00:00Z')`); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := old.Exec(`INSERT INTO partners (
+		id, number, name, partner_type, city, cooperation_status, supports_hotel_delivery,
+		row_note, image_name, image_focus_y
+	) VALUES ('place-keep', '01', '示例景区', '景区', '杭州', '合作中', 0, '可选取景点', 'p-travel', 0.35)`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := old.Exec(`INSERT INTO rental_garments (
 		id, shop_id, name, dynasty, color, pattern, accessories,
 		clothing_price_yuan, hair_price_yuan, makeup_price_yuan, photo_file, created_at
@@ -78,6 +84,13 @@ func TestMigrateExistingDatabaseKeepsRows(t *testing.T) {
 	if shopName != "示例租赁店" || garmentName != "齐胸春罗" {
 		t.Fatalf("原有店铺或衣服被改动: %s %s", shopName, garmentName)
 	}
+	var partnerName, partnerStatus, photoFile string
+	if err := db.QueryRow(`SELECT name, cooperation_status, photo_file FROM partners WHERE id = 'place-keep'`).Scan(&partnerName, &partnerStatus, &photoFile); err != nil {
+		t.Fatal(err)
+	}
+	if partnerName != "示例景区" || partnerStatus != "合作中" || photoFile != "" {
+		t.Fatalf("原有合作地点被改动: %s %s %q", partnerName, partnerStatus, photoFile)
+	}
 	for _, col := range []string{"styling_duration_minutes", "recommended_spots", "solo_price_yuan", "buddy_price_yuan"} {
 		ok, err := HasColumn(db, "looks", col)
 		if err != nil || !ok {
@@ -105,6 +118,10 @@ func TestMigrateExistingDatabaseKeepsRows(t *testing.T) {
 	ok, err = HasColumn(db, "user_sessions", "account_id")
 	if err != nil || !ok {
 		t.Fatalf("登录会话表缺少列 account_id: %v", err)
+	}
+	ok, err = HasColumn(db, "partners", "photo_file")
+	if err != nil || !ok {
+		t.Fatalf("合作地点表缺少列 photo_file: %v", err)
 	}
 
 	again, err := Open(path)

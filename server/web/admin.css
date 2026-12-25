@@ -151,8 +151,16 @@ a { color: inherit; }
 
 .line-field input::placeholder, .box-field input::placeholder { color: #c4c4c4; }
 
-.primary, .ghost, .add-shop, .photo-pick, .dynasty button {
+.primary, .ghost, .add-shop, .photo-pick, .dynasty button, a.primary, a.ghost {
   cursor: pointer;
+}
+
+a.primary, a.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-sizing: border-box;
 }
 
 .primary {
@@ -393,6 +401,49 @@ dialog::backdrop { background: rgba(45, 45, 45, 0.46); }
 
 .box-field { display: block; }
 
+.box-field textarea {
+  width: 100%;
+  min-height: 96px;
+  border: 1px solid #e4e4e4;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: #fff;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.box-field textarea:focus { border-color: #111; }
+
+.package-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-top: 4px;
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.partner-photo {
+  display: block;
+  width: 96px;
+  height: 114px;
+  object-fit: cover;
+  background: var(--soft);
+  margin-top: 8px;
+}
+
+.box-field input[type="file"] {
+  height: auto;
+  padding: 8px 0;
+  border: none;
+}
+
 .box-field input, .shop-lock {
   width: 100%;
   height: 40px;
@@ -401,6 +452,14 @@ dialog::backdrop { background: rgba(45, 45, 45, 0.46); }
   padding: 0 12px;
   background: #fff;
   outline: none;
+}
+
+.box-field input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  flex: none;
 }
 
 .box-field input:focus { border-color: #111; }

@@ -198,10 +198,23 @@ struct SampleGuestDataAccess: GuestDataAccessing {
     }
 
     func fetchPartnerPlaces(city: PartnerCity) async throws -> [PartnerPlace] {
-        SampleData.partnerPlaces(in: city)
+        do {
+            let remote = try await TravelAPIClient.shared.fetchPartnerPlaces(city: city.rawValue)
+            return remote.places.compactMap { $0.asPartnerPlace() }.filter { $0.city == city }
+        } catch {
+            return SampleData.partnerPlaces(in: city)
+        }
     }
 
     func fetchPartnerPlaceDetail(id: String) async throws -> PartnerPlaceDetail {
+        do {
+            let remote = try await TravelAPIClient.shared.fetchPartnerPlaceDetail(id: id)
+            if let detail = remote.asDetail() {
+                return detail
+            }
+        } catch {
+            // 服务器不可用或接口不存在时，回退到应用内示例。
+        }
         guard let detail = SampleData.partnerPlaceDetail(id: id) else {
             throw GuestDataError.placeMissing
         }

@@ -35,11 +35,15 @@ func TestSampleMatchesClientAndDoesNotDuplicate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if second.Packages != 0 || second.AddOns != 0 || second.Looks != 0 || second.LookItems != 0 || second.Partners != 0 || second.PartnerPackages != 0 || second.Shops != 0 || second.Garments != 0 {
+	if second.Packages != 0 || second.AddOns != 0 || second.Looks != 0 || second.LookItems != 0 || second.Partners != 0 || second.PartnerSpots != 0 || second.PartnerPackages != 0 || second.Shops != 0 || second.Garments != 0 {
 		t.Fatalf("重复写入了已有数据: %+v", second)
 	}
-	if second.PartnerSpots != 1 {
-		t.Fatalf("缺掉的景点应补回 1 条，实际 %+v", second)
+	var remainingSpots int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM partner_spots WHERE partner_id = 'place-hangzhou-scenic'`).Scan(&remainingSpots); err != nil {
+		t.Fatal(err)
+	}
+	if remainingSpots != 1 {
+		t.Fatalf("已有地点的景点被示例数据改写，剩余 %d", remainingSpots)
 	}
 
 	var price int
@@ -54,8 +58,8 @@ func TestSampleMatchesClientAndDoesNotDuplicate(t *testing.T) {
 	if err := db.QueryRow(`SELECT COUNT(*) FROM partner_spots`).Scan(&spots); err != nil {
 		t.Fatal(err)
 	}
-	if spots != 6 {
-		t.Fatalf("景点条数 %d，想要 6", spots)
+	if spots != 5 {
+		t.Fatalf("景点条数 %d，想要 5", spots)
 	}
 
 	var fk int

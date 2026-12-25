@@ -758,6 +758,161 @@ struct TravelAPIHint: Codable {
     }
 }
 
+/// 客人端合作地点列表。字段名与服务端中文 JSON 一致。
+struct RemotePartnerPlaceList: Decodable {
+    let cities: [String]
+    let places: [RemotePartnerPlace]
+
+    enum CodingKeys: String, CodingKey {
+        case cities = "城市"
+        case places = "地点"
+    }
+}
+
+struct RemotePartnerPlace: Decodable {
+    let id: String
+    let number: String
+    let name: String
+    let kind: String
+    let city: String
+    let rowNote: String
+    let imageName: String
+    let image: String
+    let imageFocusY: Double
+    let supportsHotelDelivery: Bool
+    let selectableSpots: [String]
+    let packageIDs: [String]
+    let status: String
+
+    enum CodingKeys: String, CodingKey {
+        case id = "编号"
+        case number = "序号"
+        case name = "名称"
+        case kind = "合作类型"
+        case city = "城市"
+        case rowNote = "列表说明"
+        case imageName = "图片名"
+        case image = "图片"
+        case imageFocusY = "图片竖直裁切"
+        case supportsHotelDelivery = "是否支持送到酒店"
+        case selectableSpots = "可选取景点"
+        case packageIDs = "可约套餐编号"
+        case status = "合作状态"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        number = try container.decodeIfPresent(String.self, forKey: .number) ?? ""
+        name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
+        kind = try container.decodeIfPresent(String.self, forKey: .kind) ?? ""
+        city = try container.decodeIfPresent(String.self, forKey: .city) ?? ""
+        rowNote = try container.decodeIfPresent(String.self, forKey: .rowNote) ?? ""
+        imageName = try container.decodeIfPresent(String.self, forKey: .imageName) ?? ""
+        image = try container.decodeIfPresent(String.self, forKey: .image) ?? ""
+        imageFocusY = try container.decodeIfPresent(Double.self, forKey: .imageFocusY) ?? 0.35
+        supportsHotelDelivery = try container.decodeIfPresent(Bool.self, forKey: .supportsHotelDelivery) ?? false
+        selectableSpots = try container.decodeIfPresent([String].self, forKey: .selectableSpots) ?? []
+        packageIDs = try container.decodeIfPresent([String].self, forKey: .packageIDs) ?? []
+        status = try container.decodeIfPresent(String.self, forKey: .status) ?? "合作中"
+    }
+
+    func asPartnerPlace() -> PartnerPlace? {
+        guard let city = PartnerCity(rawValue: city),
+              let kind = PartnerPlaceKind(rawValue: kind) else {
+            return nil
+        }
+        let cooperation = PartnerCooperation(rawValue: status) ?? .active
+        guard cooperation == .active else { return nil }
+        return PartnerPlace(
+            id: id,
+            city: city,
+            number: number,
+            kind: kind,
+            name: name,
+            rowNote: rowNote,
+            imageName: imageName,
+            imageFocusY: imageFocusY,
+            supportsHotelDelivery: supportsHotelDelivery,
+            selectableSpots: selectableSpots,
+            packageIDs: packageIDs,
+            status: cooperation,
+            imageURL: image
+        )
+    }
+}
+
+struct RemotePartnerPlaceDetail: Decodable {
+    let id: String
+    let name: String
+    let selectableSpots: [String]
+    let supportsHotelDelivery: Bool
+    let packages: [RemotePartnerPackageLine]
+    let status: String
+
+    enum CodingKeys: String, CodingKey {
+        case id = "编号"
+        case name = "名称"
+        case selectableSpots = "可选取景点"
+        case supportsHotelDelivery = "是否支持送到酒店"
+        case packages = "可约套餐"
+        case status = "合作状态"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
+        selectableSpots = try container.decodeIfPresent([String].self, forKey: .selectableSpots) ?? []
+        supportsHotelDelivery = try container.decodeIfPresent(Bool.self, forKey: .supportsHotelDelivery) ?? false
+        packages = try container.decodeIfPresent([RemotePartnerPackageLine].self, forKey: .packages) ?? []
+        status = try container.decodeIfPresent(String.self, forKey: .status) ?? "合作中"
+    }
+
+    func asDetail() -> PartnerPlaceDetail? {
+        let cooperation = PartnerCooperation(rawValue: status) ?? .active
+        guard cooperation == .active else { return nil }
+        return PartnerPlaceDetail(
+            placeID: id,
+            name: name,
+            selectableSpots: selectableSpots,
+            supportsHotelDelivery: supportsHotelDelivery,
+            packages: packages.map { $0.asLine() }
+        )
+    }
+}
+
+struct RemotePartnerPackageLine: Decodable {
+    let id: String
+    let name: String
+    let scene: String
+    let startingPrice: Int
+
+    enum CodingKeys: String, CodingKey {
+        case id = "编号"
+        case name = "名称"
+        case scene = "适合场景"
+        case startingPrice = "起步价"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decodeIfPresent(String.self, forKey: .id) ?? ""
+        name = try container.decodeIfPresent(String.self, forKey: .name) ?? ""
+        scene = try container.decodeIfPresent(String.self, forKey: .scene) ?? ""
+        startingPrice = try container.decodeIfPresent(Int.self, forKey: .startingPrice) ?? 0
+    }
+
+    func asLine() -> PartnerPlacePackageLine {
+        PartnerPlacePackageLine(
+            packageID: id,
+            name: name,
+            scene: scene,
+            startingPrice: startingPrice
+        )
+    }
+}
+
 enum TravelDateFormat {
     static func apiString(from date: Date) -> String {
         let formatter = DateFormatter()

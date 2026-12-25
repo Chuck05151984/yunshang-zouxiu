@@ -8,6 +8,7 @@ import (
 
 // migrate 给已有库补上 1.1a / 1.1b 需要的列和新表。
 // 只 ADD COLUMN 或 CREATE TABLE IF NOT EXISTS，不删表、不改已有行里原来的列。
+// 合作地点只补 photo_file，不改已有地点、景点或可约套餐。
 func migrate(db *sql.DB) error {
 	lookCols := []columnDef{
 		{name: "styling_duration_minutes", decl: "INTEGER NOT NULL DEFAULT 60"},
@@ -78,6 +79,11 @@ func migrate(db *sql.DB) error {
 	}
 	if err := addMissingColumns(db, "buddy_group_members", []columnDef{
 		{name: "guest_account_id", decl: "TEXT NOT NULL DEFAULT ''"},
+	}); err != nil {
+		return err
+	}
+	if err := addMissingColumns(db, "partners", []columnDef{
+		{name: "photo_file", decl: "TEXT NOT NULL DEFAULT ''"},
 	}); err != nil {
 		return err
 	}
