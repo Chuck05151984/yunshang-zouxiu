@@ -99,3 +99,15 @@ struct TryOnEffect: Identifiable, Equatable {
     let lines: [TryOnLookLine]
     let selection: TryOnSelection
 }
+
+/// 「生成走秀视频」交回来的一段。第一版没有视频文件，用试妆效果那张示例图走一段。
+struct RunwayVideoSample: Equatable {
+    /// 设计图上这一段是 8 秒。以后换成真视频时，由接口返回实际时长。
+    static let sampleDuration: TimeInterval = 8
+
+    let effect: TryOnEffect
+    let imageName: String
+    let duration: TimeInterval
+    /// 第一版都是示例，页面据此写「示例效果」。
+    let isSample: Bool
+}
