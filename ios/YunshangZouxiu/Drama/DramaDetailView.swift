@@ -3,7 +3,7 @@ import SwiftUI
 /// 剧集详情。从剧集同款点一部剧或「查看」进来，左上角返回回到列表。
 /// 点相似造型卡片，打开已有的套餐详情。
 /// 「用我的照片试穿」打开试妆，并选中这套对应的已有款式或套餐。对不上就不新造造型。
-/// 「预约这套」去套餐详情还是预约下单，文档没写。按钮按设计图留着，不跳转。
+/// 「预约这套」打开已有的预约下单，带上这一套对应的套餐，不加项。返回回到这一页。
 struct DramaDetailView: View {
     let dramaID: String
     private let client: GuestDataAccessing
@@ -21,6 +21,9 @@ struct DramaDetailView: View {
     @State private var showTryOn = false
     @State private var tryOnPackageID: String?
     @State private var tryOnStyle: HanfuStyle?
+    @State private var showBooking = false
+    @State private var bookingSubject: BookingSubject?
+    @State private var isOpeningBooking = false
     @State private var showReservationCart = false
     @State private var pendingLogin: PendingLogin?
 
@@ -105,6 +108,23 @@ struct DramaDetailView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: openedPackageID)
+        .overlay {
+            if showBooking, let bookingSubject {
+                BookingOrderView(
+                    subject: bookingSubject,
+                    client: client,
+                    draft: draft,
+                    onBack: { showBooking = false },
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showBooking = false
+                        onOpenPackages()
+                    }
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showBooking)
         .reservationCart(
             isPresented: $showReservationCart,
             draft: draft,
@@ -279,7 +299,7 @@ struct DramaDetailView: View {
                 .accessibilityHint("打开试妆，并选中这套")
 
                 Button {
-                    // 去套餐详情还是预约下单，文档没写。按钮按设计图留在这里，不跳转。
+                    Task { await openBooking(look) }
                 } label: {
                     Text("预约这套")
                         .font(Theme.pingfang(12))
@@ -292,6 +312,7 @@ struct DramaDetailView: View {
                         .background(Capsule().fill(Theme.buttonBlack))
                 }
                 .buttonStyle(DramaPressStyle())
+                .accessibilityHint("打开预约下单")
             }
             .padding(.top, 10)
         }
@@ -337,6 +358,18 @@ struct DramaDetailView: View {
         tryOnPackageID = look.similar.packageID
         tryOnStyle = look.similar.tryOnStyle
         showTryOn = true
+    }
+
+    /// 和套餐详情的「预约这套」一样：带上这一套，不加项。这一页没有加项可选。
+    /// 返回时只收起预约下单，剧集详情还在下面。
+    private func openBooking(_ look: DramaRoleLook) async {
+        guard !isOpeningBooking else { return }
+        isOpeningBooking = true
+        defer { isOpeningBooking = false }
+        let packageID = look.similar.packageID
+        guard let detail = try? await client.fetchExperiencePackage(id: packageID) else { return }
+        bookingSubject = .package(detail.package, addOns: [])
+        showBooking = true
     }
 
     private func load() async {
