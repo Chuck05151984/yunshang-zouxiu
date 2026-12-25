@@ -165,6 +165,9 @@ struct ReservationSubmission: Equatable {
     let packageID: String?
     /// 订单列表用这张图。和预约下单摘要是同一张，不另做照片。
     let imageName: String
+    /// 订单详情套餐名下面那一行，和预约下单摘要是同一句。
+    /// 不写初始值：带初始值的 let 不会进入合成的逐项初始化，提交时传不进去。
+    let detailLine: String
     let addOnNames: [String]
     let date: Date
     let timeLabel: String

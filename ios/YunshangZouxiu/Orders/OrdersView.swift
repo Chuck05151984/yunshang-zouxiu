@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /// 我的订单。设计图没有返回，所以这里不加返回。
-/// 右上角预约单打开预约单。点一笔订单也不打开新页面，设计图和文档都没有订单详情。
-/// 看自己的订单要先登录。打开这一页的入口已经拦过。
+/// 右上角预约单打开预约单。点一笔订单打开这一笔的订单详情，返回回到列表。
+/// 看自己的订单要先登录。打开这一页的入口已经拦过。详情不再另加一道登录。
 /// 这次打开应用里提交的预约排在原来的三笔示例上面。
 /// 底部「我的」打开我的。
 struct OrdersView: View {
@@ -18,6 +18,7 @@ struct OrdersView: View {
     @State private var loadFailed = false
     @State private var showTryOn = false
     @State private var showReservationCart = false
+    @State private var selectedOrder: GuestOrder?
 
     init(
         client: GuestDataAccessing,
@@ -92,6 +93,21 @@ struct OrdersView: View {
                 onOpenProfile()
             }
         )
+        .overlay {
+            if let selectedOrder {
+                OrderDetailView(
+                    order: selectedOrder,
+                    client: client,
+                    draft: draft,
+                    onBack: { self.selectedOrder = nil },
+                    onGoHome: onGoHome,
+                    onOpenPackages: onOpenPackages,
+                    onOpenProfile: onOpenProfile
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: selectedOrder?.orderNumber)
         .task {
             await load()
         }
@@ -213,7 +229,13 @@ struct OrdersView: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(visibleOrders) { order in
-                            orderCard(order)
+                            Button {
+                                selectedOrder = order
+                            } label: {
+                                orderCard(order)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("打开订单详情")
                         }
                     }
                     .padding(.top, 6)
@@ -242,7 +264,7 @@ struct OrdersView: View {
         }
     }
 
-    /// 整张卡片不是按钮。点了不进入订单详情。
+    /// 点整张卡片，打开这一笔的订单详情。
     private func orderCard(_ order: GuestOrder) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
@@ -311,6 +333,7 @@ struct OrdersView: View {
         }
         .padding(.horizontal, Theme.pageInset)
         .padding(.vertical, 12)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
@@ -451,8 +474,9 @@ private enum OrdersTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// 未完成订单下面的五步。已经过去的深色，当前朱红，还没到的浅灰。
-private struct OrderProgressTrack: View {
+/// 五步进度。已经过去的深色，当前朱红，还没到的浅灰。
+/// 列表上已完成不画；订单详情仍用这一套，当前停在这一笔自己的状态。
+struct OrderProgressTrack: View {
     let status: OrderStatus
 
     private var steps: [OrderStatus] { OrderStatus.allCases }
