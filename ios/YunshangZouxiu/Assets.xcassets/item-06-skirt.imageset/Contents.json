@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "item-06-skirt.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

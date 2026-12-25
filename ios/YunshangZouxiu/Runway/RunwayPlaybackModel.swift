@@ -37,11 +37,9 @@ final class RunwayPlaybackModel {
     private(set) var isHoldingForLookList = false
 
     var reduceMotion = false
-    let reservationBadgeCount: Int
 
     init(client: GuestDataAccessing) {
         self.client = client
-        reservationBadgeCount = client.sampleReservationBadgeCount
     }
 
     var hasLooks: Bool {
