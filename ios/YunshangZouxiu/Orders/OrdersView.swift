@@ -3,7 +3,8 @@ import UIKit
 
 /// 我的订单。设计图没有返回，所以这里不加返回。
 /// 预约单点了不打开新页面。点一笔订单也不打开新页面，设计图和文档都没有订单详情。
-/// 看自己的订单要先登录。打开这一页的入口已经拦过，这里直接显示示例订单。
+/// 看自己的订单要先登录。打开这一页的入口已经拦过。
+/// 这次打开应用里提交的预约排在原来的三笔示例上面。
 /// 底部「我的」打开我的。
 struct OrdersView: View {
     private let client: GuestDataAccessing
@@ -211,10 +212,19 @@ struct OrdersView: View {
     private func orderCard(_ order: GuestOrder) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("订单号 \(order.orderNumber)")
-                    .font(Theme.pingfang(12))
-                    .foregroundStyle(Theme.hint)
-                    .lineLimit(1)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("订单号 \(order.orderNumber)")
+                        .font(Theme.pingfang(12))
+                        .foregroundStyle(Theme.hint)
+                        .lineLimit(1)
+                    if order.justSubmitted {
+                        Text("刚刚提交")
+                            .font(Theme.pingfang(12))
+                            .foregroundStyle(Theme.accent)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+                }
                 Spacer(minLength: 8)
                 Text(order.status.rawValue)
                     .font(Theme.pingfang(13))

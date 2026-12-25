@@ -51,6 +51,9 @@ struct GuestOrder: Identifiable, Equatable {
     /// 押金金额，人民币元。
     let depositAmount: Int
     let depositStatus: DepositStatus
+    /// 这次打开应用里刚提交的预约。订单号旁边写「刚刚提交」。原来的示例订单传 false。
+    /// 不写初始值：带初始值的 let 不会进入合成的逐项初始化，调用处就传不进 true。
+    let justSubmitted: Bool
 
     /// 设计图上日期、时段和尺码写在同一行，中间用间隔号。
     var scheduleLine: String {
