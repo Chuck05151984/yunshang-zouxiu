@@ -4,7 +4,7 @@ import UIKit
 /// 套餐详情。从套餐列表点卡片或「查看」进来，左上角返回回到列表。
 /// 顶栏、字体、颜色和底部五项跟套餐列表一样。当前仍是「套餐」。
 /// 「用我的照片试穿这套」和底部「试妆」打开试妆，并选中这一套。返回回到详情。
-/// 底部「订单」打开我的订单。底部「我的」打开我的。
+/// 底部「订单」未登录时先打开登录页，登录后进入我的订单。底部「我的」不要求登录。
 /// 「预约这套」打开预约下单，带上这一套和已选加项。返回回到详情。
 /// 可选加项只改这一页的合计和预约里的套餐费用，不改右上角预约单的数字。
 struct PackageDetailView: View {
@@ -22,6 +22,8 @@ struct PackageDetailView: View {
     @State private var showProfile = false
     @State private var showBooking = false
     @State private var bookingSubject: BookingSubject?
+    @Environment(\.guestSession) private var session
+    @State private var pendingLogin: PendingLogin?
 
     init(
         packageID: String,
@@ -102,8 +104,10 @@ struct PackageDetailView: View {
                 }, onOpenPackages: {
                     onBack()
                 }, onOpenOrders: {
-                    showProfile = false
-                    showOrders = true
+                    LoginGate.enter(session: session, pending: $pendingLogin) {
+                        showProfile = false
+                        showOrders = true
+                    }
                 })
                 .transition(.move(edge: .trailing))
             }
@@ -122,6 +126,7 @@ struct PackageDetailView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showBooking)
+        .loginCover(pending: $pendingLogin, client: client)
         .task(id: packageID) {
             selectedAddOnIDs = []
             await load()
@@ -414,8 +419,9 @@ struct PackageDetailView: View {
                         case .tryOn:
                             showTryOn = true
                         case .orders:
-                            // 登录页还没做，这一版直接打开我的订单，不拦。
-                            showOrders = true
+                            LoginGate.enter(session: session, pending: $pendingLogin) {
+                                showOrders = true
+                            }
                         case .profile:
                             showProfile = true
                         }

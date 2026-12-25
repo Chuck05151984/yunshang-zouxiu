@@ -116,6 +116,7 @@ struct TryOnView: View {
                 TryOnResultView(
                     effects: effects,
                     focusID: $focusEffectID,
+                    client: client,
                     onBack: { showResult = false },
                     onChangeLook: { showResult = false },
                     onDeletePhoto: deletePhoto,
