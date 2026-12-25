@@ -6,6 +6,7 @@ enum GuestDataError: Error {
     case lookListMissing
     case packageMissing
     case placeMissing
+    case dramaMissing
     case tryOnFailed
 }
 
@@ -44,6 +45,13 @@ protocol GuestDataAccessing {
 
     /// 获取地点可约套餐。选中一个地点后，在本页显示景点和可约套餐。浏览不用登录。
     func fetchPartnerPlaceDetail(id: String) async throws -> PartnerPlaceDetail
+
+    /// 获取剧集列表。剧名关键字不传就是热门全部，按热度从高到低。
+    /// 传了剧名，只返回名称里包含这些字的剧。浏览不用登录。
+    func fetchDramas(nameKeyword: String?) async throws -> [DramaSeries]
+
+    /// 获取剧集详情。参数是列表里点开的那一部。浏览不用登录。
+    func fetchDrama(id: String) async throws -> DramaSeries
 
     /// 获取试妆选项。款式、妆容、发型和可以选的套餐造型。
     func fetchTryOnOptions() async throws -> TryOnOptions
@@ -131,6 +139,17 @@ struct SampleGuestDataAccess: GuestDataAccessing {
             throw GuestDataError.placeMissing
         }
         return detail
+    }
+
+    func fetchDramas(nameKeyword: String?) async throws -> [DramaSeries] {
+        SampleData.dramas(matching: nameKeyword)
+    }
+
+    func fetchDrama(id: String) async throws -> DramaSeries {
+        guard let drama = SampleData.drama(id: id) else {
+            throw GuestDataError.dramaMissing
+        }
+        return drama
     }
 
     func fetchTryOnOptions() async throws -> TryOnOptions {

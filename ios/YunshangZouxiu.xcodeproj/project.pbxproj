@@ -39,6 +39,9 @@
 		A1B20000000000000000006E /* CeremonyZoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CeremonyZoneView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000070 /* PartnerPlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartnerPlace.swift; sourceTree = "<group>"; };
 		A1B200000000000000000072 /* PartnerPlacesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartnerPlacesView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000074 /* Drama.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drama.swift; sourceTree = "<group>"; };
+		A1B200000000000000000076 /* DramaLooksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DramaLooksView.swift; sourceTree = "<group>"; };
+		A1B200000000000000000078 /* DramaDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DramaDetailView.swift; sourceTree = "<group>"; };
 		A1B200000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1B200000000000000000004 /* YunshangZouxiu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YunshangZouxiu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200000000000000000033 /* YunshangZouxiuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000032 /* YunshangZouxiuApp.swift */; };
@@ -74,6 +77,9 @@
 		A1B20000000000000000006F /* CeremonyZoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006E /* CeremonyZoneView.swift */; };
 		A1B200000000000000000071 /* PartnerPlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000070 /* PartnerPlace.swift */; };
 		A1B200000000000000000073 /* PartnerPlacesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000072 /* PartnerPlacesView.swift */; };
+		A1B200000000000000000075 /* Drama.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000074 /* Drama.swift */; };
+		A1B200000000000000000077 /* DramaLooksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000076 /* DramaLooksView.swift */; };
+		A1B200000000000000000079 /* DramaDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000078 /* DramaDetailView.swift */; };
 		A1B200000000000000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000010 /* Assets.xcassets */; };
 		A1B20000000000000000001E /* App */ = {
 			isa = PBXGroup;
@@ -106,6 +112,7 @@
 				A1B200000000000000000062 /* Booking.swift */,
 				A1B20000000000000000006C /* Ceremony.swift */,
 				A1B200000000000000000070 /* PartnerPlace.swift */,
+				A1B200000000000000000074 /* Drama.swift */,
 				A1B20000000000000000003A /* SampleData.swift */,
 				A1B20000000000000000003C /* GuestDataAccess.swift */,
 			);
@@ -138,6 +145,15 @@
 				A1B200000000000000000072 /* PartnerPlacesView.swift */,
 			);
 			path = Places;
+			sourceTree = "<group>";
+		};
+		A1B20000000000000000002A /* Drama */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200000000000000000076 /* DramaLooksView.swift */,
+				A1B200000000000000000078 /* DramaDetailView.swift */,
+			);
+			path = Drama;
 			sourceTree = "<group>";
 		};
 		A1B200000000000000000022 /* Packages */ = {
@@ -201,6 +217,7 @@
 				A1B200000000000000000021 /* Runway */,
 				A1B200000000000000000028 /* Ceremony */,
 				A1B200000000000000000029 /* Places */,
+				A1B20000000000000000002A /* Drama */,
 				A1B200000000000000000022 /* Packages */,
 				A1B200000000000000000023 /* TryOn */,
 				A1B200000000000000000024 /* Orders */,
@@ -265,6 +282,9 @@
 				A1B20000000000000000006F /* CeremonyZoneView.swift in Sources */,
 				A1B200000000000000000071 /* PartnerPlace.swift in Sources */,
 				A1B200000000000000000073 /* PartnerPlacesView.swift in Sources */,
+				A1B200000000000000000075 /* Drama.swift in Sources */,
+				A1B200000000000000000077 /* DramaLooksView.swift in Sources */,
+				A1B200000000000000000079 /* DramaDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

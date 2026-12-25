@@ -465,6 +465,142 @@ enum SampleData {
         )
     }
 
+    /// 剧集同款。三部都是虚构示例，按热度从高到低是 A、B、C。
+    /// 名称和价格读上面的体验套餐，不另写一份。
+    /// 照片：列表 A 用已有 r5。列表 B 和 B 的详情用已有 p-travel，它和设计图的 r7 是同一张。
+    /// 仪式礼服用已有 p-rite。c9、日常青色长衫的 p-basic 仓库里原来没有，按设计图补上。
+    /// 裁切百分比按设计图：r5 是 50% 18%，r7 偏左是 28% 22%，c9 是 50% 12%，
+    /// 仪式礼服偏右是 62% 18%，青色长衫是 50% 18%。
+    static let dramas: [DramaSeries] = makeDramas()
+
+    static func dramas(matching nameKeyword: String?) -> [DramaSeries] {
+        let sorted = dramas.sorted { $0.heat > $1.heat }
+        let keyword = nameKeyword?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !keyword.isEmpty else { return sorted }
+        return sorted.filter { $0.name.localizedStandardContains(keyword) }
+    }
+
+    static func drama(id: String) -> DramaSeries? {
+        dramas.first { $0.id == id }
+    }
+
+    private static func makeDramas() -> [DramaSeries] {
+        [
+            DramaSeries(
+                id: "drama-a",
+                number: "01",
+                name: "示例剧集 A",
+                genre: "古装",
+                summary: "按角色看风格相似的造型。",
+                imageName: "r5",
+                imageFocusX: 0.50,
+                imageFocusY: 0.18,
+                heat: 30,
+                looks: compactLooks([
+                    roleLook(
+                        id: "drama-a-rite",
+                        roleName: "女主角",
+                        costumeName: "明制红色礼服",
+                        packageID: "package-ceremony",
+                        imageName: "p-rite",
+                        focusX: 0.62,
+                        focusY: 0.18,
+                        tryOnStyle: .ming
+                    ),
+                    roleLook(
+                        id: "drama-a-daily",
+                        roleName: "女主角",
+                        costumeName: "日常青色长衫",
+                        packageID: "package-travel",
+                        imageName: "p-basic",
+                        focusX: 0.50,
+                        focusY: 0.18,
+                        tryOnStyle: nil
+                    )
+                ])
+            ),
+            DramaSeries(
+                id: "drama-b",
+                number: "02",
+                name: "示例剧集 B",
+                genre: "古装爱情",
+                summary: "按角色看风格相似的造型。",
+                imageName: "p-travel",
+                imageFocusX: 0.28,
+                imageFocusY: 0.22,
+                heat: 20,
+                looks: compactLooks([
+                    roleLook(
+                        id: "drama-b-tang",
+                        roleName: "女主角",
+                        costumeName: "粉色唐制襦裙",
+                        packageID: "package-basic",
+                        imageName: "p-travel",
+                        focusX: 0.28,
+                        focusY: 0.22,
+                        tryOnStyle: .tang
+                    )
+                ])
+            ),
+            DramaSeries(
+                id: "drama-c",
+                number: "03",
+                name: "示例剧集 C",
+                genre: "古装悬疑",
+                summary: "按角色看风格相似的造型。",
+                imageName: "c9",
+                imageFocusX: 0.50,
+                imageFocusY: 0.12,
+                heat: 10,
+                looks: compactLooks([
+                    roleLook(
+                        id: "drama-c-song",
+                        roleName: "女主角",
+                        costumeName: "浅蓝宋制褙子",
+                        packageID: "package-gathering",
+                        imageName: "c9",
+                        focusX: 0.50,
+                        focusY: 0.12,
+                        tryOnStyle: .song
+                    )
+                ])
+            )
+        ]
+    }
+
+    private static func compactLooks(_ looks: [DramaRoleLook?]) -> [DramaRoleLook] {
+        looks.compactMap { $0 }
+    }
+
+    /// 套餐不在已有体验套餐里时，这一行不放进剧里，避免再写一套名称和价格。
+    private static func roleLook(
+        id: String,
+        roleName: String,
+        costumeName: String,
+        packageID: String,
+        imageName: String,
+        focusX: Double,
+        focusY: Double,
+        tryOnStyle: HanfuStyle?
+    ) -> DramaRoleLook? {
+        guard let package = experiencePackages.first(where: { $0.id == packageID }) else { return nil }
+        return DramaRoleLook(
+            id: id,
+            roleName: roleName,
+            costumeName: costumeName,
+            similar: DramaSimilarLook(
+                id: "\(id)-similar",
+                packageID: package.id,
+                name: package.name,
+                startingPrice: package.startingPrice,
+                imageName: imageName,
+                imageFocusX: focusX,
+                imageFocusY: focusY,
+                tryOnStyle: tryOnStyle
+            )
+        )
+    }
+
     /// 设计图上默认框住的是全套旅拍。从套餐详情进来时不用这个，改用那一套。
     static let tryOnDefaultPackageID = "package-travel"
 
