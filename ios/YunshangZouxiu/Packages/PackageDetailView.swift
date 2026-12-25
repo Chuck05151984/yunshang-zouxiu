@@ -7,12 +7,14 @@ import UIKit
 /// 底部「订单」未登录时先打开登录页，登录后进入我的订单。底部「我的」不要求登录。
 /// 「预约这套」打开预约下单，带上这一套和已选加项。返回回到详情。
 /// 可选加项只改这一页的合计和预约里的套餐费用，不改右上角预约单的数字。
+/// 右上角预约单打开预约单。
 struct PackageDetailView: View {
     let packageID: String
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onBack: () -> Void
     var onGoHome: () -> Void
+    var onOpenPackages: () -> Void
 
     @State private var detail: ExperiencePackageDetail?
     @State private var loadFailed = false
@@ -22,6 +24,7 @@ struct PackageDetailView: View {
     @State private var showProfile = false
     @State private var showBooking = false
     @State private var bookingSubject: BookingSubject?
+    @State private var showReservationCart = false
     @Environment(\.guestSession) private var session
     @State private var pendingLogin: PendingLogin?
 
@@ -30,13 +33,15 @@ struct PackageDetailView: View {
         client: GuestDataAccessing,
         draft: ReservationDraft,
         onBack: @escaping () -> Void,
-        onGoHome: @escaping () -> Void
+        onGoHome: @escaping () -> Void,
+        onOpenPackages: @escaping () -> Void = {}
     ) {
         self.packageID = packageID
         self.client = client
         self.draft = draft
         self.onBack = onBack
         self.onGoHome = onGoHome
+        self.onOpenPackages = onOpenPackages
     }
 
     var body: some View {
@@ -77,7 +82,21 @@ struct PackageDetailView: View {
                     client: client,
                     draft: draft,
                     onBack: { showTryOn = false },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showTryOn = false
+                        onOpenPackages()
+                    },
+                    onOpenOrders: {
+                        LoginGate.enter(session: session, pending: $pendingLogin) {
+                            showTryOn = false
+                            showOrders = true
+                        }
+                    },
+                    onOpenProfile: {
+                        showTryOn = false
+                        showProfile = true
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
@@ -120,12 +139,41 @@ struct PackageDetailView: View {
                     client: client,
                     draft: draft,
                     onBack: { showBooking = false },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showBooking = false
+                        onOpenPackages()
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showBooking)
+        .reservationCart(
+            isPresented: $showReservationCart,
+            draft: draft,
+            client: client,
+            onGoHome: {
+                showReservationCart = false
+                onGoHome()
+            },
+            onOpenPackages: {
+                showReservationCart = false
+                onOpenPackages()
+            },
+            onOpenTryOn: {
+                showReservationCart = false
+                showTryOn = true
+            },
+            onOpenOrders: {
+                showReservationCart = false
+                showOrders = true
+            },
+            onOpenProfile: {
+                showReservationCart = false
+                showProfile = true
+            }
+        )
         .loginCover(pending: $pendingLogin, client: client)
         .task(id: packageID) {
             selectedAddOnIDs = []
@@ -164,7 +212,7 @@ struct PackageDetailView: View {
                 Spacer()
 
                 Button {
-                    // 预约单页面文档没写是哪一页，这一版不新做。数字跟已加入的项目数量一致。
+                    showReservationCart = true
                 } label: {
                     HStack(spacing: 6) {
                         Text("预约单")

@@ -15,6 +15,9 @@ struct TryOnView: View {
     let draft: ReservationDraft
     var onBack: () -> Void
     var onGoHome: () -> Void
+    var onOpenPackages: () -> Void
+    var onOpenOrders: () -> Void
+    var onOpenProfile: () -> Void
 
     @State private var options: TryOnOptions?
     @State private var loadFailed = false
@@ -45,7 +48,10 @@ struct TryOnView: View {
         client: GuestDataAccessing,
         draft: ReservationDraft,
         onBack: @escaping () -> Void,
-        onGoHome: @escaping () -> Void
+        onGoHome: @escaping () -> Void,
+        onOpenPackages: @escaping () -> Void = {},
+        onOpenOrders: @escaping () -> Void = {},
+        onOpenProfile: @escaping () -> Void = {}
     ) {
         self.presetPackageID = presetPackageID
         self.presetStyle = presetStyle
@@ -53,6 +59,9 @@ struct TryOnView: View {
         self.draft = draft
         self.onBack = onBack
         self.onGoHome = onGoHome
+        self.onOpenPackages = onOpenPackages
+        self.onOpenOrders = onOpenOrders
+        self.onOpenProfile = onOpenProfile
     }
 
     var body: some View {
@@ -148,7 +157,15 @@ struct TryOnView: View {
                     onBack: { showRunway = false },
                     onReserve: {
                         Task { await openBooking(runwaySample.effect) }
-                    }
+                    },
+                    onGoHome: onGoHome,
+                    onOpenPackages: onOpenPackages,
+                    onOpenTryOn: {
+                        showRunway = false
+                        showResult = false
+                    },
+                    onOpenOrders: onOpenOrders,
+                    onOpenProfile: onOpenProfile
                 )
                 .id(runwaySample.effect.id)
                 .transition(.move(edge: .trailing))
@@ -162,7 +179,11 @@ struct TryOnView: View {
                     client: client,
                     draft: draft,
                     onBack: { showBooking = false },
-                    onGoHome: onGoHome
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showBooking = false
+                        onOpenPackages()
+                    }
                 )
                 .transition(.move(edge: .trailing))
             }
