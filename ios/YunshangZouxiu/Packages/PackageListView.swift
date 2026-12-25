@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// 套餐列表。从首页菜单「套餐」进来，左上角返回或底部「走秀」回到首页。
-/// 这一版只做列表：点卡片或「查看」不进套餐详情，预约单、试妆、订单、我的也不新开页面。
+/// 点卡片或「查看」打开这一套的详情。预约单、试妆、订单、我的仍不新开页面。
 struct PackageListView: View {
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -11,6 +11,7 @@ struct PackageListView: View {
     @State private var filter: PackageListFilter = .all
     @State private var packages: [ExperiencePackage]?
     @State private var loadFailed = false
+    @State private var openedPackageID: String?
 
     init(client: GuestDataAccessing, draft: ReservationDraft, onBack: @escaping () -> Void) {
         self.client = client
@@ -31,6 +32,19 @@ struct PackageListView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.light)
+        .overlay {
+            if let openedPackageID {
+                PackageDetailView(
+                    packageID: openedPackageID,
+                    client: client,
+                    draft: draft,
+                    onBack: { self.openedPackageID = nil },
+                    onGoHome: onBack
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: openedPackageID)
         .task(id: filter) {
             await load()
         }
@@ -185,10 +199,10 @@ struct PackageListView: View {
         }
     }
 
-    /// 整张卡片和「查看」这一版都不进详情。按钮留着，是为了和附图一样能看见「查看」。
+    /// 整张卡片和「查看」都打开这一套的详情。返回再回到列表。
     private func packageCard(_ package: ExperiencePackage) -> some View {
         Button {
-            // 套餐详情这一版不做，点卡片先不离开列表。
+            openedPackageID = package.id
         } label: {
             HStack(alignment: .center, spacing: 14) {
                 packageImage(package)
@@ -237,7 +251,7 @@ struct PackageListView: View {
         .buttonStyle(PackagePressStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(cardLabel(package))
-        .accessibilityHint("套餐详情还没做")
+        .accessibilityHint("打开套餐详情")
     }
 
     private func cardLabel(_ package: ExperiencePackage) -> String {

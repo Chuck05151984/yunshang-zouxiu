@@ -7,6 +7,7 @@ enum SampleData {
 
     /// 体验套餐。名称、包含项目、时长、场景、起步价按套餐产品说明的四套示例。
     /// 列表上两行说明按改版附图，和上面的原文放在一起，避免再写一份不一样的价格。
+    /// 详情上的一句简介，用这里已经有的包含项目和场景来写，不另起价格。
     /// 图片先用首页造型图：基础用翠色，雅集用齐胸，旅拍用马面秋声，仪式用凤冠仪成。
     static let experiencePackages: [ExperiencePackage] = [
         ExperiencePackage(
@@ -20,6 +21,7 @@ enum SampleData {
             duration: "3 小时",
             scene: "日常、逛街",
             detailLine: "3 小时，适合逛街",
+            summary: "服装和基础妆造一起准备，适合日常或逛街。",
             startingPrice: 298,
             isFullyBooked: false,
             imageName: "look-02"
@@ -35,6 +37,7 @@ enum SampleData {
             duration: "4 小时",
             scene: "园林、古镇",
             detailLine: "4 小时，园林或古镇",
+            summary: "服装、妆造和发型一起准备，适合园林或古镇。",
             startingPrice: 498,
             isFullyBooked: false,
             imageName: "look-01"
@@ -50,6 +53,7 @@ enum SampleData {
             duration: "1 天",
             scene: "景区旅拍",
             detailLine: "1 天，景区拍摄",
+            summary: "服装、妆造、发型和跟拍一起准备，适合景区旅拍。",
             startingPrice: 898,
             isFullyBooked: false,
             imageName: "look-04"
@@ -65,10 +69,18 @@ enum SampleData {
             duration: "1 天",
             scene: "婚礼、成人礼、节日",
             detailLine: "婚礼、成人礼、节日",
+            summary: "仪式礼服、专属妆造和全程跟拍一起准备，适合婚礼、成人礼或节日。",
             startingPrice: 1680,
             isFullyBooked: false,
             imageName: "look-06"
         )
+    ]
+
+    /// 四套详情用同一组可选加项。名称和价格按已确认的设计图，不另起一套。
+    static let packageAddOns: [PackageAddOn] = [
+        PackageAddOn(id: "addon-follow", name: "加跟拍 1 小时", price: 300),
+        PackageAddOn(id: "addon-accessory", name: "加配饰", price: 40),
+        PackageAddOn(id: "addon-extra-look", name: "加换一套造型", price: 150)
     ]
 
     static func lookList(number: String) -> LookListContent? {
