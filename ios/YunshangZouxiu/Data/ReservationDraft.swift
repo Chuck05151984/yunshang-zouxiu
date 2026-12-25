@@ -71,6 +71,12 @@ final class ReservationDraft {
         addedIDs = next
     }
 
+    /// 注销账号时丢掉还没提交的项目。右上角数字回到 0。
+    func clear() {
+        addedIDs = []
+        sources = [:]
+    }
+
     /// 预约单里点「删除」。造型清单上这一项会回到「＋ 加入」。
     func remove(_ id: String) {
         guard addedIDs.contains(id) else { return }

@@ -288,6 +288,13 @@ private final class SubmittedReservationOrders {
         return orders + samples
     }
 
+    /// 注销账号时丢掉这次提交的预约。原来的示例订单不在这份里。
+    func clear() {
+        lock.lock()
+        orders.removeAll()
+        lock.unlock()
+    }
+
     /// 和已有订单一样：YS 加上年月日，再加两位序号。不和已经有的订单号重复。
     private static func nextOrderNumber(taken: Set<String>, now: Date) -> String {
         let calendar = Calendar(identifier: .gregorian)
@@ -305,5 +312,13 @@ private final class SubmittedReservationOrders {
             }
             sequence += 1
         }
+    }
+}
+
+/// 这次打开应用里提交过的预约。示例订单不在这里。
+enum SubmittedReservations {
+    /// 注销账号时丢掉这些预约。原来的三笔示例还在，下次查看订单仍能看见。
+    static func clear() {
+        SubmittedReservationOrders.shared.clear()
     }
 }
