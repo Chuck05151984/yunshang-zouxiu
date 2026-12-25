@@ -168,7 +168,7 @@ struct LoginView: View {
     }
 
     private var appleButton: some View {
-        SignInWithAppleButton(.signIn) { request in
+        LocalizedSignInWithAppleButton { request in
             focused = nil
             notice = nil
             let nonce = AppleSignInNonce.random()
@@ -178,12 +178,8 @@ struct LoginView: View {
         } onCompletion: { result in
             Task { await handleApple(result) }
         }
-        .signInWithAppleButtonStyle(.black)
-        .frame(maxWidth: .infinity)
-        .frame(height: 52)
-        .environment(\.locale, languageRuntime.language == .english ? Locale(identifier: "en") : Locale(identifier: "zh-Hans"))
-        .accessibilityLabel(L("通过 Apple 登录"))
         .disabled(isSubmitting)
+        .opacity(isSubmitting ? 0.45 : 1)
     }
 
     private func fieldLabel(_ title: String) -> some View {

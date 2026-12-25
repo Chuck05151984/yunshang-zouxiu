@@ -608,7 +608,7 @@ struct TravelBookingView: View {
             .datePickerStyle(.graphical)
             .labelsHidden()
             .tint(Theme.buttonBlack)
-            .environment(\.locale, Locale(identifier: "zh_CN"))
+            .environment(\.locale, Locale(identifier: languageRuntime.language.calendarLocaleIdentifier))
             .padding()
             .navigationTitle(L("选择拍摄日期"))
             .navigationBarTitleDisplayMode(.inline)
