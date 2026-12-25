@@ -180,15 +180,12 @@ struct ContactSupportView: View {
     /// 浅灰卡片只展示示例。直角，没有描边。不能点，不打开聊天，也不拨号。
     private var serviceCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("示例客服")
+            Text("客服")
                 .font(Theme.pingfang(17))
                 .foregroundStyle(Theme.title)
-            Text("服务时间：示例")
+            Text("服务时间：工作日 9:00–18:00")
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
-            Text("第一版暂不接入真实客服，以上为示例。")
-                .font(Theme.pingfang(11))
-                .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

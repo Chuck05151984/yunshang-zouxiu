@@ -387,7 +387,7 @@ struct MemberCenterView: View {
     }
 
     private var note: some View {
-        Text("以上为示例会员信息。方案价格尚未确定，第一版不接真实支付。")
+        Text("当前开通和续费不会扣款。")
             .font(Theme.pingfang(11))
             .tracking(0.5)
             .foregroundStyle(Theme.whisper)
