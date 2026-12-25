@@ -84,8 +84,9 @@ protocol GuestDataAccessing {
     /// 获取个人信息。查看「我的」这一版不要求登录，这里直接返回示例用户。
     func fetchPersonalProfile() async throws -> GuestProfile
 
-    /// 获取收货地址。收货地址页按设计图列出这些示例。
+    /// 获取收货地址。刚打开时收货地址页按设计图列出这些示例。
     /// 「我的」不要求登录，直接返回示例。不接服务端。
+    /// 这次打开应用里的修改不写回这里，记在 SessionShippingAddresses。
     func fetchShippingAddresses() async throws -> [ShippingAddress]
 
     /// 获取我的试妆和走秀在「我的」上的缩略图。要不要登录，文档没写。这一版不拦。
