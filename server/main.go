@@ -1,0 +1,165 @@
+// 云裳走秀服务端骨架。这一步只负责启动、建立 SQLite，并装入套餐、造型、合作地点的示例数据。
+package main
+
+import (
+	"database/sql"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+
+	"github.com/Chuck05151984/yunshang-zouxiu/server/internal/seed"
+	"github.com/Chuck05151984/yunshang-zouxiu/server/internal/store"
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+	log.SetFlags(0)
+	samplePath, root, err := resolveSample()
+	if err != nil {
+		log.Fatal(err)
+	}
+	dbPath := resolveDB(root)
+	if err := os.MkdirAll(filepath.Join(root, "storage", "photos"), 0o755); err != nil {
+		log.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "storage", "effects"), 0o755); err != nil {
+		log.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "storage", "videos"), 0o755); err != nil {
+		log.Fatal(err)
+	}
+
+	db, err := store.Open(dbPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+
+	file, err := seed.Load(samplePath)
+	if err != nil {
+		log.Fatal(err)
+	}
+	written, err := seed.Apply(db, file)
+	if err != nil {
+		log.Fatal(err)
+	}
+	counts, err := countRows(db)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("数据库文件：%s", dbPath)
+	log.Printf("示例数据：%s", samplePath)
+	log.Printf("库里现有：套餐 %d，可选加项 %d，造型 %d，造型项目 %d，合作地点 %d，景点 %d，地点可约套餐 %d",
+		counts.packages, counts.addOns, counts.looks, counts.lookItems, counts.partners, counts.spots, counts.links)
+	if written.Total() == 0 {
+		log.Printf("这一次没有新写入。已有的行保持原样，没有重复插入。")
+	} else {
+		log.Printf("这一次新写入：套餐 %d，可选加项 %d，造型 %d，造型项目 %d，合作地点 %d，景点 %d，地点可约套餐 %d",
+			written.Packages, written.AddOns, written.Looks, written.LookItems, written.Partners, written.PartnerSpots, written.PartnerPackages)
+	}
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	gin.SetMode(gin.ReleaseMode)
+	router := gin.New()
+	router.Use(gin.Recovery())
+	_ = router.SetTrustedProxies(nil)
+	router.GET("/health", health(db))
+
+	addr := "127.0.0.1:" + port
+	log.Printf("服务已启动：http://%s/health", addr)
+	if err := router.Run(addr); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func health(db *sql.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if err := db.PingContext(c.Request.Context()); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"状态": "数据库不可用"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"状态": "运行中"})
+	}
+}
+
+type rowCounts struct {
+	packages  int
+	addOns    int
+	looks     int
+	lookItems int
+	partners  int
+	spots     int
+	links     int
+}
+
+func countRows(db *sql.DB) (rowCounts, error) {
+	var counts rowCounts
+	err := db.QueryRow(`SELECT
+		(SELECT COUNT(*) FROM packages),
+		(SELECT COUNT(*) FROM package_add_ons),
+		(SELECT COUNT(*) FROM looks),
+		(SELECT COUNT(*) FROM look_items),
+		(SELECT COUNT(*) FROM partners),
+		(SELECT COUNT(*) FROM partner_spots),
+		(SELECT COUNT(*) FROM partner_packages)`).Scan(
+		&counts.packages, &counts.addOns, &counts.looks, &counts.lookItems,
+		&counts.partners, &counts.spots, &counts.links,
+	)
+	if err != nil {
+		return rowCounts{}, fmt.Errorf("统计示例数据: %w", err)
+	}
+	return counts, nil
+}
+
+// resolveSample 找到示例文件，并返回它所在的 server 目录。
+// 在 server 目录里启动时读 sample/sample.json；在仓库根目录启动时读 server/sample/sample.json。
+func resolveSample() (string, string, error) {
+	if given := os.Getenv("YUNSHANG_SAMPLE"); given != "" {
+		abs, err := filepath.Abs(given)
+		if err != nil {
+			return "", "", err
+		}
+		return abs, rootBesideSample(abs), nil
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return "", "", err
+	}
+	candidates := []string{
+		filepath.Join(cwd, "sample", "sample.json"),
+		filepath.Join(cwd, "server", "sample", "sample.json"),
+	}
+	for _, candidate := range candidates {
+		info, err := os.Stat(candidate)
+		if err == nil && !info.IsDir() {
+			return candidate, rootBesideSample(candidate), nil
+		}
+	}
+	return "", "", fmt.Errorf("找不到示例数据。请在 server 目录执行 go run .，或设置 YUNSHANG_SAMPLE")
+}
+
+// 示例文件放在 sample 目录里时，数据库和 storage 放在它的上一级。
+// 这样不会把目录建到文件系统根上。
+func rootBesideSample(samplePath string) string {
+	dir := filepath.Dir(samplePath)
+	if filepath.Base(dir) == "sample" {
+		return filepath.Dir(dir)
+	}
+	return dir
+}
+
+func resolveDB(root string) string {
+	if given := os.Getenv("YUNSHANG_DB"); given != "" {
+		abs, err := filepath.Abs(given)
+		if err != nil {
+			return given
+		}
+		return abs
+	}
+	return filepath.Join(root, "data", "yunshang.sqlite")
+}
