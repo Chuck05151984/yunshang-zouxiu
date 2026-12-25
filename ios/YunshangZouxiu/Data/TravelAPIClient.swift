@@ -155,7 +155,14 @@ actor TravelAPIClient {
             let result: String
             enum CodingKeys: String, CodingKey { case result = "注销结果" }
         }
-        _ = try await post("/api/account/delete", body: [String: String](), as: DeleteResult.self)
+        // 先记下当前登录会话。注销请求发出去之前，页面不能清掉钥匙串里的令牌。
+        let token = GuestAuthToken.current
+        _ = try await post(
+            "/api/account/delete",
+            body: [String: String](),
+            as: DeleteResult.self,
+            authorizationToken: token
+        )
     }
 
     func fetchProfile() async throws -> GuestRemoteProfile {
@@ -214,9 +221,20 @@ actor TravelAPIClient {
         try await send(path: path, method: "GET", body: nil as Data?, as: type)
     }
 
-    private func post<Body: Encodable, T: Decodable>(_ path: String, body: Body, as type: T.Type) async throws -> T {
+    private func post<Body: Encodable, T: Decodable>(
+        _ path: String,
+        body: Body,
+        as type: T.Type,
+        authorizationToken: String? = nil
+    ) async throws -> T {
         let data = try JSONEncoder().encode(body)
-        return try await send(path: path, method: "POST", body: data, as: type)
+        return try await send(
+            path: path,
+            method: "POST",
+            body: data,
+            as: type,
+            authorizationToken: authorizationToken
+        )
     }
 
     private func put<Body: Encodable, T: Decodable>(_ path: String, body: Body, as type: T.Type) async throws -> T {
@@ -224,7 +242,13 @@ actor TravelAPIClient {
         return try await send(path: path, method: "PUT", body: data, as: type)
     }
 
-    private func send<T: Decodable>(path: String, method: String, body: Data?, as type: T.Type) async throws -> T {
+    private func send<T: Decodable>(
+        path: String,
+        method: String,
+        body: Data?,
+        as type: T.Type,
+        authorizationToken: String? = nil
+    ) async throws -> T {
         var lastError: Error = TravelAPIError.unavailable
         let bases: [URL]
         if let resolvedBase {
@@ -234,7 +258,14 @@ actor TravelAPIClient {
         }
         for base in bases {
             do {
-                let value = try await perform(base: base, path: path, method: method, body: body, as: type)
+                let value = try await perform(
+                    base: base,
+                    path: path,
+                    method: method,
+                    body: body,
+                    as: type,
+                    authorizationToken: authorizationToken
+                )
                 resolvedBase = base
                 return value
             } catch let error as TravelAPIError {
@@ -254,7 +285,8 @@ actor TravelAPIClient {
         path: String,
         method: String,
         body: Data?,
-        as type: T.Type
+        as type: T.Type,
+        authorizationToken: String? = nil
     ) async throws -> T {
         guard let url = URL(string: path, relativeTo: base)?.absoluteURL else {
             throw TravelAPIError.unavailable
@@ -262,7 +294,8 @@ actor TravelAPIClient {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        if let token = GuestAuthToken.current, !token.isEmpty {
+        let token = authorizationToken ?? GuestAuthToken.current
+        if let token, !token.isEmpty {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
         if let body {

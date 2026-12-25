@@ -98,4 +98,13 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.display("这个账号通过 Apple 登录，没有绑定手机号。", language: .english), "This account uses Sign in with Apple and has no phone number.")
         XCTAssertEqual(L10n.display("Apple 登录校验失败", language: .english), "Apple sign-in verification failed.")
     }
+
+    func testDeleteAccountCopyIsLocalized() {
+        XCTAssertEqual(L10n.display("账号已注销", language: .zhHans), "账号已注销")
+        XCTAssertEqual(L10n.display("账号已注销", language: .english), "Account deleted")
+        XCTAssertEqual(L10n.display("正在注销", language: .zhHans), "正在注销")
+        XCTAssertEqual(L10n.display("正在注销", language: .english), "Deleting")
+        XCTAssertEqual(L10n.display("暂时无法注销账号，请稍后再试", language: .zhHans), "暂时无法注销账号，请稍后再试")
+        XCTAssertEqual(L10n.display("暂时无法注销账号，请稍后再试", language: .english), "Could not delete this account. Please try again later.")
+    }
 }
