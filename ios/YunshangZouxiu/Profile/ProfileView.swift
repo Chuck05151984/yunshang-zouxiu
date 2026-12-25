@@ -3,7 +3,8 @@ import UIKit
 
 /// 我的。设计图没有返回，所以这里不加返回。
 /// 资料下方是「会员中心」，点了打开会员中心，返回回到这里。浏览不要求登录。
-/// 编辑资料、昵称与手机号、收货地址、我的试妆、我的走秀、联系客服，子页面都还没设计，点了留在这一页。
+/// 「我的试妆」打开保存过的试妆，返回回到这里。缩略图仍用已验收的造型图。
+/// 编辑资料、昵称与手机号、收货地址、我的走秀、联系客服，子页面都还没设计，点了留在这一页。
 /// 右上角预约单打开预约单。
 /// 查看「我的」这一版不要求登录，直接显示示例用户。底部「订单」由打开这一页的地方先确认登录。
 /// 底部「试妆」不带某一套套餐，返回回到这里。
@@ -20,6 +21,7 @@ struct ProfileView: View {
     @State private var membership: MembershipCenter?
     @State private var loadFailed = false
     @State private var showTryOn = false
+    @State private var showMyTryOns = false
     @State private var showMemberCenter = false
     @State private var showReservationCart = false
 
@@ -82,6 +84,36 @@ struct ProfileView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: showMemberCenter)
+        .overlay {
+            if showMyTryOns {
+                MyTryOnView(
+                    client: client,
+                    draft: draft,
+                    onBack: { showMyTryOns = false },
+                    onGoHome: {
+                        showMyTryOns = false
+                        onGoHome()
+                    },
+                    onOpenPackages: {
+                        showMyTryOns = false
+                        onOpenPackages()
+                    },
+                    onOpenTryOn: {
+                        showMyTryOns = false
+                        showTryOn = true
+                    },
+                    onOpenOrders: {
+                        showMyTryOns = false
+                        onOpenOrders()
+                    },
+                    onOpenProfile: {
+                        showMyTryOns = false
+                    }
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showMyTryOns)
         .reservationCart(
             isPresented: $showReservationCart,
             draft: draft,
@@ -195,8 +227,10 @@ struct ProfileView: View {
                     linkRow(
                         title: "我的试妆",
                         trailing: countText(looks.tryOns.count, unit: "张"),
-                        hint: "试妆列表还没做"
-                    )
+                        hint: "打开我的试妆"
+                    ) {
+                        showMyTryOns = true
+                    }
                     .padding(.top, 10)
                     if !looks.tryOns.isEmpty {
                         thumbnailGrid(looks.tryOns, showsPlay: false)
@@ -295,7 +329,8 @@ struct ProfileView: View {
     }
 
     /// 这些行在设计图上有箭头。
-    /// 「会员中心」打开会员中心。其余子页面文档没写，这一版不新做，点了留在「我的」。
+    /// 「会员中心」打开会员中心。「我的试妆」打开保存过的试妆。
+    /// 其余子页面文档没写，这一版不新做，点了留在「我的」。
     private func linkRow(
         title: String,
         trailing: String,
