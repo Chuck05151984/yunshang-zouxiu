@@ -1072,7 +1072,7 @@ private struct DeleteAccountConfirmCover: View {
                 .lineSpacing(5)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 18)
-            Text(L("第一版的资料只保存在这次打开应用期间。"))
+            Text(L("注销会删除服务器上的账号和登录状态。如果使用了通过 Apple 登录，还会撤销本应用的授权。本机上这个账号的资料也会被清除，且不能恢复。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)

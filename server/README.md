@@ -4,7 +4,7 @@
 
 骨架能在本地启动，并在启动时把套餐、造型、合作地点，以及后台用的示例租赁店和衣服装进数据库。套餐、造型、合作地点对齐当前 iOS 客户端 `ios/YunshangZouxiu/Data/SampleData.swift` 里实际在用的那一份。租赁店用「示例租赁店」「示例租赁店（二）」，不是真实店家。
 
-已经有的读取接口是获取首页走秀造型，浏览不用登录。1.1a 另提供横店旅拍造型、预约订单和成片读取，见「横店旅拍预约」。后台给平台运营人员在电脑浏览器里录入租赁店和衣服，并处理预约排班与成片交付。隐私政策在 `/privacy/`。
+已经有的读取接口是获取首页走秀造型，浏览不用登录。1.1a 另提供横店旅拍造型、预约订单和成片读取，见「横店旅拍预约」。后台给平台运营人员在电脑浏览器里录入租赁店和衣服，并处理预约排班与成片交付。隐私政策在 `/privacy/`，英文版在 `/privacy/en`。
 
 正式服务器的安装、Nginx、证书和备份写在 `docs/正式服务器部署说明.md`。那一份给要上服务器的人看。这一节仍是本机开发。
 
@@ -53,7 +53,7 @@ http://127.0.0.1:8080/admin/login
 http://127.0.0.1:8080/privacy/
 ```
 
-`/privacy` 和 `/privacy/index.html` 是同一页。正文与 `gh-pages` 分支上的 `privacy/index.html` 一致，没有改写。
+`/privacy` 和 `/privacy/index.html` 是同一页中文隐私政策。英文版在 `/privacy/en` 和 `/privacy/en/`。
 
 端口可以用环境变量改，例如 `PORT=8090 YUNSHANG_ENV=local go run .`。不设就是 `8080`。端口只改数字，程序仍然只听 `127.0.0.1`，不会改成对外监听。文档没有规定端口，`8080` 是临时选的。
 
@@ -601,7 +601,7 @@ PY
 后台录入衣服这一步另外临时定下的：
 
 - 本机示例账号是 `yunying`，密码是 `shili123`。只在 `YUNSHANG_ENV=local`、没有正式账号、并且没有 `YUNSHANG_PRODUCTION=1` 时使用。正式账号用 `YUNSHANG_ADMIN_ACCOUNT` 和 `YUNSHANG_ADMIN_PASSWORD`。没设置正式账号的生产方式不开放示例账号。正式密码不写进仓库。
-- 隐私政策由这个服务提供，路径是 `/privacy/`、`/privacy` 和 `/privacy/index.html`。正文来自 `gh-pages` 的 `privacy/index.html`，没有改写。
+- 隐私政策由这个服务提供。中文路径是 `/privacy/`、`/privacy` 和 `/privacy/index.html`。英文路径是 `/privacy/en` 和 `/privacy/en/`。
 - 页面路径和接口路径见「后台录入衣服」。规范不写路径。
 - 后台登录信息放在响应 JSON 的「后台登录信息」，之后用同名请求头带上。浏览器另外用 Cookie `yunshang_admin`。登录状态记在进程内存里，重启就丢。店铺和衣服在 SQLite 里，重启还在。
 - 登录保持 24 小时。

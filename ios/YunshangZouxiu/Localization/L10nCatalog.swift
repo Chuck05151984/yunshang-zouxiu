@@ -732,7 +732,7 @@ extension L10n {
         "登录后，保存过的试妆只记在当前账号下。": "After you sign in, saved try-on previews stay with this account only.",
         "登录后，保存过的走秀只记在当前账号下。": "After you sign in, saved runway clips stay with this account only.",
         "看完走秀后点「保存」，就会出现在这里。": "After watching a runway, tap Save and it will appear here.",
-        "第一版的资料只保存在这次打开应用期间。": "In this version, profile changes last only while the app stays open.",
+        "注销会删除服务器上的账号和登录状态。如果使用了通过 Apple 登录，还会撤销本应用的授权。本机上这个账号的资料也会被清除，且不能恢复。": "Deleting this account removes your account and sign-in state on the server, and revokes Sign in with Apple if you used it. Local data for this account on this device is also cleared. This cannot be undone.",
         "默认妆造工作室集合，专车接驳往返景区。": "Meet at the styling studio by default, with a shuttle to the scenic spot.",
         "以下为风格相似的造型，图片为本店自有拍摄": "These are similar in style. Photos are from our own shoots.",
         "服装和基础妆造一起准备，适合日常或逛街。": "Garments and basic makeup, ready for everyday wear or a city walk.",
