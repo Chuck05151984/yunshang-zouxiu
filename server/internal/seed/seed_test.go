@@ -2,6 +2,7 @@ package seed
 
 import (
 	"database/sql"
+	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
@@ -17,7 +18,7 @@ func TestSampleMatchesClientAndDoesNotDuplicate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if first.Packages != 4 || first.AddOns != 3 || first.Looks != 6 || first.LookItems != 29 || first.Partners != 9 || first.PartnerSpots != 6 || first.PartnerPackages != 18 {
+	if first.Packages != 4 || first.AddOns != 3 || first.Looks != 6 || first.LookItems != 29 || first.Partners != 9 || first.PartnerSpots != 6 || first.PartnerPackages != 18 || first.Shops != 2 || first.Garments != 4 {
 		t.Fatalf("第一次写入条数不对: %+v", first)
 	}
 
@@ -34,7 +35,7 @@ func TestSampleMatchesClientAndDoesNotDuplicate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if second.Packages != 0 || second.AddOns != 0 || second.Looks != 0 || second.LookItems != 0 || second.Partners != 0 || second.PartnerPackages != 0 {
+	if second.Packages != 0 || second.AddOns != 0 || second.Looks != 0 || second.LookItems != 0 || second.Partners != 0 || second.PartnerPackages != 0 || second.Shops != 0 || second.Garments != 0 {
 		t.Fatalf("重复写入了已有数据: %+v", second)
 	}
 	if second.PartnerSpots != 1 {
@@ -163,6 +164,81 @@ func openTemp(t *testing.T) *sql.DB {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 	return db
+}
+
+func TestSampleGarmentPricesMatchLookSums(t *testing.T) {
+	file := loadSample(t)
+	sums := map[string][3]int{}
+	for _, look := range file.Looks {
+		var clothing, hair, makeup int
+		for _, item := range look.Items {
+			switch item.Category {
+			case "服装":
+				clothing += item.Price
+			case "发型":
+				hair += item.Price
+			case "妆造":
+				makeup += item.Price
+			}
+		}
+		sums[look.Name] = [3]int{clothing, hair, makeup}
+	}
+	var seen int
+	for _, shop := range file.Shops {
+		for _, garment := range shop.Garments {
+			seen++
+			got, ok := sums[garment.Name]
+			if !ok {
+				t.Fatalf("示例衣服 %s 不在造型清单里", garment.Name)
+			}
+			if garment.ClothingPrice != got[0] || garment.HairPrice != got[1] || garment.MakeupPrice != got[2] {
+				t.Fatalf("%s 价格是 %d、%d、%d，造型清单里服装、发型、妆造合计是 %d、%d、%d",
+					garment.Name, garment.ClothingPrice, garment.HairPrice, garment.MakeupPrice, got[0], got[1], got[2])
+			}
+			if garment.Dynasty == "清制" {
+				t.Fatalf("%s 不应是清制", garment.Name)
+			}
+		}
+	}
+	if seen != 4 {
+		t.Fatalf("示例衣服 %d 件，想要 4 件", seen)
+	}
+}
+
+func TestCopySampleGarmentPhotosSkipsExisting(t *testing.T) {
+	file := loadSample(t)
+	_, caller, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("找不到测试文件路径")
+	}
+	samplePath := filepath.Join(filepath.Dir(caller), "..", "..", "sample", "sample.json")
+	storage := t.TempDir()
+	if err := CopySampleGarmentPhotos(file, samplePath, storage); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(storage, "clothing", "garment-qixiong.png")
+	info, err := os.Stat(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dest, []byte("keep"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := CopySampleGarmentPhotos(file, samplePath, storage); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "keep" {
+		t.Fatalf("已有照片被覆盖，长度 %d，原来文件大小 %d", len(got), info.Size())
+	}
+	for _, name := range []string{"garment-songyun.png", "garment-cuise.png", "garment-fengguan.png"} {
+		if _, err := os.Stat(filepath.Join(storage, "clothing", name)); err != nil {
+			t.Fatal(err)
+		}
+	}
 }
 
 func loadSample(t *testing.T) File {

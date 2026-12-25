@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>已录入的衣服 · 云裳走秀</title>
+  <link rel="stylesheet" href="/后台/静态/admin.css">
+</head>
+<body>
+  {{template "topbar" .}}
+  <div class="shell">
+    <aside class="sidebar">
+      <p class="side-label">选择店铺</p>
+      {{range .Shops}}
+      <a class="shop-card{{if and $.Current (eq .ID $.Current.ID)}} is-current{{end}}" href="/后台/店铺/{{.ID}}"{{if and $.Current (eq .ID $.Current.ID)}} aria-current="page"{{end}}>
+        <h2>{{.Name}}</h2>
+        <p>已录入 {{.GarmentCount}} 件衣服</p>
+        {{if and $.Current (eq .ID $.Current.ID)}}<span class="badge">当前店铺</span>{{end}}
+      </a>
+      {{end}}
+      <button type="button" class="add-shop" id="open-shop">＋ 新增店铺</button>
+      <p class="side-note">店铺名称均为示例。进入一家店铺后，先看这家店已经录入的衣服。</p>
+    </aside>
+    <main class="content">
+      <div class="content-head">
+        <div>
+          <h1>已录入的衣服</h1>
+          {{if .Current}}
+          <p class="sub">当前店铺：{{.Current.Name}} · 共 {{.Current.GarmentCount}} 件</p>
+          {{else if .Missing}}
+          <p class="sub">没有这家店铺</p>
+          {{else}}
+          <p class="sub">还没有店铺</p>
+          {{end}}
+        </div>
+        {{if .Current}}
+        <button type="button" class="primary" id="open-garment">＋ 新增</button>
+        {{end}}
+      </div>
+      {{if .Current}}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>照片</th>
+              <th>名称</th>
+              <th>朝代款式</th>
+              <th>颜色</th>
+              <th>纹样</th>
+              <th>配饰</th>
+              <th>服装价格</th>
+              <th>发型价格</th>
+              <th>妆造价格</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{if .Garments}}
+            {{range .Garments}}
+            <tr>
+              <td><img class="thumb" src="{{.Photo}}" alt="{{.Name}}"></td>
+              <td>{{.Name}}</td>
+              <td>{{.Dynasty}}</td>
+              <td>{{.Color}}</td>
+              <td>{{.Pattern}}</td>
+              <td>{{.Accessories}}</td>
+              <td class="num">{{yuan .ClothingPrice}}</td>
+              <td class="num">{{yuan .HairPrice}}</td>
+              <td class="num">{{yuan .MakeupPrice}}</td>
+            </tr>
+            {{end}}
+            {{else}}
+            <tr>
+              <td class="empty" colspan="9">这家店还没有录入衣服。</td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote">价格均为示例，取自现有造型清单。一套里有两件服装时，服装价格按两件相加。</p>
+      {{else if not .Missing}}
+      <p class="empty-lead">请先在左侧新增一家租赁店。</p>
+      {{end}}
+    </main>
+  </div>
+
+  <dialog class="shop-dialog" id="shop-dialog"{{if .OpenShop}} data-open="1"{{end}}>
+    <div class="dialog-head">
+      <h2>新增店铺</h2>
+      <button type="button" class="close" data-close aria-label="关闭">×</button>
+    </div>
+    <p class="sub">写下这家租赁店的名称。</p>
+    {{if .ShopError}}<p class="form-error">{{.ShopError}}</p>{{end}}
+    <form method="post" action="/后台/店铺">
+      <input type="hidden" name="当前店铺" value="{{if .Current}}{{.Current.ID}}{{end}}">
+      <label class="box-field">
+        <span>店铺名称</span>
+        <input name="名称" value="{{.ShopDraft}}" placeholder="例如：示例租赁店（三）" maxlength="40" required>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="ghost" data-close>取消</button>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  {{if .Current}}
+  <dialog class="garment-dialog" id="garment-dialog"{{if .OpenGarment}} data-open="1"{{end}}>
+    <div class="dialog-head">
+      <div>
+        <h2>新增服装</h2>
+        <p class="sub">所属店铺：{{.Current.Name}}</p>
+      </div>
+      <button type="button" class="close" data-close aria-label="关闭">×</button>
+    </div>
+    {{if .GarmentError}}<p class="form-error">{{.GarmentError}}</p>{{end}}
+    <form method="post" enctype="multipart/form-data" action="/后台/店铺/{{.Current.ID}}/衣服">
+      <div class="garment-grid">
+        <div class="photo-col">
+          <div class="photo-frame">
+            <img id="photo-preview" alt="" hidden>
+            <span id="photo-empty">选择照片</span>
+          </div>
+          <button type="button" class="photo-pick" id="photo-button">选择照片</button>
+          <p class="photo-caption" id="photo-caption">还没有选择照片</p>
+          <input id="photo-input" type="file" name="照片" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <div class="fields">
+          <label class="box-field">
+            <span>名称</span>
+            <input name="名称" value="{{.Draft.Name}}" placeholder="请输入名称" maxlength="40" required>
+          </label>
+          <label class="box-field">
+            <span>颜色</span>
+            <input name="颜色" value="{{.Draft.Color}}" placeholder="请输入颜色" maxlength="40" required>
+          </label>
+          <div class="box-field span-2">
+            <span>朝代款式</span>
+            <div class="dynasty">
+              {{range .Dynasties}}
+              <button type="button" data-value="{{.Name}}" class="{{if .Selected}}is-selected{{end}}">{{.Name}}</button>
+              {{end}}
+            </div>
+            <input type="hidden" id="dynasty-input" name="朝代款式" value="{{.Draft.Dynasty}}">
+          </div>
+          <label class="box-field">
+            <span>纹样</span>
+            <input name="纹样" value="{{.Draft.Pattern}}" placeholder="请输入纹样" maxlength="40" required>
+          </label>
+          <label class="box-field">
+            <span>配饰</span>
+            <input name="配饰" value="{{.Draft.Accessories}}" placeholder="请输入配饰" maxlength="60" required>
+          </label>
+          <div class="prices">
+            <label class="box-field">
+              <span>服装价格</span>
+              <span class="price-input"><i>¥</i><input name="服装价格" value="{{.Draft.Clothing}}" inputmode="numeric" placeholder="0" required></span>
+            </label>
+            <label class="box-field">
+              <span>发型价格</span>
+              <span class="price-input"><i>¥</i><input name="发型价格" value="{{.Draft.Hair}}" inputmode="numeric" placeholder="0" required></span>
+            </label>
+            <label class="box-field">
+              <span>妆造价格</span>
+              <span class="price-input"><i>¥</i><input name="妆造价格" value="{{.Draft.Makeup}}" inputmode="numeric" placeholder="0" required></span>
+            </label>
+          </div>
+          <label class="box-field span-2">
+            <span>所属店铺</span>
+            <input class="shop-lock" value="{{.Current.Name}}" disabled>
+          </label>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="ghost" data-close>取消</button>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+  {{end}}
+  <script>
+    (function () {
+      function bindDialog(dialog) {
+        if (!dialog) return;
+        dialog.querySelectorAll("[data-close]").forEach(function (btn) {
+          btn.addEventListener("click", function () { dialog.close(); });
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog) dialog.close();
+        });
+        if (dialog.getAttribute("data-open") === "1") dialog.showModal();
+      }
+      var shopDialog = document.getElementById("shop-dialog");
+      var garmentDialog = document.getElementById("garment-dialog");
+      bindDialog(shopDialog);
+      bindDialog(garmentDialog);
+      var openShop = document.getElementById("open-shop");
+      if (openShop && shopDialog) {
+        openShop.addEventListener("click", function () { shopDialog.showModal(); });
+      }
+      var openGarment = document.getElementById("open-garment");
+      if (openGarment && garmentDialog) {
+        openGarment.addEventListener("click", function () { garmentDialog.showModal(); });
+      }
+      var photoInput = document.getElementById("photo-input");
+      var photoImg = document.getElementById("photo-preview");
+      var photoEmpty = document.getElementById("photo-empty");
+      var photoCaption = document.getElementById("photo-caption");
+      var photoButton = document.getElementById("photo-button");
+      if (photoButton && photoInput) {
+        photoButton.addEventListener("click", function () { photoInput.click(); });
+      }
+      if (photoInput && photoImg) {
+        photoInput.addEventListener("change", function () {
+          var file = photoInput.files && photoInput.files[0];
+          if (!file) return;
+          photoImg.src = URL.createObjectURL(file);
+          photoImg.hidden = false;
+          if (photoEmpty) photoEmpty.hidden = true;
+          if (photoCaption) photoCaption.textContent = "已选照片";
+          if (photoButton) photoButton.textContent = "更换照片";
+        });
+      }
+      document.querySelectorAll(".dynasty button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".dynasty button").forEach(function (other) {
+            other.classList.remove("is-selected");
+          });
+          btn.classList.add("is-selected");
+          var hidden = document.getElementById("dynasty-input");
+          if (hidden) hidden.value = btn.getAttribute("data-value");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
