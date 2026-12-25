@@ -9,6 +9,7 @@ import UIKit
 /// 这笔预约会记进这次打开应用的「我的订单」，客人再点底部「订单」就能看到。
 /// 套餐费用和押金分开显示，不加在一起。
 struct BookingOrderView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let subject: BookingSubject
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -51,6 +52,7 @@ struct BookingOrderView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         if let lookNumber = subject.lookNumber, !lookNumber.isEmpty {
             TravelBookingView(
                 subject: subject,
@@ -82,7 +84,7 @@ struct BookingOrderView: View {
             .scrollDismissesKeyboard(.interactively)
 
             if let notice {
-                Text(notice)
+                Text(L(notice))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -187,7 +189,7 @@ struct BookingOrderView: View {
         }
         .onAppear {
             if subject.isFullyBooked {
-                notice = "这套已约满，暂时不能预约"
+                notice = L("这套已约满，暂时不能预约")
             }
         }
         .onChange(of: session.isLoggedIn) { _, loggedIn in
@@ -208,64 +210,23 @@ struct BookingOrderView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 22, height: 22)
-                    .overlay {
-                        Image(systemName: "cloud.fill")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(18))
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityHidden(true)
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-
-                Spacer()
-
-                Button {
-                    showReservationCart = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("预约单")
-                            .font(Theme.pingfang(14))
-                            .foregroundStyle(Theme.body)
-                        Text("\(draft.count)")
-                            .font(Theme.pingfang(11))
-                            .foregroundStyle(Color.white)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                            .background(Capsule().fill(Theme.buttonBlack))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(size: 17, action: { onBack() })
+        } center: {
+            AppTopBarBrand()
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count, compact: false) {
+                showReservationCart = true
             }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("预约下单")
+            Text(L("预约下单"))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
-            Text("填写预约")
+            Text(L("填写预约"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
         }
@@ -276,12 +237,12 @@ struct BookingOrderView: View {
         HStack(alignment: .center, spacing: 12) {
             thumbnail
             VStack(alignment: .leading, spacing: 4) {
-                Text(subject.name)
+                Text(L(subject.name))
                     .font(Theme.pingfang(16))
                     .fontWeight(.medium)
                     .foregroundStyle(Theme.title)
                     .lineLimit(2)
-                Text(subject.detailLine)
+                Text(L(subject.detailLine))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
                     .lineLimit(2)
@@ -319,19 +280,19 @@ struct BookingOrderView: View {
             dateRow
                 .padding(.top, 18)
             hairline
-            sectionTitle("时段")
+            sectionTitle(L("时段"))
             HStack(spacing: 10) {
                 ForEach(BookingTimeSlot.allCases) { slot in
                     choiceChip(slot.rawValue, selected: timeSlot == slot) {
                         timeSlot = slot
                     }
-                    .accessibilityLabel("时段 \(slot.rawValue)")
+                    .accessibilityLabel(Lf("时段 %@", String(describing: slot.rawValue)))
                 }
                 Spacer(minLength: 0)
             }
             .padding(.bottom, 14)
             hairline
-            sectionTitle("尺码")
+            sectionTitle(L("尺码"))
             HStack(spacing: 12) {
                 ForEach(ClothingSize.allCases) { item in
                     sizeCircle(item)
@@ -340,28 +301,28 @@ struct BookingOrderView: View {
             }
             .padding(.bottom, 14)
             hairline
-            sectionTitle("配送方式")
+            sectionTitle(L("配送方式"))
             HStack(spacing: 8) {
                 ForEach([DeliveryMethod.hotel, .home, .storePickup], id: \.rawValue) { method in
                     choiceChip(method.rawValue, selected: delivery == method) {
                         delivery = method
                     }
-                    .accessibilityLabel(method.rawValue)
+                    .accessibilityLabel(L(method.rawValue))
                 }
                 Spacer(minLength: 0)
             }
             .padding(.bottom, 4)
             hairline
-            textRow("联系人", text: $contactName, field: .contact, placeholder: "请填写")
+            textRow(L("联系人"), text: $contactName, field: .contact, placeholder: L("请填写"))
             hairline
-            valueRow("手机号", value: phone)
+            valueRow(L("手机号"), value: phone)
             hairline
-            textRow("地址", text: $address, field: .address, placeholder: "请填写")
+            textRow(L("地址"), text: $address, field: .address, placeholder: L("请填写"))
             hairline
-            valueRow("套餐费用", value: PriceFormat.yuan(subject.packageFee))
+            valueRow(L("套餐费用"), value: PriceFormat.yuan(subject.packageFee))
             hairline
-            valueRow("押金", value: PriceFormat.yuan(subject.depositAmount))
-            Text("押金与套餐费用分开收取。衣服归还并检查后，按情况退还。")
+            valueRow(L("押金"), value: PriceFormat.yuan(subject.depositAmount))
+            Text(L("押金与套餐费用分开收取。衣服归还并检查后，按情况退还。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .fixedSize(horizontal: false, vertical: true)
@@ -375,11 +336,11 @@ struct BookingOrderView: View {
             showDatePicker = true
         } label: {
             HStack(spacing: 12) {
-                Text("日期")
+                Text(L("日期"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                 Spacer(minLength: 8)
-                Text(BookingSample.dateLabel(for: date))
+                Text(L(BookingSample.dateLabel(for: date)))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.title)
                 Image(systemName: "chevron.right")
@@ -390,12 +351,12 @@ struct BookingOrderView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("日期 \(BookingSample.dateLabel(for: date))")
-        .accessibilityHint("轻点修改日期")
+        .accessibilityLabel(Lf("日期 %@", String(describing: BookingSample.dateLabel(for: date))))
+        .accessibilityHint(L("轻点修改日期"))
     }
 
     private func sectionTitle(_ title: String) -> some View {
-        Text(title)
+        Text(L(title))
             .font(Theme.pingfang(16))
             .foregroundStyle(Theme.title)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -405,7 +366,7 @@ struct BookingOrderView: View {
 
     private func choiceChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(selected ? Color.white : Theme.title)
                 .lineLimit(1)
@@ -428,7 +389,7 @@ struct BookingOrderView: View {
         return Button {
             size = item
         } label: {
-            Text(item.rawValue)
+            Text(L(item.rawValue))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(selected ? Color.white : Theme.title)
                 .frame(width: 40, height: 40)
@@ -440,7 +401,7 @@ struct BookingOrderView: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("尺码 \(item.rawValue)")
+        .accessibilityLabel(Lf("尺码 %@", String(describing: item.rawValue)))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -451,13 +412,13 @@ struct BookingOrderView: View {
         placeholder: String
     ) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             TextField(
                 "",
                 text: text,
-                prompt: Text(placeholder)
+                prompt: Text(L(placeholder))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.hint)
             )
@@ -475,11 +436,11 @@ struct BookingOrderView: View {
 
     private func valueRow(_ title: String, value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             Spacer(minLength: 8)
-            Text(value)
+            Text(L(value))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .multilineTextAlignment(.trailing)
@@ -505,7 +466,7 @@ struct BookingOrderView: View {
                 Task { await submit() }
             }
         } label: {
-            Text("提交订单")
+            Text(L("提交订单"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(submitLooksReady ? Color.white : Theme.hint)
                 .frame(maxWidth: .infinity)
@@ -514,13 +475,13 @@ struct BookingOrderView: View {
         }
         .buttonStyle(.plain)
         .disabled(!submitLooksReady)
-        .accessibilityHint(submitLooksReady ? "提交后留在这一页" : "这套已约满")
+        .accessibilityHint(L(submitLooksReady ? "提交后留在这一页" : L("这套已约满")))
     }
 
     private var dateSheet: some View {
         NavigationStack {
             DatePicker(
-                "日期",
+                L("日期"),
                 selection: $date,
                 in: BookingSample.startOfToday...,
                 displayedComponents: .date
@@ -530,11 +491,11 @@ struct BookingOrderView: View {
             .tint(Theme.buttonBlack)
             .environment(\.locale, Locale(identifier: "zh_CN"))
             .padding()
-            .navigationTitle("选择日期")
+            .navigationTitle(L("选择日期"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(L("完成")) {
                         showDatePicker = false
                     }
                     .font(Theme.pingfang(16))
@@ -569,7 +530,7 @@ struct BookingOrderView: View {
                             showProfile = true
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .fontWeight(tab == .packages ? .semibold : .regular)
                             .foregroundStyle(tab == .packages ? Theme.title : Theme.hint)
@@ -578,7 +539,7 @@ struct BookingOrderView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .packages ? .isSelected : [])
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -589,15 +550,15 @@ struct BookingOrderView: View {
     private func tabHint(_ tab: BookingTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "当前页面"
+            return L("当前页面")
         case .tryOn:
-            return subject.packageID == nil ? "打开试妆" : "打开试妆，并选中这套"
+            return subject.packageID == nil ? L("打开试妆") : L("打开试妆，并选中这套")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 
@@ -614,7 +575,7 @@ struct BookingOrderView: View {
         showDatePicker = false
         focusedField = nil
         isSubmitting = false
-        notice = subject.isFullyBooked ? "这套已约满，暂时不能预约" : nil
+        notice = subject.isFullyBooked ? L("这套已约满，暂时不能预约") : nil
     }
 
     /// 已登录时预填当前账号的昵称和手机号。未登录仍用原来的示例联系人。
@@ -645,13 +606,13 @@ struct BookingOrderView: View {
     private func submit() async {
         guard !isSubmitting else { return }
         guard !subject.isFullyBooked else {
-            notice = "这套已约满，暂时不能预约"
+            notice = L("这套已约满，暂时不能预约")
             return
         }
         let name = contactName.trimmingCharacters(in: .whitespacesAndNewlines)
         let place = address.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, !place.isEmpty else {
-            notice = "请填写联系人和地址"
+            notice = L("请填写联系人和地址")
             return
         }
         isSubmitting = true
@@ -674,9 +635,9 @@ struct BookingOrderView: View {
         )
         do {
             let receipt = try await client.submitReservation(submission)
-            notice = receipt.orderStatus == .reserved ? "已提交预约" : "暂时无法提交预约"
+            notice = receipt.orderStatus == .reserved ? L("已提交预约") : L("暂时无法提交预约")
         } catch {
-            notice = "暂时无法提交预约"
+            notice = L("暂时无法提交预约")
         }
     }
 }

@@ -7,6 +7,7 @@ import UIKit
 /// 这次打开应用里提交的预约排在原来的三笔示例上面。
 /// 底部「我的」打开我的。
 struct OrdersView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onGoHome: () -> Void
@@ -35,6 +36,7 @@ struct OrdersView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             titleRow
@@ -121,59 +123,29 @@ struct OrdersView: View {
 
     private var countText: String? {
         guard orders != nil else { return nil }
-        return "\(visibleOrders.count) 笔订单"
+        return Lf("%@ 笔订单", String(describing: visibleOrders.count))
     }
 
     private var topBar: some View {
-        HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 22, height: 22)
-                    .overlay {
-                        Image(systemName: "cloud.fill")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(18))
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
-
-            Spacer(minLength: 12)
-
-            Button {
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBrand()
+        } center: {
+            Color.clear.frame(width: 1, height: 1)
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count) {
                 showReservationCart = true
-            } label: {
-                HStack(spacing: 6) {
-                    Text("预约单")
-                        .font(Theme.pingfang(14))
-                        .foregroundStyle(Theme.body)
-                    Text("\(draft.count)")
-                        .font(Theme.pingfang(11))
-                        .foregroundStyle(Color.white)
-                        .frame(minWidth: 18, minHeight: 18)
-                        .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                        .background(Capsule().fill(Theme.buttonBlack))
-                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("预约单 \(draft.count)")
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var titleRow: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("我的订单")
+            Text(L("我的订单"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
             Spacer(minLength: 12)
             if let countText {
-                Text(countText)
+                Text(L(countText))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .lineLimit(1)
@@ -201,7 +173,7 @@ struct OrdersView: View {
             filter = item
         } label: {
             VStack(spacing: 6) {
-                Text(item.rawValue)
+                Text(L(item.rawValue))
                     .font(Theme.pingfang(13))
                     .fontWeight(selected ? .medium : .regular)
                     .foregroundStyle(selected ? Theme.title : Theme.hint)
@@ -220,7 +192,7 @@ struct OrdersView: View {
     private var list: some View {
         if orders != nil {
             if visibleOrders.isEmpty {
-                Text(filter == .all ? "暂时没有订单" : "这一状态暂时没有订单")
+                Text(L(filter == .all ? "暂时没有订单" : L("这一状态暂时没有订单")))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -235,7 +207,7 @@ struct OrdersView: View {
                                 orderCard(order)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityHint("打开订单详情")
+                            .accessibilityHint(L("打开订单详情"))
                         }
                     }
                     .padding(.top, 6)
@@ -245,7 +217,7 @@ struct OrdersView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else if loadFailed {
-            Text("订单暂时没有加载出来")
+            Text(L("订单暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -269,12 +241,12 @@ struct OrdersView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("订单号 \(order.orderNumber)")
+                    Text(Lf("订单号 %@", String(describing: order.orderNumber)))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.hint)
                         .lineLimit(1)
                     if order.justSubmitted {
-                        Text("刚刚提交")
+                        Text(L("刚刚提交"))
                             .font(Theme.pingfang(12))
                             .foregroundStyle(Theme.accent)
                             .lineLimit(1)
@@ -282,7 +254,7 @@ struct OrdersView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Text(order.status.rawValue)
+                Text(L(order.status.rawValue))
                     .font(Theme.pingfang(13))
                     .fontWeight(.medium)
                     .foregroundStyle(statusColor(order.status))
@@ -292,16 +264,16 @@ struct OrdersView: View {
             HStack(alignment: .top, spacing: 12) {
                 orderImage(order)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(order.packageName)
+                    Text(L(order.packageName))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.title)
                         .lineLimit(1)
-                    Text(order.scheduleLine)
+                    Text(L(order.scheduleLine))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.secondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(order.delivery.rawValue)
+                    Text(L(order.delivery.rawValue))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.secondary)
                         .lineLimit(1)
@@ -315,11 +287,11 @@ struct OrdersView: View {
             .padding(.top, 12)
 
             HStack(alignment: .firstTextBaseline) {
-                Text("押金 \(PriceFormat.yuan(order.depositAmount))")
+                Text(Lf("押金 %@", String(describing: PriceFormat.yuan(order.depositAmount))))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.hint)
                 Spacer(minLength: 8)
-                Text(order.depositStatus.rawValue)
+                Text(L(order.depositStatus.rawValue))
                     .font(Theme.pingfang(13))
                     .fontWeight(.medium)
                     .foregroundStyle(depositColor(order.depositStatus))
@@ -361,7 +333,7 @@ struct OrdersView: View {
         } else {
             ZStack {
                 Theme.placeholder
-                Text(order.packageName)
+                Text(L(order.packageName))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
@@ -392,7 +364,7 @@ struct OrdersView: View {
                             onOpenProfile()
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .fontWeight(tab == .orders ? .semibold : .regular)
                             .foregroundStyle(tab == .orders ? Theme.title : Theme.hint)
@@ -401,7 +373,7 @@ struct OrdersView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .orders ? .isSelected : [])
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -412,15 +384,15 @@ struct OrdersView: View {
     private func tabHint(_ tab: OrdersTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "当前页面"
+            return L("当前页面")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 
@@ -477,6 +449,7 @@ private enum OrdersTab: String, CaseIterable, Identifiable {
 /// 五步进度。已经过去的深色，当前朱红，还没到的浅灰。
 /// 列表上已完成不画；订单详情仍用这一套，当前停在这一笔自己的状态。
 struct OrderProgressTrack: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let status: OrderStatus
 
     private var steps: [OrderStatus] { OrderStatus.allCases }
@@ -486,6 +459,7 @@ struct OrderProgressTrack: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 8) {
             HStack(spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.element.id) { index, _ in
@@ -506,7 +480,7 @@ struct OrderProgressTrack: View {
 
             HStack(spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
-                    Text(step.rawValue)
+                    Text(L(step.rawValue))
                         .font(Theme.pingfang(11))
                         .foregroundStyle(markerColor(index))
                         .lineLimit(1)
@@ -516,7 +490,7 @@ struct OrderProgressTrack: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("进度 \(status.rawValue)")
+        .accessibilityLabel(Lf("进度 %@", String(describing: status.rawValue)))
     }
 
     /// 线从这一格中心接到下一格中心，圆点盖在正中间。

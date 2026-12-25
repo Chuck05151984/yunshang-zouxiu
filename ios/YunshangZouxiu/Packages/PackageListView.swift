@@ -5,6 +5,7 @@ import UIKit
 /// 点卡片或「查看」打开这一套的详情。底部「试妆」打开试妆页，返回回到列表。
 /// 底部「订单」未登录时先打开登录页，登录后进入我的订单。底部「我的」不要求登录。右上角预约单打开预约单。
 struct PackageListView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onBack: () -> Void
@@ -27,6 +28,7 @@ struct PackageListView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             titleRow
@@ -138,70 +140,29 @@ struct PackageListView: View {
     }
 
     private var summaryText: String {
-        guard let packages else { return "到店换装" }
-        return "\(packages.count) 个套餐 · 到店换装"
+        guard let packages else { return L("到店换装") }
+        return Lf("%@ 个套餐 · 到店换装", String(describing: packages.count))
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 22, height: 22)
-                    .overlay {
-                        Image(systemName: "cloud.fill")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(18))
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityHidden(true)
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-
-                Spacer()
-
-                Button {
-                    showReservationCart = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("预约单")
-                            .font(Theme.pingfang(14))
-                            .foregroundStyle(Theme.body)
-                        Text("\(draft.count)")
-                            .font(Theme.pingfang(11))
-                            .foregroundStyle(Color.white)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                            .background(Capsule().fill(Theme.buttonBlack))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(size: 17, action: { onBack() })
+        } center: {
+            AppTopBarBrand()
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count, compact: false) {
+                showReservationCart = true
             }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var titleRow: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("体验套餐")
+            Text(L("体验套餐"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
             Spacer(minLength: 12)
-            Text(summaryText)
+            Text(L(summaryText))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .lineLimit(1)
@@ -225,7 +186,7 @@ struct PackageListView: View {
             filter = item
         } label: {
             VStack(spacing: 6) {
-                Text(item.rawValue)
+                Text(L(item.rawValue))
                     .font(Theme.pingfang(14))
                     .fontWeight(selected ? .medium : .regular)
                     .foregroundStyle(selected ? Theme.title : Theme.hint)
@@ -242,7 +203,7 @@ struct PackageListView: View {
     private var list: some View {
         if let packages {
             if packages.isEmpty {
-                Text("暂时没有可预约的套餐")
+                Text(L("暂时没有可预约的套餐"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -267,7 +228,7 @@ struct PackageListView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else if loadFailed {
-            Text("套餐暂时没有加载出来")
+            Text(L("套餐暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -298,32 +259,32 @@ struct PackageListView: View {
                         Text(package.number)
                             .font(Theme.songti(13))
                             .foregroundStyle(Theme.hint)
-                        Text(package.seriesLabel)
+                        Text(L(package.seriesLabel))
                             .font(Theme.pingfang(12))
                             .foregroundStyle(Theme.hint)
                         if package.isFullyBooked {
-                            Text("已约满")
+                            Text(L("已约满"))
                                 .font(Theme.pingfang(11))
                                 .foregroundStyle(Theme.secondary)
                         }
                     }
-                    Text(package.name)
+                    Text(L(package.name))
                         .font(Theme.pingfang(17))
                         .foregroundStyle(Theme.title)
                         .padding(.top, 1)
-                    Text(package.includedLine)
+                    Text(L(package.includedLine))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.secondary)
                         .padding(.top, 2)
-                    Text(package.detailLine)
+                    Text(L(package.detailLine))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.secondary)
                     HStack(alignment: .firstTextBaseline) {
-                        Text("\(PriceFormat.yuan(package.startingPrice)) 起")
+                        Text(Lf("%@ 起", String(describing: PriceFormat.yuan(package.startingPrice))))
                             .font(Theme.pingfang(15))
                             .foregroundStyle(Theme.title)
                         Spacer(minLength: 8)
-                        Text("查看")
+                        Text(L("查看"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.accent)
                     }
@@ -337,14 +298,14 @@ struct PackageListView: View {
         }
         .buttonStyle(PackagePressStyle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(cardLabel(package))
-        .accessibilityHint("打开套餐详情")
+        .accessibilityLabel(L(cardLabel(package)))
+        .accessibilityHint(L("打开套餐详情"))
     }
 
     private func cardLabel(_ package: ExperiencePackage) -> String {
-        var text = "\(package.number) \(package.seriesLabel) \(package.name) \(package.includedLine) \(package.detailLine) \(PriceFormat.yuan(package.startingPrice)) 起"
+        var text = Lf("%@ %@ %@ %@ %@ %@ 起", String(describing: package.number), String(describing: package.seriesLabel), String(describing: package.name), String(describing: package.includedLine), String(describing: package.detailLine), String(describing: PriceFormat.yuan(package.startingPrice)))
         if package.isFullyBooked {
-            text += " 已约满"
+            text += L(" 已约满")
         }
         return text
     }
@@ -363,7 +324,7 @@ struct PackageListView: View {
         } else {
             ZStack {
                 Theme.placeholder
-                Text(package.name)
+                Text(L(package.name))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
@@ -396,7 +357,7 @@ struct PackageListView: View {
                             showProfile = true
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .fontWeight(tab == .packages ? .semibold : .regular)
                             .foregroundStyle(tab == .packages ? Theme.title : Theme.hint)
@@ -405,7 +366,7 @@ struct PackageListView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .packages ? .isSelected : [])
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -416,15 +377,15 @@ struct PackageListView: View {
     private func tabHint(_ tab: PackageListTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "当前页面"
+            return L("当前页面")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 

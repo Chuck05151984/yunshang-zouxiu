@@ -3,6 +3,7 @@ import UIKit
 
 /// 发起拼拍。填写造型、日期、场次、景点、目标人数、搭子要求和发起人信息。
 struct BuddyCreateView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let seed: BuddyCreateSeed
     let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -48,6 +49,7 @@ struct BuddyCreateView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             if let created {
@@ -66,7 +68,7 @@ struct BuddyCreateView: View {
                 .scrollDismissesKeyboard(.interactively)
 
                 if let notice {
-                    Text(notice)
+                    Text(L(notice))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.body)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -81,7 +83,7 @@ struct BuddyCreateView: View {
                         Task { await submit() }
                     }
                 } label: {
-                    Text(isSubmitting ? "正在发起" : "发起拼拍")
+                    Text(L(isSubmitting ? "正在发起" : L("发起拼拍")))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
@@ -145,36 +147,22 @@ struct BuddyCreateView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text(created == nil ? "发起拼拍" : "拼拍已发起")
-                .font(Theme.songti(18))
-                .foregroundStyle(Theme.title)
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-                Spacer()
-            }
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarTitle(text: L(created == nil ? "发起拼拍" : "拼拍已发起"), size: 18)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("横店约拍")
+            Text(L("横店约拍"))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
-            Text("发起拼拍")
+            Text(L("发起拼拍"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
-            Text("默认妆造工作室集合，专车接驳往返景区。")
+            Text(L("默认妆造工作室集合，专车接驳往返景区。"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
         }
@@ -183,7 +171,7 @@ struct BuddyCreateView: View {
 
     private var lookPicker: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("造型")
+            Text(L("造型"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 18)
@@ -204,7 +192,7 @@ struct BuddyCreateView: View {
                                 }
                                 .frame(width: 64, height: 84)
                                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                Text(look.name)
+                                Text(L(look.name))
                                     .font(Theme.pingfang(12))
                                     .foregroundStyle(lookNumber == look.number ? Theme.title : Theme.secondary)
                                     .lineLimit(1)
@@ -219,7 +207,7 @@ struct BuddyCreateView: View {
                     }
                 }
             }
-            Text("拼拍单人价 \(PriceFormat.yuan(price.perPerson)) · 每人立省 \(PriceFormat.yuan(price.savings))")
+            Text(Lf("拼拍单人价 %@ · 每人立省 %@", String(describing: PriceFormat.yuan(price.perPerson)), String(describing: PriceFormat.yuan(price.savings))))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.accent)
         }
@@ -229,18 +217,18 @@ struct BuddyCreateView: View {
         VStack(alignment: .leading, spacing: 0) {
             dateRow
             hairline
-            sectionTitle("黄金光线场次")
+            sectionTitle(L("黄金光线场次"))
             ForEach(TravelSession.allCases) { item in
                 Button {
                     sessionChoice = item
                 } label: {
                     HStack {
-                        Text(item.label)
+                        Text(L(item.label))
                             .font(Theme.pingfang(15))
                             .foregroundStyle(Theme.title)
                         Spacer()
                         if sessionChoice == item {
-                            Text("已选")
+                            Text(L("已选"))
                                 .font(Theme.pingfang(13))
                                 .foregroundStyle(Theme.accent)
                         }
@@ -250,14 +238,14 @@ struct BuddyCreateView: View {
                 .buttonStyle(.plain)
             }
             hairline
-            sectionTitle("横店景点")
+            sectionTitle(L("横店景点"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(HengdianSpot.all, id: \.self) { spot in
                         Button {
                             scenicSpot = spot
                         } label: {
-                            Text(spot)
+                            Text(L(spot))
                                 .font(Theme.pingfang(13))
                                 .foregroundStyle(scenicSpot == spot ? Color.white : Theme.title)
                                 .padding(.horizontal, 12)
@@ -275,25 +263,25 @@ struct BuddyCreateView: View {
             }
             .padding(.bottom, 12)
             hairline
-            sectionTitle("目标人数")
+            sectionTitle(L("目标人数"))
             HStack(spacing: 10) {
                 targetChip(2)
                 targetChip(3)
             }
             .padding(.bottom, 12)
             hairline
-            textRow("搭子要求", text: $requirements, field: .requirements, placeholder: "选填，不超过 80 字")
+            textRow(L("搭子要求"), text: $requirements, field: .requirements, placeholder: L("选填，不超过 80 字"))
             hairline
-            textRow("姓名", text: $guestName, field: .name, placeholder: "请填写姓名")
+            textRow(L("姓名"), text: $guestName, field: .name, placeholder: L("请填写姓名"))
             hairline
-            textRow("手机号", text: $phone, field: .phone, placeholder: "请填写手机号", keyboard: .numberPad)
+            textRow(L("手机号"), text: $phone, field: .phone, placeholder: L("请填写手机号"), keyboard: .numberPad)
             hairline
-            textRow("身高", text: $heightText, field: .height, placeholder: "厘米", keyboard: .numberPad)
+            textRow(L("身高"), text: $heightText, field: .height, placeholder: L("厘米"), keyboard: .numberPad)
             hairline
-            textRow("体重", text: $weightText, field: .weight, placeholder: "公斤", keyboard: .numberPad)
+            textRow(L("体重"), text: $weightText, field: .weight, placeholder: L("公斤"), keyboard: .numberPad)
             hairline
             HStack {
-                Text("服装尺码")
+                Text(L("服装尺码"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                 Spacer()
@@ -301,7 +289,7 @@ struct BuddyCreateView: View {
                     Button {
                         clothingSize = item
                     } label: {
-                        Text(item.rawValue)
+                        Text(L(item.rawValue))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(clothingSize == item ? Color.white : Theme.title)
                             .frame(width: 36, height: 36)
@@ -318,7 +306,7 @@ struct BuddyCreateView: View {
         Button {
             targetSize = value
         } label: {
-            Text("\(value) 人")
+            Text(Lf("%@ 人", String(describing: value)))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(targetSize == value ? Color.white : Theme.title)
                 .padding(.horizontal, 16)
@@ -338,11 +326,11 @@ struct BuddyCreateView: View {
             showDatePicker = true
         } label: {
             HStack {
-                Text("拍摄日期")
+                Text(L("拍摄日期"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                 Spacer()
-                Text(TravelDateFormat.display(TravelDateFormat.apiString(from: date)))
+                Text(L(TravelDateFormat.display(TravelDateFormat.apiString(from: date))))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.secondary)
             }
@@ -353,19 +341,19 @@ struct BuddyCreateView: View {
 
     private func successContent(_ detail: BuddyGroupDetail) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("拼拍团已发起")
+            Text(L("拼拍团已发起"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 24)
-            Text("团号 \(detail.card.groupNo)")
+            Text(Lf("团号 %@", String(describing: detail.card.groupNo)))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             if let createdOrderNo, !createdOrderNo.isEmpty {
-                Text("预约单 \(createdOrderNo) 已生成")
+                Text(Lf("预约单 %@ 已生成", String(describing: createdOrderNo)))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
             }
-            Text("把招募海报发到小红书或微信，就能继续找搭子。")
+            Text(L("把招募海报发到小红书或微信，就能继续找搭子。"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -373,7 +361,7 @@ struct BuddyCreateView: View {
             Button {
                 makePoster(detail)
             } label: {
-                Text("生成招募海报")
+                Text(L("生成招募海报"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                     .frame(maxWidth: .infinity)
@@ -384,7 +372,7 @@ struct BuddyCreateView: View {
             Button {
                 onCreated(detail)
             } label: {
-                Text("查看拼团详情")
+                Text(L("查看拼团详情"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -397,7 +385,7 @@ struct BuddyCreateView: View {
                     showMyBookings = true
                 }
             } label: {
-                Text("查看我的预约")
+                Text(L("查看我的预约"))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity)
@@ -409,7 +397,7 @@ struct BuddyCreateView: View {
     }
 
     private func sectionTitle(_ title: String) -> some View {
-        Text(title)
+        Text(L(title))
             .font(Theme.pingfang(16))
             .foregroundStyle(Theme.title)
             .padding(.top, 16)
@@ -424,13 +412,13 @@ struct BuddyCreateView: View {
         keyboard: UIKeyboardType = .default
     ) -> some View {
         HStack {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             TextField(
                 "",
                 text: text,
-                prompt: Text(placeholder)
+                prompt: Text(L(placeholder))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.hint)
             )
@@ -450,7 +438,7 @@ struct BuddyCreateView: View {
     private var dateSheet: some View {
         NavigationStack {
             DatePicker(
-                "拍摄日期",
+                L("拍摄日期"),
                 selection: $date,
                 in: BookingSample.startOfToday...,
                 displayedComponents: .date
@@ -460,11 +448,11 @@ struct BuddyCreateView: View {
             .tint(Theme.buttonBlack)
             .environment(\.locale, Locale(identifier: "zh_CN"))
             .padding()
-            .navigationTitle("选择拍摄日期")
+            .navigationTitle(L("选择拍摄日期"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { showDatePicker = false }
+                    Button(L("完成")) { showDatePicker = false }
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.title)
                 }
@@ -505,23 +493,23 @@ struct BuddyCreateView: View {
         let weight = Int(weightText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
         let req = requirements.trimmingCharacters(in: .whitespacesAndNewlines)
         if name.isEmpty {
-            notice = "请填写姓名"
+            notice = L("请填写姓名")
             return
         }
         if !MainlandMobile.isValid(digits) {
-            notice = "请填写正确的手机号"
+            notice = L("请填写正确的手机号")
             return
         }
         if height < 100 || height > 220 {
-            notice = "请填写身高，单位厘米"
+            notice = L("请填写身高，单位厘米")
             return
         }
         if weight < 30 || weight > 150 {
-            notice = "请填写体重，单位公斤"
+            notice = L("请填写体重，单位公斤")
             return
         }
         if req.count > 80 {
-            notice = "搭子要求请不要超过 80 个字"
+            notice = L("搭子要求请不要超过 80 个字")
             return
         }
         isSubmitting = true
@@ -552,13 +540,13 @@ struct BuddyCreateView: View {
         } catch let TravelAPIError.hint(hint) {
             notice = hint
         } catch {
-            notice = "暂时无法发起拼拍，请稍后再试"
+            notice = L("暂时无法发起拼拍，请稍后再试")
         }
     }
 
     private func makePoster(_ detail: BuddyGroupDetail) {
         guard let image = BuddyPosterRenderer.render(detail: detail) else {
-            notice = "暂时无法生成海报"
+            notice = L("暂时无法生成海报")
             return
         }
         poster = PresentedBuddyPoster(detail: detail, image: image)

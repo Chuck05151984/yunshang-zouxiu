@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 /// 右上角「我的试妆」打开保存过的试妆，返回回到这一页。
 /// 没有照片时「生成试妆效果」是灰色，不能点。生成后进入结果页，效果图用示例图。
 struct TryOnView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let presetPackageID: String?
     /// 从剧集详情进来、并且试妆里已有这一款时才传。不传仍是原来的明制。
     let presetStyle: HanfuStyle?
@@ -67,6 +68,7 @@ struct TryOnView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             Rectangle()
@@ -84,7 +86,7 @@ struct TryOnView: View {
                     generateButton
                         .padding(.top, 14)
                     if let generateMessage {
-                        Text(generateMessage)
+                        Text(L(generateMessage))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.body)
                             .padding(.top, 10)
@@ -238,49 +240,27 @@ struct TryOnView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text("试妆")
-                .font(Theme.pingfang(17))
-                .fontWeight(.medium)
-                .foregroundStyle(Theme.title)
-
-            HStack(spacing: 0) {
-                Button {
-                    generateTask?.cancel()
-                    onBack()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-
-                Spacer()
-
-                Button {
-                    showMyTryOns = true
-                } label: {
-                    Text("我的试妆")
-                        .font(Theme.pingfang(14))
-                        .foregroundStyle(Theme.hint)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("打开我的试妆")
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton {
+                generateTask?.cancel()
+                onBack()
             }
+        } center: {
+            AppTopBarTitle(text: L("试妆"), size: 17, usesSongti: false)
+        } trailing: {
+            AppTopBarTextButton(title: L("我的试妆"), color: Theme.hint) {
+                showMyTryOns = true
+            }
+            .accessibilityHint(L("打开我的试妆"))
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var headline: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("上传照片 · 看看你穿上的样子")
+            Text(L("上传照片 · 看看你穿上的样子"))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
-            Text("先看看，\n再决定穿哪一套。")
+            Text(L("先看看，\n再决定穿哪一套。"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
                 .lineSpacing(4)
@@ -298,7 +278,7 @@ struct TryOnView: View {
                     .frame(height: 210)
                     .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityLabel("已上传的照片")
+                    .accessibilityLabel(L("已上传的照片"))
             } else {
                 ZStack {
                     Circle()
@@ -309,16 +289,16 @@ struct TryOnView: View {
                         .foregroundStyle(Theme.secondary)
                 }
                 .padding(.top, 4)
-                Text("上传一张你的照片")
+                Text(L("上传一张你的照片"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
-                Text("请上传正面清晰的照片")
+                Text(L("请上传正面清晰的照片"))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
             }
 
             if let photoMessage {
-                Text(photoMessage)
+                Text(L(photoMessage))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.body)
                     .multilineTextAlignment(.center)
@@ -327,7 +307,7 @@ struct TryOnView: View {
 
             HStack(spacing: 12) {
                 PhotosPicker(selection: $pickerItem, matching: .images) {
-                    Text(preview == nil ? "上传照片" : "重新上传")
+                    Text(L(preview == nil ? "上传照片" : L("重新上传")))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 18)
@@ -336,10 +316,10 @@ struct TryOnView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isCheckingPhoto || isGenerating)
-                .accessibilityHint(preview == nil ? "从相册选择照片" : "更换已上传的照片")
+                .accessibilityHint(L(preview == nil ? "从相册选择照片" : L("更换已上传的照片")))
 
                 Button(action: openCamera) {
-                    Text("拍照")
+                    Text(L("拍照"))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.title)
                         .padding(.horizontal, 22)
@@ -369,7 +349,7 @@ struct TryOnView: View {
 
     private var usageRow: some View {
         HStack(alignment: .center, spacing: 12) {
-            Text("照片仅用于生成试妆效果")
+            Text(L("照片仅用于生成试妆效果"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
             Spacer(minLength: 8)
@@ -377,7 +357,7 @@ struct TryOnView: View {
                 showPrivacy = true
             } label: {
                 HStack(spacing: 2) {
-                    Text("隐私说明")
+                    Text(L("隐私说明"))
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .semibold))
                 }
@@ -392,22 +372,22 @@ struct TryOnView: View {
     private var optionsBlock: some View {
         if let options, let selection {
             VStack(alignment: .leading, spacing: 0) {
-                optionRow(title: "汉服款式", names: options.styles.map(\.rawValue), selected: selection.style.rawValue) { name in
+                optionRow(title: L("汉服款式"), names: options.styles.map(\.rawValue), selected: selection.style.rawValue) { name in
                     guard let style = options.styles.first(where: { $0.rawValue == name }) else { return }
                     updateSelection { $0.style = style }
                 }
-                optionRow(title: "妆容", names: options.makeups.map(\.rawValue), selected: selection.makeup.rawValue) { name in
+                optionRow(title: L("妆容"), names: options.makeups.map(\.rawValue), selected: selection.makeup.rawValue) { name in
                     guard let makeup = options.makeups.first(where: { $0.rawValue == name }) else { return }
                     updateSelection { $0.makeup = makeup }
                 }
                 .padding(.top, 12)
-                optionRow(title: "发型", names: options.hairs.map(\.rawValue), selected: selection.hair.rawValue) { name in
+                optionRow(title: L("发型"), names: options.hairs.map(\.rawValue), selected: selection.hair.rawValue) { name in
                     guard let hair = options.hairs.first(where: { $0.rawValue == name }) else { return }
                     updateSelection { $0.hair = hair }
                 }
                 .padding(.top, 12)
 
-                Text("或直接选套餐造型")
+                Text(L("或直接选套餐造型"))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.hint)
                     .padding(.top, 14)
@@ -416,7 +396,7 @@ struct TryOnView: View {
                     .padding(.top, 8)
             }
         } else if loadFailed {
-            Text("试妆选项暂时没有加载出来")
+            Text(L("试妆选项暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -449,7 +429,7 @@ struct TryOnView: View {
         onSelect: @escaping (String) -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.title)
             ScrollView(.horizontal) {
@@ -468,7 +448,7 @@ struct TryOnView: View {
 
     private func chip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(selected ? Color.white : Theme.title)
                 .padding(.horizontal, 16)
@@ -519,7 +499,7 @@ struct TryOnView: View {
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .stroke(selected ? Theme.buttonBlack : Theme.line, lineWidth: selected ? 2 : 1)
                     }
-                Text(package.name)
+                Text(L(package.name))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
@@ -527,8 +507,8 @@ struct TryOnView: View {
             .frame(width: 78)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(package.name)
-        .accessibilityHint(selected ? "再点一次取消这套" : "选中这套造型")
+        .accessibilityLabel(L(package.name))
+        .accessibilityHint(L(selected ? "再点一次取消这套" : L("选中这套造型")))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -544,7 +524,7 @@ struct TryOnView: View {
         } else {
             ZStack {
                 Theme.placeholder
-                Text(package.name)
+                Text(L(package.name))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
@@ -558,7 +538,7 @@ struct TryOnView: View {
             generateTask?.cancel()
             generateTask = Task { await generate() }
         } label: {
-            Text(isGenerating ? "正在生成试妆效果" : "生成试妆效果")
+            Text(L(isGenerating ? "正在生成试妆效果" : L("生成试妆效果")))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(generateLooksReady ? Color.white : Theme.hint)
                 .frame(maxWidth: .infinity)
@@ -567,7 +547,7 @@ struct TryOnView: View {
         }
         .buttonStyle(.plain)
         .disabled(!canGenerate)
-        .accessibilityHint(canGenerate ? "生成后查看示例效果" : "请先上传一张正面清晰的照片")
+        .accessibilityHint(L(canGenerate ? "生成后查看示例效果" : L("请先上传一张正面清晰的照片")))
     }
 
     private func updateSelection(_ change: (inout TryOnSelection) -> Void) {
@@ -600,12 +580,12 @@ struct TryOnView: View {
         defer { pickerItem = nil }
         do {
             guard let picked = try await item.loadTransferable(type: PickedPhoto.self) else {
-                photoMessage = "需要允许访问相册。可以在手机设置中开启权限。"
+                photoMessage = L("需要允许访问相册。可以在手机设置中开启权限。")
                 return
             }
             await acceptPhoto(picked.data)
         } catch {
-            photoMessage = "需要允许访问相册。可以在手机设置中开启权限。"
+            photoMessage = L("需要允许访问相册。可以在手机设置中开启权限。")
         }
     }
 
@@ -648,7 +628,7 @@ struct TryOnView: View {
     /// 模拟器往往没有相机。产品说明的未授权提示是：需要允许访问相机，可以在设置里开启。
     private func openCamera() {
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-            photoMessage = "需要允许访问相机。可以在手机设置中开启权限。"
+            photoMessage = L("需要允许访问相机。可以在手机设置中开启权限。")
             return
         }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -660,12 +640,12 @@ struct TryOnView: View {
                     if allowed {
                         showCamera = true
                     } else {
-                        photoMessage = "需要允许访问相机。可以在手机设置中开启权限。"
+                        photoMessage = L("需要允许访问相机。可以在手机设置中开启权限。")
                     }
                 }
             }
         default:
-            photoMessage = "需要允许访问相机。可以在手机设置中开启权限。"
+            photoMessage = L("需要允许访问相机。可以在手机设置中开启权限。")
         }
     }
 
@@ -684,7 +664,7 @@ struct TryOnView: View {
             return
         } catch {
             guard !Task.isCancelled else { return }
-            generateMessage = "生成失败，请重试"
+            generateMessage = L("生成失败，请重试")
         }
     }
 
@@ -756,23 +736,25 @@ private struct PickedPhoto: Transferable {
 }
 
 private struct TryOnPrivacySheet: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(alignment: .leading, spacing: 0) {
-            Text("隐私说明")
+            Text(L("隐私说明"))
                 .font(Theme.songti(24))
                 .foregroundStyle(Theme.title)
-            Text("照片只用来生成试妆效果。")
+            Text(L("照片只用来生成试妆效果。"))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 16)
-            Text("你可以删除已上传的照片，以及已经生成的效果。")
+            Text(L("你可以删除已上传的照片，以及已经生成的效果。"))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 8)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("这一版显示的是示例效果图。")
+            Text(L("这一版显示的是示例效果图。"))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 8)
@@ -780,7 +762,7 @@ private struct TryOnPrivacySheet: View {
             Button {
                 dismiss()
             } label: {
-                Text("知道了")
+                Text(L("知道了"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -795,7 +777,7 @@ private struct TryOnPrivacySheet: View {
     }
 }
 
-#Preview("试妆") {
+#Preview(L("试妆")) {
     TryOnView(
         presetPackageID: nil,
         client: SampleGuestDataAccess(),
@@ -805,7 +787,7 @@ private struct TryOnPrivacySheet: View {
     )
 }
 
-#Preview("从雅集进入") {
+#Preview(L("从雅集进入")) {
     TryOnView(
         presetPackageID: "package-gathering",
         client: SampleGuestDataAccess(),

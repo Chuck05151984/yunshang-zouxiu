@@ -6,6 +6,7 @@ import UIKit
 /// 走秀视频。从试妆结果「看我走秀」进入，带上当前这次试妆效果。
 /// 设计图没有底部导航。观看不用登录。第一版没有视频文件，用示例图走一段。
 struct RunwayVideoView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let sample: RunwayVideoSample
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -50,6 +51,7 @@ struct RunwayVideoView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !playback.showsPauseIcon)) { timeline in
             screen
                 .onChange(of: timeline.date) { _, date in
@@ -103,7 +105,7 @@ struct RunwayVideoView: View {
                 playRow
                     .padding(.top, 28)
                 if let saveMessage {
-                    Text(saveMessage)
+                    Text(L(saveMessage))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.body)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -131,73 +133,30 @@ struct RunwayVideoView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 24, height: 24)
-                    .overlay {
-                        Text("云")
-                            .font(Theme.songti(16))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(15))
-                    .tracking(3)
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityHidden(true)
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 22, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-
-                Spacer()
-
-                Button {
-                    showReservationCart = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("预约单")
-                            .font(Theme.pingfang(12))
-                            .tracking(1)
-                            .foregroundStyle(Theme.body)
-                        Text("\(draft.count)")
-                            .font(Theme.pingfang(10))
-                            .foregroundStyle(Color.white)
-                            .frame(minWidth: 16, minHeight: 16)
-                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                            .background(Circle().fill(Theme.buttonBlack))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+        AppTopBar(height: 46, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(size: 22, action: { onBack() })
+        } center: {
+            AppTopBarBrand(compact: true)
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count, compact: true) {
+                showReservationCart = true
             }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 46)
     }
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("走秀视频")
+            Text(L("走秀视频"))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text("看看你\n走上秀场。")
+            Text(L("看看你\n走上秀场。"))
                 .font(Theme.songti(30))
                 .foregroundStyle(Theme.title)
                 .lineSpacing(2)
                 .padding(.top, 8)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("用你的试妆效果，\n走一段给你看。")
+            Text(L("用你的试妆效果，\n走一段给你看。"))
                 .font(Theme.pingfang(11))
                 .foregroundStyle(Theme.whisper)
                 .lineSpacing(4)
@@ -218,7 +177,7 @@ struct RunwayVideoView: View {
                 .transaction { $0.disablesAnimations = true }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(sample.isSample ? "\(lookName)，示例效果" : lookName)
+        .accessibilityLabel(sample.isSample ? Lf("%@，示例效果", String(describing: lookName)) : lookName)
     }
 
     @ViewBuilder
@@ -228,7 +187,7 @@ struct RunwayVideoView: View {
                 .resizable()
                 .scaledToFit()
         } else {
-            Text(lookName)
+            Text(L(lookName))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.hint)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -250,12 +209,12 @@ struct RunwayVideoView: View {
     private var infoRow: some View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(lookName)
+                Text(L(lookName))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.body)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(lookMeta)
+                Text(L(lookMeta))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.secondary)
                     .lineLimit(2)
@@ -263,7 +222,7 @@ struct RunwayVideoView: View {
             }
             Spacer(minLength: 8)
             if sample.isSample {
-                Text("示例效果")
+                Text(L("示例效果"))
                     .font(Theme.pingfang(11))
                     .tracking(1)
                     .foregroundStyle(Theme.hint)
@@ -289,7 +248,7 @@ struct RunwayVideoView: View {
             .foregroundStyle(Theme.secondary)
             .monospacedDigit()
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("已播放 \(playback.elapsedLabel)，共 \(playback.durationLabel)")
+            .accessibilityLabel(Lf("已播放 %@，共 %@", String(describing: playback.elapsedLabel), String(describing: playback.durationLabel)))
             pauseButton
         }
     }
@@ -319,21 +278,21 @@ struct RunwayVideoView: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(playback.showsPauseIcon ? "暂停" : "播放")
+        .accessibilityLabel(L(playback.showsPauseIcon ? "暂停" : L("播放")))
     }
 
     private var actions: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
-                outlineButton("保存") {
+                outlineButton(L("保存")) {
                     LoginGate.enter(session: session, pending: $pendingLogin) {
                         saveSample()
                     }
                 }
-                outlineButton("分享", action: shareSample)
+                outlineButton(L("分享"), action: shareSample)
             }
             Button(action: onReserve) {
-                Text("预约这套")
+                Text(L("预约这套"))
                     .font(Theme.pingfang(15))
                     .tracking(2)
                     .foregroundStyle(Color.white)
@@ -342,13 +301,13 @@ struct RunwayVideoView: View {
                     .background(Capsule().fill(Theme.buttonBlack))
             }
             .buttonStyle(.plain)
-            .accessibilityHint("打开预约下单")
+            .accessibilityHint(L("打开预约下单"))
         }
     }
 
     private func outlineButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.title)
                 .frame(maxWidth: .infinity)
@@ -366,7 +325,7 @@ struct RunwayVideoView: View {
         let item = SavedRunway(
             id: sample.effect.id,
             title: lookName,
-            subtitle: sample.isSample ? "示例效果" : lookMeta,
+            subtitle: sample.isSample ? L("示例效果") : lookMeta,
             imageName: sample.imageName,
             cropX: 0.50,
             cropY: 0.30
@@ -375,23 +334,23 @@ struct RunwayVideoView: View {
             do {
                 try await client.saveRunway(item)
             } catch {
-                saveMessage = "请先登录后再保存走秀"
+                saveMessage = L("请先登录后再保存走秀")
                 return
             }
             guard let image = UIImage(named: sample.imageName) else {
-                saveMessage = "已记入我的走秀"
+                saveMessage = L("已记入我的走秀")
                 return
             }
             let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard status == .authorized || status == .limited else {
-                saveMessage = "已记入我的走秀。需要允许访问相册才能同时存进相册。"
+                saveMessage = L("已记入我的走秀。需要允许访问相册才能同时存进相册。")
                 return
             }
             PHPhotoLibrary.shared().performChanges {
                 PHAssetChangeRequest.creationRequestForAsset(from: image)
             } completionHandler: { saved, _ in
                 Task { @MainActor in
-                    saveMessage = saved ? "已保存到相册，并记入我的走秀" : "已记入我的走秀，但相册没有保存成功"
+                    saveMessage = saved ? L("已保存到相册，并记入我的走秀") : L("已记入我的走秀，但相册没有保存成功")
                 }
             }
         }
@@ -401,14 +360,14 @@ struct RunwayVideoView: View {
     private func shareSample() {
         var lines = [lookName, lookMeta]
         if sample.isSample {
-            lines.append("示例效果")
+            lines.append(L("示例效果"))
         }
         var items: [Any] = [lines.joined(separator: "\n")]
         if let image = UIImage(named: sample.imageName) {
             items.insert(image, at: 0)
         }
         guard let presenter = topViewController() else {
-            saveMessage = "暂时无法分享"
+            saveMessage = L("暂时无法分享")
             return
         }
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
@@ -486,7 +445,7 @@ private final class RunwayVideoPlayback {
     }
 }
 
-#Preview("全套旅拍") {
+#Preview(L("全套旅拍")) {
     RunwayVideoView(
         sample: SampleData.makeRunwayVideo(
             effect: SampleData.makeTryOnEffect(

@@ -5,6 +5,7 @@ import UIKit
 /// 浏览不用登录。空的时候不预放项目。合计只算项目价格，不含押金。
 /// 「去预约下单」打开已有的预约下单页。那一页只能展示一套摘要，项目收成一行带过去。
 struct ReservationCartView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let draft: ReservationDraft
     let client: GuestDataAccessing
     var onBack: () -> Void
@@ -40,6 +41,7 @@ struct ReservationCartView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             header
@@ -95,56 +97,27 @@ struct ReservationCartView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 24, height: 24)
-                    .overlay {
-                        Text("云")
-                            .font(Theme.songti(16))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(15))
-                    .tracking(3)
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-
-                Spacer(minLength: 0)
-            }
+        AppTopBar(height: 46, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(size: 20, action: onBack)
+        } center: {
+            AppTopBarBrand(compact: true)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 46)
     }
 
     private var header: some View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("预约单")
+                Text(L("预约单"))
                     .font(Theme.pingfang(11))
                     .tracking(1)
                     .foregroundStyle(Theme.hint)
-                Text("已加入的项目")
+                Text(L("已加入的项目"))
                     .font(Theme.songti(26))
                     .tracking(2)
                     .foregroundStyle(Theme.title)
             }
             Spacer(minLength: 8)
-            Text("共 \(draft.count) 项")
+            Text(Lf("共 %@ 项", String(describing: draft.count)))
                 .font(Theme.pingfang(11))
                 .foregroundStyle(Theme.hint)
                 .padding(.bottom, 5)
@@ -155,18 +128,18 @@ struct ReservationCartView: View {
 
     private var emptyState: some View {
         VStack(spacing: 0) {
-            Text("预约单还是空的")
+            Text(L("预约单还是空的"))
                 .font(Theme.songti(20))
                 .tracking(2)
                 .foregroundStyle(Theme.title)
-            Text("在造型清单里点「＋ 加入」或「整套加入」，\n项目会出现在这里。")
+            Text(L("在造型清单里点「＋ 加入」或「整套加入」，\n项目会出现在这里。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.hint)
                 .multilineTextAlignment(.center)
                 .lineSpacing(6)
                 .padding(.top, 10)
             Button(action: onGoHome) {
-                Text("去看走秀")
+                Text(L("去看走秀"))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.buttonBlack)
                     .padding(.horizontal, 28)
@@ -179,7 +152,7 @@ struct ReservationCartView: View {
             }
             .buttonStyle(.plain)
             .padding(.top, 22)
-            .accessibilityHint("回到首页走秀")
+            .accessibilityHint(L("回到首页走秀"))
             Spacer(minLength: 0)
         }
         .padding(.top, 150)
@@ -189,18 +162,18 @@ struct ReservationCartView: View {
     private func groupSection(_ group: ReservationCartGroup) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(group.title)
+                Text(L(group.title))
                     .font(Theme.songti(15))
                     .tracking(1)
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
-                Text(group.subtitle)
+                Text(L(group.subtitle))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
                     .lineLimit(1)
                     .padding(.leading, 8)
                 Spacer(minLength: 8)
-                Text(group.sourceLabel)
+                Text(L(group.sourceLabel))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
                     .lineLimit(1)
@@ -227,15 +200,15 @@ struct ReservationCartView: View {
         HStack(alignment: .center, spacing: 14) {
             thumbnail(item)
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.category)
+                Text(L(item.category))
                     .font(Theme.pingfang(10))
                     .tracking(2)
                     .foregroundStyle(Theme.hint)
-                Text(item.name)
+                Text(L(item.name))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.body)
                     .lineLimit(1)
-                Text(item.note)
+                Text(L(item.note))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.secondary)
                     .lineLimit(1)
@@ -249,14 +222,14 @@ struct ReservationCartView: View {
                 Button {
                     draft.remove(item.id)
                 } label: {
-                    Text("删除")
+                    Text(L("删除"))
                         .font(Theme.pingfang(11))
                         .tracking(1)
                         .foregroundStyle(Theme.hint)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("删除，\(item.name)")
+                .accessibilityLabel(Lf("删除，%@", String(describing: item.name)))
             }
         }
         .padding(.vertical, 14)
@@ -271,7 +244,7 @@ struct ReservationCartView: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                Text(item.placeholderText)
+                Text(L(item.placeholderText))
                     .font(Theme.pingfang(11))
                     .foregroundStyle(Theme.hint)
                     .multilineTextAlignment(.center)
@@ -284,7 +257,7 @@ struct ReservationCartView: View {
     }
 
     private var note: some View {
-        Text("日期、时段、尺码和配送方式在下一步的预约下单页填写。")
+        Text(L("日期、时段、尺码和配送方式在下一步的预约下单页填写。"))
             .font(Theme.pingfang(11))
             .foregroundStyle(Theme.whisper)
             .lineSpacing(6)
@@ -296,11 +269,11 @@ struct ReservationCartView: View {
     private var footer: some View {
         VStack(spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text("已加入 \(draft.count) 项")
+                Text(Lf("已加入 %@ 项", String(describing: draft.count)))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                 Spacer(minLength: 8)
-                Text("合计")
+                Text(L("合计"))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                 Text(PriceFormat.yuan(total))
@@ -323,7 +296,7 @@ struct ReservationCartView: View {
 
     @ViewBuilder
     private var checkoutButton: some View {
-        let title = Text("去预约下单")
+        let title = Text(L("去预约下单"))
             .font(Theme.pingfang(14))
             .tracking(1)
             .foregroundStyle(Color.white)
@@ -332,15 +305,15 @@ struct ReservationCartView: View {
         if groups.isEmpty {
             title
                 .background(Capsule().fill(Theme.line))
-                .accessibilityLabel("去预约下单")
-                .accessibilityHint("预约单是空的")
+                .accessibilityLabel(L("去预约下单"))
+                .accessibilityHint(L("预约单是空的"))
         } else {
             Button(action: openBooking) {
                 title
                     .background(Capsule().fill(Theme.buttonBlack))
             }
             .buttonStyle(.plain)
-            .accessibilityHint("打开预约下单")
+            .accessibilityHint(L("打开预约下单"))
         }
     }
 
@@ -354,7 +327,7 @@ struct ReservationCartView: View {
                     Button {
                         open(tab)
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(11))
                             .tracking(1)
                             .foregroundStyle(Theme.hint)
@@ -363,7 +336,7 @@ struct ReservationCartView: View {
                             .padding(.bottom, 8)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint(tab.hint)
+                    .accessibilityHint(L(tab.hint))
                 }
             }
             .padding(.horizontal, 8)
@@ -411,15 +384,15 @@ private enum ReservationCartTab: String, CaseIterable, Identifiable {
     var hint: String {
         switch self {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 }
@@ -452,6 +425,7 @@ extension View {
 }
 
 private struct ReservationCartModifier: ViewModifier {
+    @Environment(\.languageRuntime) private var languageRuntime
     @Binding var isPresented: Bool
     let draft: ReservationDraft
     let client: GuestDataAccessing
@@ -462,6 +436,7 @@ private struct ReservationCartModifier: ViewModifier {
     let onOpenProfile: () -> Void
 
     func body(content: Content) -> some View {
+        let _ = languageRuntime.revision
         content
             .overlay {
                 if isPresented {
@@ -482,7 +457,7 @@ private struct ReservationCartModifier: ViewModifier {
     }
 }
 
-#Preview("空") {
+#Preview(L("空")) {
     ReservationCartView(
         draft: ReservationDraft(),
         client: SampleGuestDataAccess(),
@@ -495,12 +470,13 @@ private struct ReservationCartModifier: ViewModifier {
     )
 }
 
-#Preview("已加入") {
+#Preview(L("已加入")) {
     AddedCartPreview()
 }
 
 @MainActor
 private struct AddedCartPreview: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let draft: ReservationDraft
 
     init() {
@@ -514,6 +490,7 @@ private struct AddedCartPreview: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         ReservationCartView(
             draft: draft,
             client: SampleGuestDataAccess(),

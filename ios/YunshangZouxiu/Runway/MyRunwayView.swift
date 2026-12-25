@@ -7,6 +7,7 @@ import UIKit
 /// 没有记录时显示空态。封面正中的播放标记只是样子，点了不打开新页面。
 /// 可以删除当前账号的这一段。底部五项都在，按设计图都不高亮。点「订单」仍先确认登录。
 struct MyRunwayView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onBack: () -> Void
@@ -43,6 +44,7 @@ struct MyRunwayView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             middle
@@ -103,7 +105,7 @@ struct MyRunwayView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else if loadFailed {
-            Text("保存过的走秀暂时没有加载出来")
+            Text(L("保存过的走秀暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -114,75 +116,32 @@ struct MyRunwayView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 24, height: 24)
-                    .overlay {
-                        Text("云")
-                            .font(Theme.songti(16))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(15))
-                    .tracking(3)
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-
-                Spacer(minLength: 0)
-
-                Button {
-                    showReservationCart = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("预约单")
-                            .font(Theme.pingfang(14))
-                            .foregroundStyle(Theme.body)
-                        Text("\(draft.count)")
-                            .font(Theme.pingfang(11))
-                            .foregroundStyle(Color.white)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                            .background(Capsule().fill(Theme.buttonBlack))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+        AppTopBar(height: 46, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(size: 20, action: { onBack() })
+        } center: {
+            AppTopBarBrand(compact: true)
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count, compact: true) {
+                showReservationCart = true
             }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 46)
     }
 
     private func header(count: Int) -> some View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("我的走秀")
+                Text(L("我的走秀"))
                     .font(Theme.pingfang(11))
                     .tracking(1)
                     .foregroundStyle(Theme.hint)
-                Text("保存过的走秀")
+                Text(L("保存过的走秀"))
                     .font(Theme.songti(26))
                     .tracking(2)
                     .foregroundStyle(Theme.title)
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 8)
-            Text("共 \(count) 段")
+            Text(Lf("共 %@ 段", String(describing: count)))
                 .font(Theme.pingfang(11))
                 .foregroundStyle(Theme.hint)
                 .padding(.bottom, 5)
@@ -212,26 +171,26 @@ struct MyRunwayView: View {
     private func card(_ item: SavedRunway) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             photo(item)
-            Text(item.title)
+            Text(L(item.title))
                 .font(Theme.pingfang(13))
                 .tracking(0.5)
                 .foregroundStyle(Theme.body)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .padding(.top, 8)
-            Text(item.subtitle)
+            Text(L(item.subtitle))
                 .font(Theme.pingfang(11))
                 .foregroundStyle(Theme.hint)
                 .lineLimit(1)
                 .padding(.top, 3)
-            Button("删除") {
+            Button(L("删除")) {
                 Task { await delete(item) }
             }
             .font(Theme.pingfang(12))
             .foregroundStyle(Theme.accent)
             .buttonStyle(.plain)
             .padding(.top, 6)
-            .accessibilityHint("从当前账号的走秀里删除")
+            .accessibilityHint(L("从当前账号的走秀里删除"))
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(item.title)，\(item.subtitle)")
@@ -239,10 +198,10 @@ struct MyRunwayView: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Text(session.isLoggedIn ? "还没有保存过的走秀" : "登录后可查看自己保存的走秀")
+            Text(L(session.isLoggedIn ? "还没有保存过的走秀" : L("登录后可查看自己保存的走秀")))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.secondary)
-            Text(session.isLoggedIn ? "看完走秀后点「保存」，就会出现在这里。" : "登录后，保存过的走秀只记在当前账号下。")
+            Text(L(session.isLoggedIn ? "看完走秀后点「保存」，就会出现在这里。" : L("登录后，保存过的走秀只记在当前账号下。")))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
                 .multilineTextAlignment(.center)
@@ -323,7 +282,7 @@ struct MyRunwayView: View {
                     Button {
                         open(tab)
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(11))
                             .tracking(1)
                             .foregroundStyle(Theme.hint)
@@ -332,7 +291,7 @@ struct MyRunwayView: View {
                             .padding(.bottom, 8)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint(tab.hint)
+                    .accessibilityHint(L(tab.hint))
                 }
             }
             .padding(.horizontal, 8)
@@ -419,15 +378,15 @@ private enum MyRunwayTab: String, CaseIterable, Identifiable {
     var hint: String {
         switch self {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 }

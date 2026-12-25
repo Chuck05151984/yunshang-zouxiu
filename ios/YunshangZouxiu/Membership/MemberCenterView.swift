@@ -7,6 +7,7 @@ import SwiftUI
 /// 「我的」仍显示示例方案，不跟着改。
 /// 底部五项里「我的」是当前项。
 struct MemberCenterView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onBack: () -> Void
@@ -38,6 +39,7 @@ struct MemberCenterView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             middle
@@ -132,7 +134,7 @@ struct MemberCenterView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if loadFailed {
-            Text("会员信息暂时没有加载出来")
+            Text(L("会员信息暂时没有加载出来"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -158,73 +160,30 @@ struct MemberCenterView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 24, height: 24)
-                    .overlay {
-                        Text("云")
-                            .font(Theme.songti(16))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(15))
-                    .tracking(3)
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-
-                Spacer()
-
-                Button {
-                    showReservationCart = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("预约单")
-                            .font(Theme.pingfang(14))
-                            .foregroundStyle(Theme.body)
-                        Text("\(draft.count)")
-                            .font(Theme.pingfang(11))
-                            .foregroundStyle(Color.white)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                            .background(Capsule().fill(Theme.buttonBlack))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(size: 17, action: { onBack() })
+        } center: {
+            AppTopBarBrand(compact: true)
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count, compact: true) {
+                showReservationCart = true
             }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("会员")
+            Text(L("会员"))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text("会员中心")
+            Text(L("会员中心"))
                 .font(Theme.songti(26))
                 .tracking(2)
                 .foregroundStyle(Theme.title)
                 .padding(.top, 4)
                 .accessibilityAddTraits(.isHeader)
-            Text("有效期内可以多次换装、换妆造。")
+            Text(L("有效期内可以多次换装、换妆造。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 6)
@@ -238,13 +197,13 @@ struct MemberCenterView: View {
     private func currentBlock(_ info: MembershipCenter) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(info.nickname)
+                Text(L(info.nickname))
                     .font(Theme.songti(20))
                     .tracking(1)
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                Text(currentPlanLabel(info.currentPlanName))
+                Text(L(currentPlanLabel(info.currentPlanName)))
                     .font(Theme.pingfang(12))
                     .tracking(1)
                     .foregroundStyle(Theme.accent)
@@ -253,11 +212,11 @@ struct MemberCenterView: View {
             .accessibilityElement(children: .combine)
 
             HStack(alignment: .top, spacing: 12) {
-                stat(label: "有效期", value: info.validityLabel, unit: nil)
+                stat(label: L("有效期"), value: info.validityLabel, unit: nil)
                 stat(
-                    label: "剩余换装次数",
+                    label: L("剩余换装次数"),
                     value: "\(info.remainingOutfitChanges)",
-                    unit: "次"
+                    unit: L("次")
                 )
             }
             .padding(.top, 14)
@@ -276,24 +235,24 @@ struct MemberCenterView: View {
 
     /// 设计图在「当前方案」和方案名之间是一个全角空格。
     private func currentPlanLabel(_ name: String) -> String {
-        "当前方案\u{3000}\(name)"
+        Lf("当前方案\u{3000}%@", String(describing: L(name)))
     }
 
     private func stat(label: String, value: String, unit: String?) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label)
+            Text(L(label))
                 .font(Theme.pingfang(11))
                 .tracking(1)
                 .foregroundStyle(Theme.hint)
                 .lineLimit(1)
             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value)
+                Text(L(value))
                     .font(Theme.songti(16))
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let unit {
-                    Text(unit)
+                    Text(L(unit))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                 }
@@ -301,7 +260,7 @@ struct MemberCenterView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spokenStat(label: label, value: value, unit: unit))
+        .accessibilityLabel(L(spokenStat(label: label, value: value, unit: unit)))
     }
 
     private func spokenStat(label: String, value: String, unit: String?) -> String {
@@ -313,15 +272,15 @@ struct MemberCenterView: View {
 
     private func benefitBlock(_ info: MembershipCenter) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionLabel("权益")
+            sectionLabel(L("权益"))
             ForEach(info.benefits) { benefit in
                 HStack(spacing: 8) {
-                    Text(benefit.title)
+                    Text(L(benefit.title))
                         .font(Theme.pingfang(15))
                         .foregroundStyle(Theme.body)
                         .lineLimit(1)
                     Spacer(minLength: 8)
-                    Text(benefit.availability)
+                    Text(L(benefit.availability))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.hint)
                         .lineLimit(1)
@@ -336,7 +295,7 @@ struct MemberCenterView: View {
 
     private func planBlock(_ info: MembershipCenter) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionLabel("会员方案")
+            sectionLabel(L("会员方案"))
             ForEach(info.plans) { plan in
                 planRow(plan)
                 hairline
@@ -348,12 +307,12 @@ struct MemberCenterView: View {
     private func planRow(_ plan: MembershipPlan) -> some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(plan.name)
+                Text(L(plan.name))
                     .font(Theme.songti(18))
                     .tracking(1)
                     .foregroundStyle(Theme.title)
                     .lineLimit(1)
-                Text(plan.summary)
+                Text(L(plan.summary))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -361,7 +320,7 @@ struct MemberCenterView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if plan.isCurrent {
-                Text("当前方案")
+                Text(L("当前方案"))
                     .font(Theme.pingfang(12))
                     .tracking(1)
                     .foregroundStyle(Theme.hint)
@@ -370,7 +329,7 @@ struct MemberCenterView: View {
                 Button {
                     openActivate(plan.name)
                 } label: {
-                    Text("开通")
+                    Text(L("开通"))
                         .font(Theme.pingfang(12))
                         .tracking(1)
                         .foregroundStyle(Theme.accent)
@@ -379,15 +338,15 @@ struct MemberCenterView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("开通\(plan.name)")
-                .accessibilityHint("打开确认，确认后不会扣款")
+                .accessibilityLabel(Lf("开通%@", String(describing: plan.name)))
+                .accessibilityHint(L("打开确认，确认后不会扣款"))
             }
         }
         .padding(.vertical, 13)
     }
 
     private var note: some View {
-        Text("当前开通和续费不会扣款。")
+        Text(L("当前开通和续费不会扣款。"))
             .font(Theme.pingfang(11))
             .tracking(0.5)
             .foregroundStyle(Theme.whisper)
@@ -401,7 +360,7 @@ struct MemberCenterView: View {
         Button {
             openRenew()
         } label: {
-            Text("续费会员")
+            Text(L("续费会员"))
                 .font(Theme.pingfang(15))
                 .tracking(2)
                 .foregroundStyle(Color.white)
@@ -413,11 +372,11 @@ struct MemberCenterView: View {
         .padding(.horizontal, Theme.pageInset)
         .padding(.top, 12)
         .padding(.bottom, 12)
-        .accessibilityHint("打开续费确认，确认后不会扣款")
+        .accessibilityHint(L("打开续费确认，确认后不会扣款"))
     }
 
     private func sectionLabel(_ text: String) -> some View {
-        Text(text)
+        Text(L(text))
             .font(Theme.pingfang(11))
             .tracking(2)
             .foregroundStyle(Theme.hint)
@@ -474,7 +433,7 @@ struct MemberCenterView: View {
                             break
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .fontWeight(tab == .profile ? .semibold : .regular)
                             .foregroundStyle(tab == .profile ? Theme.title : Theme.hint)
@@ -483,7 +442,7 @@ struct MemberCenterView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == .profile ? .isSelected : [])
-                    .accessibilityHint(tabHint(tab))
+                    .accessibilityHint(L(tabHint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -494,15 +453,15 @@ struct MemberCenterView: View {
     private func tabHint(_ tab: MemberTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "当前页面"
+            return L("当前页面")
         }
     }
 
@@ -596,20 +555,20 @@ private struct MembershipConfirmCopy {
     let confirmTitle: String
 
     static let footnotes = [
-        "第一版不接真实支付，确认后不会产生扣款。",
-        "改动只在这次打开应用期间保留。"
+        L("第一版不接真实支付，确认后不会产生扣款。"),
+        L("改动只在这次打开应用期间保留。")
     ]
 
     static func activate(current: MembershipCenter, planName: String) -> MembershipConfirmCopy? {
         guard let validity = MembershipTerm.openedValidity(planName: planName) else { return nil }
         return MembershipConfirmCopy(
-            kicker: "会员方案",
-            title: "确认开通\(planName)",
+            kicker: L("会员方案"),
+            title: Lf("确认开通%@", String(describing: planName)),
             rows: [
-                MembershipConfirmRow(label: "当前方案", value: "\(current.currentPlanName) \u{2192} \(planName)"),
-                MembershipConfirmRow(label: "开通后有效期", value: validity)
+                MembershipConfirmRow(label: L("当前方案"), value: "\(current.currentPlanName) \u{2192} \(planName)"),
+                MembershipConfirmRow(label: L("开通后有效期"), value: validity)
             ],
-            confirmTitle: "确认开通"
+            confirmTitle: L("确认开通")
         )
     }
 
@@ -619,25 +578,27 @@ private struct MembershipConfirmCopy {
             validityLabel: current.validityLabel
         ) else { return nil }
         return MembershipConfirmCopy(
-            kicker: "会员",
-            title: "确认续费会员",
+            kicker: L("会员"),
+            title: L("确认续费会员"),
             rows: [
-                MembershipConfirmRow(label: "当前方案", value: current.currentPlanName),
-                MembershipConfirmRow(label: "有效期", value: current.validityLabel),
-                MembershipConfirmRow(label: "续费后有效期", value: next)
+                MembershipConfirmRow(label: L("当前方案"), value: current.currentPlanName),
+                MembershipConfirmRow(label: L("有效期"), value: current.validityLabel),
+                MembershipConfirmRow(label: L("续费后有效期"), value: next)
             ],
-            confirmTitle: "确认续费"
+            confirmTitle: L("确认续费")
         )
     }
 }
 
 /// 底部白色确认面板。点「取消」、点变暗的地方，或把顶部灰条向下拖，都只关掉，不改会员。
 private struct MembershipConfirmCover: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let copy: MembershipConfirmCopy
     var onConfirm: () -> Void
     var onCancel: () -> Void
 
     var body: some View {
+        let _ = languageRuntime.revision
         sheet
             .accessibilityAddTraits(.isModal)
     }
@@ -645,11 +606,11 @@ private struct MembershipConfirmCover: View {
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 0) {
             handle
-            Text(copy.kicker)
+            Text(L(copy.kicker))
                 .font(Theme.pingfang(12))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text(copy.title)
+            Text(L(copy.title))
                 .font(Theme.songti(26))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 8)
@@ -658,12 +619,12 @@ private struct MembershipConfirmCover: View {
             VStack(spacing: 0) {
                 ForEach(copy.rows) { row in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(row.label)
+                        Text(L(row.label))
                             .font(Theme.pingfang(15))
                             .foregroundStyle(Theme.secondary)
                             .lineLimit(1)
                         Spacer(minLength: 8)
-                        Text(row.value)
+                        Text(L(row.value))
                             .font(Theme.pingfang(15))
                             .foregroundStyle(Theme.title)
                             .lineLimit(1)
@@ -682,7 +643,7 @@ private struct MembershipConfirmCover: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(MembershipConfirmCopy.footnotes, id: \.self) { line in
-                    Text(line)
+                    Text(L(line))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -692,7 +653,7 @@ private struct MembershipConfirmCover: View {
             .accessibilityElement(children: .combine)
 
             Button(action: onConfirm) {
-                Text(copy.confirmTitle)
+                Text(L(copy.confirmTitle))
                     .font(Theme.pingfang(15))
                     .tracking(2)
                     .foregroundStyle(Color.white)
@@ -702,10 +663,10 @@ private struct MembershipConfirmCover: View {
             }
             .buttonStyle(.plain)
             .padding(.top, 20)
-            .accessibilityHint("不会产生扣款")
+            .accessibilityHint(L("不会产生扣款"))
 
             Button(action: onCancel) {
-                Text("取消")
+                Text(L("取消"))
                     .font(Theme.pingfang(15))
                     .tracking(2)
                     .foregroundStyle(Theme.title)

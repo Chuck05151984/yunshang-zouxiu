@@ -15,29 +15,37 @@ enum HomeMenuDestination: String, CaseIterable, Identifiable {
 }
 
 struct RunwayMenuOverlay: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     var onClose: () -> Void
     var onSelect: (HomeMenuDestination) -> Void
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                Text("云裳走秀")
-                    .font(Theme.songti(22))
-                    .tracking(3)
-                    .foregroundStyle(Theme.title)
-                HStack {
-                    Button(action: onClose) {
-                        Text("关闭")
-                            .font(Theme.pingfang(14))
-                            .foregroundStyle(Theme.body)
-                    }
-                    .buttonStyle(.plain)
-                    Spacer()
+            AppTopBar(horizontalPadding: Theme.pageInset) {
+                Button(action: onClose) {
+                    Text(L("关闭"))
+                        .font(Theme.pingfang(14))
+                        .foregroundStyle(Theme.body)
+                        .lineLimit(1)
                 }
+                .buttonStyle(.plain)
+            } center: {
+                AppTopBarTitle(
+                    text: L("云裳走秀"),
+                    size: languageRuntime.language == .english ? 18 : 22
+                )
             }
-            .padding(.horizontal, Theme.pageInset)
             .padding(.top, 8)
-            .frame(height: 44)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text(L("语言"))
+                    .font(Theme.pingfang(13))
+                    .foregroundStyle(Theme.hint)
+                    .padding(.horizontal, Theme.pageInset)
+                    .padding(.top, 16)
+                LanguageChoiceRows()
+            }
 
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(HomeMenuDestination.allCases) { destination in
@@ -45,7 +53,7 @@ struct RunwayMenuOverlay: View {
                         onSelect(destination)
                     } label: {
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(destination.rawValue)
+                            Text(L(destination.rawValue))
                                 .font(Theme.pingfang(16))
                                 .foregroundStyle(Theme.body)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,7 +67,7 @@ struct RunwayMenuOverlay: View {
                 }
             }
             .padding(.horizontal, Theme.pageInset)
-            .padding(.top, 24)
+            .padding(.top, 12)
 
             Spacer()
         }

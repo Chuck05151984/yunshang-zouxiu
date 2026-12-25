@@ -4,6 +4,7 @@ import UIKit
 /// 约拍搭子广场。可按拍摄日期、横店景点和黄金光线场次筛选。
 /// 线上还没升级时展示三团横店示例，并标明提示，不白屏。
 struct BuddyPlazaView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let client: GuestDataAccessing
     let draft: ReservationDraft
     var onBack: () -> Void
@@ -24,6 +25,7 @@ struct BuddyPlazaView: View {
     @State private var pendingLogin: PendingLogin?
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             ScrollView {
@@ -31,25 +33,25 @@ struct BuddyPlazaView: View {
                     header
                     filters
                     if usingFallback {
-                        Text(BuddySampleData.fallbackNotice)
+                        Text(L(BuddySampleData.fallbackNotice))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 12)
                     }
                     if let notice {
-                        Text(notice)
+                        Text(L(notice))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.body)
                             .padding(.top, 8)
                     }
                     if isLoading && groups.isEmpty {
-                        Text("正在读取拼拍团")
+                        Text(L("正在读取拼拍团"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.hint)
                             .padding(.top, 28)
                     } else if groups.isEmpty {
-                        Text("这一条件下暂时没有拼拍团")
+                        Text(L("这一条件下暂时没有拼拍团"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.secondary)
                             .padding(.top, 28)
@@ -116,58 +118,28 @@ struct BuddyPlazaView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 22, height: 22)
-                    .overlay {
-                        Image(systemName: "cloud.fill")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(18))
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityHidden(true)
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarBrand()
+        } trailing: {
+            AppTopBarTextButton(title: languageRuntime.language == .english ? "New" : "发起拼拍", color: Theme.accent) {
+                LoginGate.enter(session: session, pending: $pendingLogin) {
+                    creating = BuddyCreateSeed(lookNumber: presetLookNumber ?? "01")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-                Spacer()
-                Button {
-                    LoginGate.enter(session: session, pending: $pendingLogin) {
-                        creating = BuddyCreateSeed(lookNumber: presetLookNumber ?? "01")
-                    }
-                } label: {
-                    Text("发起拼拍")
-                        .font(Theme.pingfang(14))
-                        .foregroundStyle(Theme.accent)
-                }
-                .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("横店约拍")
+            Text(L("横店约拍"))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
-            Text("约拍搭子")
+            Text(L("约拍搭子"))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
-            Text("找一位同行的搭子，一起拍黄金光线。")
+            Text(L("找一位同行的搭子，一起拍黄金光线。"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
         }
@@ -177,20 +149,20 @@ struct BuddyPlazaView: View {
     private var filters: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("拍摄日期")
+                Text(L("拍摄日期"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.title)
                 Spacer()
                 Button {
                     showDatePicker = true
                 } label: {
-                    Text(filterDate.map { TravelDateFormat.display(TravelDateFormat.apiString(from: $0)) } ?? "全部日期")
+                    Text(L(filterDate.map { TravelDateFormat.display(TravelDateFormat.apiString(from: $0)) } ?? "全部日期"))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.accent)
                 }
                 .buttonStyle(.plain)
                 if filterDate != nil {
-                    Button("清除") {
+                    Button(L("清除")) {
                         filterDate = nil
                         Task { await load() }
                     }
@@ -198,12 +170,12 @@ struct BuddyPlazaView: View {
                     .foregroundStyle(Theme.hint)
                 }
             }
-            chipRow(title: "横店景点", items: ["全部"] + HengdianSpot.all, selected: filterSpot) { value in
+            chipRow(title: L("横店景点"), items: ["全部"] + HengdianSpot.all, selected: filterSpot) { value in
                 filterSpot = value
                 Task { await load() }
             }
             chipRow(
-                title: "黄金光线场次",
+                title: L("黄金光线场次"),
                 items: ["全部", TravelSession.morning.rawValue, TravelSession.sunset.rawValue],
                 selected: filterSession,
                 label: { value in
@@ -226,7 +198,7 @@ struct BuddyPlazaView: View {
         onSelect: @escaping (String) -> Void
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -235,7 +207,7 @@ struct BuddyPlazaView: View {
                         Button {
                             onSelect(item)
                         } label: {
-                            Text(label(item))
+                            Text(L(label(item)))
                                 .font(Theme.pingfang(13))
                                 .foregroundStyle(selected == item ? Color.white : Theme.title)
                                 .padding(.horizontal, 12)
@@ -257,7 +229,7 @@ struct BuddyPlazaView: View {
     private var dateSheet: some View {
         NavigationStack {
             DatePicker(
-                "拍摄日期",
+                L("拍摄日期"),
                 selection: Binding(
                     get: { filterDate ?? Date() },
                     set: { filterDate = $0 }
@@ -269,11 +241,11 @@ struct BuddyPlazaView: View {
             .tint(Theme.buttonBlack)
             .environment(\.locale, Locale(identifier: "zh_CN"))
             .padding()
-            .navigationTitle("筛选拍摄日期")
+            .navigationTitle(L("筛选拍摄日期"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(L("完成")) {
                         showDatePicker = false
                         Task { await load() }
                     }
@@ -319,7 +291,7 @@ struct BuddyPlazaView: View {
                 openedGroup = sample
                 usingFallback = true
             } else {
-                notice = "暂时打不开这个拼拍团"
+                notice = L("暂时打不开这个拼拍团")
             }
         }
     }
@@ -331,36 +303,38 @@ struct BuddyCreateSeed: Identifiable, Equatable {
 }
 
 private struct BuddyGroupCardRow: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let card: BuddyGroupCard
 
     var body: some View {
+        let _ = languageRuntime.revision
         HStack(alignment: .top, spacing: 12) {
             thumbnail
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(card.displayLookName)
+                    Text(L(card.displayLookName))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.title)
                         .lineLimit(1)
                     Spacer()
-                    Text(card.status)
+                    Text(L(card.status))
                         .font(Theme.pingfang(11))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Capsule().fill(card.isRecruiting ? Theme.accent : Theme.secondary))
                 }
-                Text("\(card.shootDateLabel) · \(card.displaySessionLabel)")
+                Text(L("\(card.shootDateLabel) · \(card.displaySessionLabel)"))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
-                Text(card.scenicSpot)
+                Text(L(card.scenicSpot))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.secondary)
                 HStack(spacing: 8) {
-                    Text(card.remainLabel)
+                    Text(L(card.remainLabel))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.accent)
-                    Text("\(card.currentSize)/\(card.targetSize) 人")
+                    Text(Lf("%@/%@ 人", String(describing: card.currentSize), String(describing: card.targetSize)))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.hint)
                 }
@@ -368,12 +342,12 @@ private struct BuddyGroupCardRow: View {
                     Text(PriceFormat.yuan(card.buddyPrice))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Theme.title)
-                    Text("立省 \(PriceFormat.yuan(card.savings))")
+                    Text(Lf("立省 %@", String(describing: PriceFormat.yuan(card.savings))))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.accent)
                 }
                 if !card.requirementTags.isEmpty {
-                    Text(card.requirementTags.joined(separator: " · "))
+                    Text(L(card.requirementTags.joined(separator: " · ")))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.hint)
                         .lineLimit(2)

@@ -4,6 +4,7 @@ import UIKit
 /// 拼团详情。展示造型、场次、景点、拼拍价、脱敏成员和集合接驳说明。
 /// 招募中且本人未加入时可一键加入；已加入可退出。
 struct BuddyGroupDetailView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let initial: BuddyGroupDetail
     let usingFallback: Bool
     let client: GuestDataAccessing
@@ -46,6 +47,7 @@ struct BuddyGroupDetailView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             ScrollView {
@@ -59,7 +61,7 @@ struct BuddyGroupDetailView: View {
                         joinForm
                     }
                     if let notice {
-                        Text(notice)
+                        Text(L(notice))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.body)
                             .fixedSize(horizontal: false, vertical: true)
@@ -71,7 +73,7 @@ struct BuddyGroupDetailView: View {
                                 showMyBookings = true
                             }
                         } label: {
-                            Text("查看我的预约")
+                            Text(L("查看我的预约"))
                                 .font(Theme.pingfang(15))
                                 .foregroundStyle(Theme.accent)
                         }
@@ -110,13 +112,13 @@ struct BuddyGroupDetailView: View {
         .sheet(item: $poster) { item in
             BuddyPosterPreview(presented: item, onClose: { poster = nil })
         }
-        .alert("退出拼拍", isPresented: $showLeaveConfirm) {
-            Button("再想想", role: .cancel) {}
-            Button("确认退出", role: .destructive) {
+        .alert(L("退出拼拍"), isPresented: $showLeaveConfirm) {
+            Button(L("再想想"), role: .cancel) {}
+            Button(L("确认退出"), role: .destructive) {
                 Task { await leave() }
             }
         } message: {
-            Text("退出后会释放名额，对应预约单也会取消。确定退出这个拼拍团吗？")
+            Text(L("退出后会释放名额，对应预约单也会取消。确定退出这个拼拍团吗？"))
         }
         .loginCover(pending: $pendingLogin, client: client)
         .task {
@@ -138,43 +140,29 @@ struct BuddyGroupDetailView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text("拼团详情")
-                .font(Theme.songti(18))
-                .foregroundStyle(Theme.title)
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-                Spacer()
-            }
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarTitle(text: L("拼团详情"), size: 18)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("团号 \(detail.card.groupNo)")
+            Text(Lf("团号 %@", String(describing: detail.card.groupNo)))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.hint)
-            Text(detail.card.displayLookName)
+            Text(L(detail.card.displayLookName))
                 .font(Theme.songti(32))
                 .foregroundStyle(Theme.title)
             HStack(spacing: 8) {
-                Text(detail.card.status)
+                Text(L(detail.card.status))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Color.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(Theme.accent))
-                Text(detail.card.remainLabel)
+                Text(L(detail.card.remainLabel))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.accent)
             }
@@ -186,17 +174,17 @@ struct BuddyGroupDetailView: View {
         HStack(alignment: .top, spacing: 12) {
             thumbnail
             VStack(alignment: .leading, spacing: 6) {
-                Text("\(detail.card.shootDateLabel) · \(detail.card.displaySessionLabel)")
+                Text(L("\(detail.card.shootDateLabel) · \(detail.card.displaySessionLabel)"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.title)
-                Text(detail.card.scenicSpot)
+                Text(L(detail.card.scenicSpot))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
-                Text("发起人 \(detail.card.initiatorName)")
+                Text(Lf("发起人 %@", String(describing: detail.card.initiatorName)))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.hint)
                 if !detail.card.requirements.isEmpty {
-                    Text("搭子要求：\(detail.card.requirements)")
+                    Text(Lf("搭子要求：%@", String(describing: detail.card.requirements)))
                         .font(Theme.pingfang(13))
                         .foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -222,13 +210,13 @@ struct BuddyGroupDetailView: View {
 
     private var priceBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("拼拍价明细")
+            Text(L("拼拍价明细"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
-            priceLine("单人原价", detail.card.priceDetail.soloPrice)
-            priceLine("拼拍单人价", detail.card.priceDetail.buddyPrice)
+            priceLine(L("单人原价"), detail.card.priceDetail.soloPrice)
+            priceLine(L("拼拍单人价"), detail.card.priceDetail.buddyPrice)
             HStack {
-                Text("每人立省")
+                Text(L("每人立省"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                 Spacer()
@@ -237,7 +225,7 @@ struct BuddyGroupDetailView: View {
                     .foregroundStyle(Theme.accent)
             }
             if !detail.card.priceDetail.note.isEmpty {
-                Text(detail.card.priceDetail.note)
+                Text(L(detail.card.priceDetail.note))
                     .font(Theme.pingfang(12))
                     .foregroundStyle(Theme.hint)
                     .fixedSize(horizontal: false, vertical: true)
@@ -251,7 +239,7 @@ struct BuddyGroupDetailView: View {
 
     private func priceLine(_ title: String, _ value: Int) -> some View {
         HStack {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
             Spacer()
@@ -263,21 +251,21 @@ struct BuddyGroupDetailView: View {
 
     private var memberBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("已加入成员")
+            Text(L("已加入成员"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             if detail.members.isEmpty {
-                Text("还没有成员信息")
+                Text(L("还没有成员信息"))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.hint)
             } else {
                 ForEach(detail.members) { member in
                     HStack {
-                        Text(member.displayName)
+                        Text(L(member.displayName))
                             .font(Theme.pingfang(15))
                             .foregroundStyle(Theme.title)
                         Spacer()
-                        Text(member.role)
+                        Text(L(member.role))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.secondary)
                     }
@@ -289,32 +277,32 @@ struct BuddyGroupDetailView: View {
 
     private var meetBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("妆造工作室集合 + 专车接驳")
+            Text(L("妆造工作室集合 + 专车接驳"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             if !detail.studioHub.isEmpty {
-                Text(detail.studioHub)
+                Text(L(detail.studioHub))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.body)
             }
             if !detail.studioAddress.isEmpty {
-                Text(detail.studioAddress)
+                Text(L(detail.studioAddress))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.secondary)
             }
             if !detail.meetTime.isEmpty {
-                Text("建议到达 \(detail.meetTime)")
+                Text(Lf("建议到达 %@", String(describing: detail.meetTime)))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.secondary)
             }
-            Text(detail.shuttleNote.isEmpty ? "专车接驳往返妆造工作室与拍摄景点。" : detail.shuttleNote)
+            Text(L(detail.shuttleNote.isEmpty ? "专车接驳往返妆造工作室与拍摄景点。" : detail.shuttleNote))
                 .font(Theme.pingfang(13))
                 .foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !detail.timeline.isEmpty {
                 ForEach(detail.timeline) { step in
                     HStack {
-                        Text(step.name)
+                        Text(L(step.name))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.body)
                         Spacer()
@@ -330,20 +318,20 @@ struct BuddyGroupDetailView: View {
 
     private var joinForm: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("填写加入信息")
+            Text(L("填写加入信息"))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
                 .padding(.top, 20)
-            textRow("姓名", text: $guestName, field: .name, placeholder: "请填写姓名")
+            textRow(L("姓名"), text: $guestName, field: .name, placeholder: L("请填写姓名"))
             hairline
-            textRow("手机号", text: $phone, field: .phone, placeholder: "请填写手机号", keyboard: .numberPad)
+            textRow(L("手机号"), text: $phone, field: .phone, placeholder: L("请填写手机号"), keyboard: .numberPad)
             hairline
-            textRow("身高", text: $heightText, field: .height, placeholder: "厘米", keyboard: .numberPad)
+            textRow(L("身高"), text: $heightText, field: .height, placeholder: L("厘米"), keyboard: .numberPad)
             hairline
-            textRow("体重", text: $weightText, field: .weight, placeholder: "公斤", keyboard: .numberPad)
+            textRow(L("体重"), text: $weightText, field: .weight, placeholder: L("公斤"), keyboard: .numberPad)
             hairline
             HStack {
-                Text("服装尺码")
+                Text(L("服装尺码"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                 Spacer()
@@ -351,7 +339,7 @@ struct BuddyGroupDetailView: View {
                     Button {
                         clothingSize = item
                     } label: {
-                        Text(item.rawValue)
+                        Text(L(item.rawValue))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(clothingSize == item ? Color.white : Theme.title)
                             .frame(width: 36, height: 36)
@@ -374,7 +362,7 @@ struct BuddyGroupDetailView: View {
             Button {
                 makePoster()
             } label: {
-                Text("生成招募海报")
+                Text(L("生成招募海报"))
                     .font(Theme.pingfang(16))
                     .foregroundStyle(Theme.title)
                     .frame(maxWidth: .infinity)
@@ -387,7 +375,7 @@ struct BuddyGroupDetailView: View {
                 Button {
                     showLeaveConfirm = true
                 } label: {
-                    Text(isSubmitting ? "正在退出" : "退出拼拍")
+                    Text(L(isSubmitting ? "正在退出" : L("退出拼拍")))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
@@ -407,7 +395,7 @@ struct BuddyGroupDetailView: View {
                         }
                     }
                 } label: {
-                    Text(joinButtonTitle)
+                    Text(L(joinButtonTitle))
                         .font(Theme.pingfang(16))
                         .foregroundStyle(Color.white)
                         .frame(maxWidth: .infinity)
@@ -421,8 +409,8 @@ struct BuddyGroupDetailView: View {
     }
 
     private var joinButtonTitle: String {
-        if isSubmitting { return "正在加入" }
-        return showJoinForm ? "确认加入拼拍" : "一键加入拼拍"
+        if isSubmitting { return L("正在加入") }
+        return showJoinForm ? L("确认加入拼拍") : L("一键加入拼拍")
     }
 
     private func textRow(
@@ -433,13 +421,13 @@ struct BuddyGroupDetailView: View {
         keyboard: UIKeyboardType = .default
     ) -> some View {
         HStack {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(16))
                 .foregroundStyle(Theme.title)
             TextField(
                 "",
                 text: text,
-                prompt: Text(placeholder)
+                prompt: Text(L(placeholder))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Theme.hint)
             )
@@ -479,7 +467,7 @@ struct BuddyGroupDetailView: View {
 
     private func makePoster() {
         guard let image = BuddyPosterRenderer.render(detail: detail) else {
-            notice = "暂时无法生成海报"
+            notice = L("暂时无法生成海报")
             return
         }
         poster = PresentedBuddyPoster(detail: detail, image: image)
@@ -488,7 +476,7 @@ struct BuddyGroupDetailView: View {
     private func join() async {
         guard !isSubmitting else { return }
         if usingFallback {
-            notice = "当前是示例拼拍团，连上服务后才能加入。"
+            notice = L("当前是示例拼拍团，连上服务后才能加入。")
             return
         }
         let name = guestName.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -496,19 +484,19 @@ struct BuddyGroupDetailView: View {
         let height = Int(heightText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
         let weight = Int(weightText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
         if name.isEmpty {
-            notice = "请填写姓名"
+            notice = L("请填写姓名")
             return
         }
         if !MainlandMobile.isValid(digits) {
-            notice = "请填写正确的手机号"
+            notice = L("请填写正确的手机号")
             return
         }
         if height < 100 || height > 220 {
-            notice = "请填写身高，单位厘米"
+            notice = L("请填写身高，单位厘米")
             return
         }
         if weight < 30 || weight > 150 {
-            notice = "请填写体重，单位公斤"
+            notice = L("请填写体重，单位公斤")
             return
         }
         isSubmitting = true
@@ -531,29 +519,29 @@ struct BuddyGroupDetailView: View {
             joinedOrderNo = result.order?.orderNo
             showJoinForm = false
             if let orderNo = result.order?.orderNo, !orderNo.isEmpty {
-                notice = "已加入拼拍，预约单 \(orderNo) 已生成。"
+                notice = Lf("已加入拼拍，预约单 %@ 已生成。", String(describing: orderNo))
             } else {
-                notice = "已加入拼拍，预约单已生成。"
+                notice = L("已加入拼拍，预约单已生成。")
             }
             onChanged()
         } catch let TravelAPIError.hint(hint) {
-            if hint.contains("不能重复加入") {
+            if hint.contains(L("不能重复加入")) {
                 BuddyMembershipStore.markJoined(groupID: detail.id, phone: digits)
             }
             notice = hint
         } catch {
-            notice = "暂时无法加入拼拍，请稍后再试"
+            notice = L("暂时无法加入拼拍，请稍后再试")
         }
     }
 
     private func leave() async {
         guard !isSubmitting else { return }
         if usingFallback {
-            notice = "当前是示例拼拍团，连上服务后才能退出。"
+            notice = L("当前是示例拼拍团，连上服务后才能退出。")
             return
         }
         guard let digits = session.login?.phoneDigits else {
-            notice = "请先登录"
+            notice = L("请先登录")
             return
         }
         isSubmitting = true
@@ -562,13 +550,13 @@ struct BuddyGroupDetailView: View {
             let result = try await TravelAPIClient.shared.leaveBuddyGroup(id: detail.id, phone: digits)
             detail = result.group
             BuddyMembershipStore.markLeft(groupID: detail.id, phone: digits)
-            notice = result.hint.isEmpty ? "已退出拼拍" : result.hint
+            notice = result.hint.isEmpty ? L("已退出拼拍") : result.hint
             joinedOrderNo = nil
             onChanged()
         } catch let TravelAPIError.hint(hint) {
             notice = hint
         } catch {
-            notice = "暂时无法退出拼拍，请稍后再试"
+            notice = L("暂时无法退出拼拍，请稍后再试")
         }
     }
 }

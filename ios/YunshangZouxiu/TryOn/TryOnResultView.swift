@@ -5,6 +5,7 @@ import UIKit
 /// 试妆结果。没有单独的设计图，顶栏、字体、胶囊按钮和套餐详情、试妆页同一套。
 /// 效果图是示例图。「看我走秀」打开走秀视频。「预约这套」打开预约下单。
 struct TryOnResultView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let effects: [TryOnEffect]
     @Binding var focusID: String?
     let client: GuestDataAccessing
@@ -27,6 +28,7 @@ struct TryOnResultView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             topBar
             Rectangle()
@@ -36,21 +38,21 @@ struct TryOnResultView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         effectImage(current)
-                        Text("示例效果")
+                        Text(L("示例效果"))
                             .font(Theme.pingfang(12))
                             .foregroundStyle(Theme.hint)
                             .padding(.top, 12)
-                        Text(current.title)
+                        Text(L(current.title))
                             .font(Theme.songti(28))
                             .foregroundStyle(Theme.title)
                             .padding(.top, 8)
                         if let subtitle = current.subtitle {
-                            Text(subtitle)
+                            Text(L(subtitle))
                                 .font(Theme.pingfang(14))
                                 .foregroundStyle(Theme.secondary)
                                 .padding(.top, 6)
                         }
-                        Text("造型清单")
+                        Text(L("造型清单"))
                             .font(Theme.pingfang(15))
                             .foregroundStyle(Theme.title)
                             .padding(.top, 22)
@@ -61,7 +63,7 @@ struct TryOnResultView: View {
                         }
                         .padding(.top, 4)
                         if !effects.isEmpty {
-                            Text("对比")
+                            Text(L("对比"))
                                 .font(Theme.pingfang(15))
                                 .foregroundStyle(Theme.title)
                                 .padding(.top, 22)
@@ -71,7 +73,7 @@ struct TryOnResultView: View {
                         actions
                             .padding(.top, 22)
                         if let saveMessage {
-                            Text(saveMessage)
+                            Text(L(saveMessage))
                                 .font(Theme.pingfang(13))
                                 .foregroundStyle(Theme.body)
                                 .padding(.top, 10)
@@ -83,7 +85,7 @@ struct TryOnResultView: View {
                 }
                 .scrollIndicators(.hidden)
             } else {
-                Text("暂时没有试妆效果")
+                Text(L("暂时没有试妆效果"))
                     .font(Theme.pingfang(14))
                     .foregroundStyle(Theme.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -99,26 +101,11 @@ struct TryOnResultView: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text("试妆效果")
-                .font(Theme.pingfang(17))
-                .fontWeight(.medium)
-                .foregroundStyle(Theme.title)
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-                Spacer()
-            }
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarTitle(text: L("试妆效果"), size: 17, usesSongti: false)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 
     private func effectImage(_ effect: TryOnEffect) -> some View {
@@ -132,7 +119,7 @@ struct TryOnResultView: View {
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                         .clipped()
                 } else {
-                    Text(effect.title)
+                    Text(L(effect.title))
                         .font(Theme.pingfang(14))
                         .foregroundStyle(Theme.hint)
                 }
@@ -143,16 +130,16 @@ struct TryOnResultView: View {
         .frame(height: 420)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(effect.title)，示例效果")
+        .accessibilityLabel(Lf("%@，示例效果", String(describing: effect.title)))
     }
 
     private func lookLine(_ line: TryOnLookLine) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(line.category)
+            Text(L(line.category))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.hint)
                 .frame(width: 44, alignment: .leading)
-            Text(line.name)
+            Text(L(line.name))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.title)
                 .fixedSize(horizontal: false, vertical: true)
@@ -183,11 +170,11 @@ struct TryOnResultView: View {
                                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                                         .stroke(selected ? Theme.buttonBlack : Theme.line, lineWidth: selected ? 2 : 1)
                                 }
-                            Text(effect.compareTitle)
+                            Text(L(effect.compareTitle))
                                 .font(Theme.pingfang(11))
                                 .foregroundStyle(Theme.title)
                                 .lineLimit(1)
-                            Text(effect.compareDetail)
+                            Text(L(effect.compareDetail))
                                 .font(Theme.pingfang(11))
                                 .foregroundStyle(Theme.hint)
                                 .lineLimit(1)
@@ -221,19 +208,19 @@ struct TryOnResultView: View {
     private var actions: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
-                outlineButton("换个造型", action: onChangeLook)
-                outlineButton("看我走秀") {
+                outlineButton(L("换个造型"), action: onChangeLook)
+                outlineButton(L("看我走秀")) {
                     guard let effect = current else { return }
                     Task { await startRunway(effect) }
                 }
-                .accessibilityHint("打开走秀视频")
+                .accessibilityHint(L("打开走秀视频"))
             }
             Button {
                 if let current {
                     onReserve(current)
                 }
             } label: {
-                Text("预约这套")
+                Text(L("预约这套"))
                     .font(Theme.pingfang(15))
                     .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
@@ -241,21 +228,21 @@ struct TryOnResultView: View {
                     .background(Capsule().fill(Theme.buttonBlack))
             }
             .buttonStyle(.plain)
-            .accessibilityHint("打开预约下单")
+            .accessibilityHint(L("打开预约下单"))
             HStack(spacing: 12) {
-                outlineButton("保存效果图") {
+                outlineButton(L("保存效果图")) {
                     LoginGate.enter(session: session, pending: $pendingLogin) {
                         saveCurrentEffect()
                     }
                 }
-                outlineButton("删除我的照片", action: onDeletePhoto)
+                outlineButton(L("删除我的照片"), action: onDeletePhoto)
             }
         }
     }
 
     private func outlineButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
+            Text(L(title))
                 .font(Theme.pingfang(15))
                 .foregroundStyle(Theme.title)
                 .lineLimit(1)
@@ -279,14 +266,14 @@ struct TryOnResultView: View {
             let sample = try await client.generateRunwayVideo(effect: effect)
             onWatchRunway(sample)
         } catch {
-            saveMessage = "走秀暂时没有生成"
+            saveMessage = L("走秀暂时没有生成")
         }
     }
 
     /// 没登录时先到登录页。登录后写入当前账号的「我的试妆」，并尽量存进相册。
     private func saveCurrentEffect() {
         guard let current else {
-            saveMessage = "暂时无法保存效果图"
+            saveMessage = L("暂时无法保存效果图")
             return
         }
         let item = SavedTryOn(
@@ -300,23 +287,23 @@ struct TryOnResultView: View {
             do {
                 try await client.saveTryOn(item)
             } catch {
-                saveMessage = "请先登录后再保存试妆"
+                saveMessage = L("请先登录后再保存试妆")
                 return
             }
             guard let image = UIImage(named: current.imageName) else {
-                saveMessage = "已记入我的试妆"
+                saveMessage = L("已记入我的试妆")
                 return
             }
             let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard status == .authorized || status == .limited else {
-                saveMessage = "已记入我的试妆。需要允许访问相册才能同时存进相册。"
+                saveMessage = L("已记入我的试妆。需要允许访问相册才能同时存进相册。")
                 return
             }
             PHPhotoLibrary.shared().performChanges {
                 PHAssetChangeRequest.creationRequestForAsset(from: image)
             } completionHandler: { saved, _ in
                 Task { @MainActor in
-                    saveMessage = saved ? "已保存到相册，并记入我的试妆" : "已记入我的试妆，但相册没有保存成功"
+                    saveMessage = saved ? L("已保存到相册，并记入我的试妆") : L("已记入我的试妆，但相册没有保存成功")
                 }
             }
         }

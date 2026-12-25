@@ -6,6 +6,7 @@ import UIKit
 /// 右上角预约单打开预约单，数字跟已加入的数量一致。
 /// 搜索只看剧名。没有对上的名字时，提示「没有找到这部剧」，下面仍是热门剧集。
 struct DramaLooksView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     private let client: GuestDataAccessing
     let draft: ReservationDraft
     var onGoHome: () -> Void
@@ -44,6 +45,7 @@ struct DramaLooksView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             DramaTopBar(draft: draft, onBack: onGoHome, onOpenCart: { showReservationCart = true })
             header
@@ -116,16 +118,16 @@ struct DramaLooksView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("热门古装剧")
+            Text(L("热门古装剧"))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text("找到你喜欢的剧中风格")
+            Text(L("找到你喜欢的剧中风格"))
                 .font(Theme.songti(26))
                 .tracking(2)
                 .foregroundStyle(Theme.title)
                 .padding(.top, 4)
-            Text("按剧集看风格相似的造型。")
+            Text(L("按剧集看风格相似的造型。"))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 6)
@@ -139,7 +141,7 @@ struct DramaLooksView: View {
             TextField(
                 "",
                 text: $query,
-                prompt: Text("搜索剧名")
+                prompt: Text(L("搜索剧名"))
                     .font(Theme.pingfang(13))
                     .foregroundStyle(Theme.whisper)
             )
@@ -165,14 +167,14 @@ struct DramaLooksView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("清除")
+                .accessibilityLabel(L("清除"))
             }
 
             Button {
                 searchFocused = false
                 Task { await apply(query) }
             } label: {
-                Text("搜索")
+                Text(L("搜索"))
                     .font(Theme.pingfang(12))
                     .tracking(1)
                     .foregroundStyle(Theme.hint)
@@ -193,12 +195,12 @@ struct DramaLooksView: View {
     private var listBody: some View {
         if displayed != nil {
             if catalog?.isEmpty == true {
-                statusText("暂时没有可展示的剧集")
+                statusText(L("暂时没有可展示的剧集"))
             } else {
                 ScrollView {
                     VStack(spacing: 0) {
                         if missed {
-                            Text("没有找到这部剧")
+                            Text(L("没有找到这部剧"))
                                 .font(Theme.pingfang(14))
                                 .foregroundStyle(Theme.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -222,7 +224,7 @@ struct DramaLooksView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         } else if loadFailed {
-            statusText("剧集暂时没有加载出来")
+            statusText(L("剧集暂时没有加载出来"))
         } else {
             placeholders
         }
@@ -242,22 +244,22 @@ struct DramaLooksView: View {
                     fallback: drama.name
                 )
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(drama.number)\u{3000}\(drama.genre)")
+                    Text("\(drama.number)\u{3000}\(L(drama.genre))")
                         .font(Theme.pingfang(11))
                         .tracking(1)
                         .foregroundStyle(Theme.hint)
-                    Text(drama.name)
+                    Text(L(drama.name))
                         .font(Theme.songti(18))
                         .tracking(1)
                         .foregroundStyle(Theme.title)
                         .padding(.top, 3)
-                    Text("\(drama.similarCount) 套相似造型")
+                    Text(Lf("%@ 套相似造型", String(describing: drama.similarCount)))
                         .font(Theme.pingfang(12))
                         .foregroundStyle(Theme.secondary)
                         .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text("查看")
+                Text(L("查看"))
                     .font(Theme.pingfang(11))
                     .tracking(1)
                     .foregroundStyle(Theme.accent)
@@ -275,11 +277,11 @@ struct DramaLooksView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("查看这部剧")
+        .accessibilityHint(L("查看这部剧"))
     }
 
     private var notice: some View {
-        Text("以下为风格相似的造型，图片为本店自有拍摄")
+        Text(L("以下为风格相似的造型，图片为本店自有拍摄"))
             .font(Theme.pingfang(11))
             .foregroundStyle(Theme.whisper)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -289,7 +291,7 @@ struct DramaLooksView: View {
     }
 
     private func statusText(_ text: String) -> some View {
-        Text(text)
+        Text(L(text))
             .font(Theme.pingfang(14))
             .foregroundStyle(Theme.secondary)
             .multilineTextAlignment(.center)
@@ -322,7 +324,7 @@ struct DramaLooksView: View {
         }
         .padding(.top, 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .accessibilityLabel("正在加载剧集")
+        .accessibilityLabel(L("正在加载剧集"))
     }
 
     private func apply(_ raw: String) async {
@@ -365,66 +367,26 @@ struct DramaLooksView: View {
 
 /// 剧集同款和剧集详情共用的顶栏。预约单打开预约单页，数字跟已加入的项目数量一致。
 struct DramaTopBar: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let draft: ReservationDraft
     var onBack: () -> Void
     var onOpenCart: () -> Void
 
     var body: some View {
-        ZStack {
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Theme.accent)
-                    .frame(width: 24, height: 24)
-                    .overlay {
-                        Text("云")
-                            .font(Theme.songti(16))
-                            .foregroundStyle(Color.white)
-                    }
-                Text("云裳")
-                    .font(Theme.songti(15))
-                    .tracking(3)
-                    .foregroundStyle(Theme.title)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("云裳")
-
-            HStack(spacing: 0) {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(Theme.title)
-                        .frame(width: 32, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-
-                Spacer()
-
-                Button(action: onOpenCart) {
-                    HStack(spacing: 6) {
-                        Text("预约单")
-                            .font(Theme.pingfang(14))
-                            .foregroundStyle(Theme.body)
-                        Text("\(draft.count)")
-                            .font(Theme.pingfang(11))
-                            .foregroundStyle(Color.white)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .padding(.horizontal, draft.count > 9 ? 4 : 0)
-                            .background(Capsule().fill(Theme.buttonBlack))
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("预约单 \(draft.count)")
-            }
+        let _ = languageRuntime.revision
+        AppTopBar(height: 44, horizontalPadding: Theme.pageInset) {
+            AppTopBarBackButton(action: onBack)
+        } center: {
+            AppTopBarBrand(compact: true)
+        } trailing: {
+            AppTopBarLooksButton(count: draft.count, action: onOpenCart)
         }
-        .padding(.horizontal, Theme.pageInset)
-        .frame(height: 44)
     }
 }
 
 /// 这一页的底部五项。按设计图，没有当前项。
 struct DramaBottomBar: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     @Binding var pendingLogin: PendingLogin?
     var onGoHome: () -> Void
     var onOpenPackages: () -> Void
@@ -435,6 +397,7 @@ struct DramaBottomBar: View {
     @Environment(\.guestSession) private var session
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             Rectangle()
                 .fill(Theme.line)
@@ -457,14 +420,14 @@ struct DramaBottomBar: View {
                             onOpenProfile()
                         }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(L(tab.rawValue))
                             .font(Theme.pingfang(13))
                             .foregroundStyle(Theme.hint)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint(hint(tab))
+                    .accessibilityHint(L(hint(tab)))
                 }
             }
             .padding(.horizontal, 8)
@@ -475,15 +438,15 @@ struct DramaBottomBar: View {
     private func hint(_ tab: DramaTab) -> String {
         switch tab {
         case .runway:
-            return "回到首页"
+            return L("回到首页")
         case .packages:
-            return "打开套餐列表"
+            return L("打开套餐列表")
         case .tryOn:
-            return "打开试妆"
+            return L("打开试妆")
         case .orders:
-            return "打开我的订单"
+            return L("打开我的订单")
         case .profile:
-            return "打开我的"
+            return L("打开我的")
         }
     }
 }
@@ -500,6 +463,7 @@ private enum DramaTab: String, CaseIterable, Identifiable {
 
 /// 竖图按设计图的 object-position 裁进相框。水平、竖直都按这个百分比对齐。
 struct DramaPhoto: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let imageName: String
     let focusX: Double
     let focusY: Double
@@ -508,13 +472,14 @@ struct DramaPhoto: View {
     var fallback: String = ""
 
     var body: some View {
+        let _ = languageRuntime.revision
         Group {
             if let image = UIImage(named: imageName), image.size.width > 0, image.size.height > 0 {
                 framed(image)
             } else {
                 ZStack {
                     Theme.placeholder
-                    Text(fallback)
+                    Text(L(fallback))
                         .font(Theme.pingfang(11))
                         .foregroundStyle(Theme.hint)
                         .multilineTextAlignment(.center)

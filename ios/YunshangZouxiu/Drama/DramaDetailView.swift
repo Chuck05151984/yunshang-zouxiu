@@ -5,6 +5,7 @@ import SwiftUI
 /// 「用我的照片试穿」打开试妆，并选中这套对应的已有款式或套餐。对不上就不新造造型。
 /// 「预约这套」打开已有的预约下单，带上这一套对应的套餐，不加项。返回回到这一页。
 struct DramaDetailView: View {
+    @Environment(\.languageRuntime) private var languageRuntime
     let dramaID: String
     private let client: GuestDataAccessing
     let draft: ReservationDraft
@@ -50,6 +51,7 @@ struct DramaDetailView: View {
     }
 
     var body: some View {
+        let _ = languageRuntime.revision
         VStack(spacing: 0) {
             DramaTopBar(draft: draft, onBack: onBack, onOpenCart: { showReservationCart = true })
             content
@@ -160,7 +162,7 @@ struct DramaDetailView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     header(drama)
                     if drama.looks.isEmpty {
-                        Text("这部剧的相似造型正在准备中")
+                        Text(L("这部剧的相似造型正在准备中"))
                             .font(Theme.pingfang(14))
                             .foregroundStyle(Theme.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -179,7 +181,7 @@ struct DramaDetailView: View {
                                 lookBlock(look)
                             }
                         }
-                        Text("以下为风格相似的造型，图片为本店自有拍摄")
+                        Text(L("以下为风格相似的造型，图片为本店自有拍摄"))
                             .font(Theme.pingfang(11))
                             .foregroundStyle(Theme.whisper)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -194,7 +196,7 @@ struct DramaDetailView: View {
             .scrollIndicators(.hidden)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if loadFailed {
-            Text("这部剧暂时没有打开")
+            Text(L("这部剧暂时没有打开"))
                 .font(Theme.pingfang(14))
                 .foregroundStyle(Theme.secondary)
                 .multilineTextAlignment(.center)
@@ -207,16 +209,16 @@ struct DramaDetailView: View {
 
     private func header(_ drama: DramaSeries) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(drama.genre)
+            Text(L(drama.genre))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text(drama.name)
+            Text(L(drama.name))
                 .font(Theme.songti(26))
                 .tracking(2)
                 .foregroundStyle(Theme.title)
                 .padding(.top, 4)
-            Text(drama.summary)
+            Text(L(drama.summary))
                 .font(Theme.pingfang(12))
                 .foregroundStyle(Theme.secondary)
                 .padding(.top, 6)
@@ -228,11 +230,11 @@ struct DramaDetailView: View {
 
     private func lookBlock(_ look: DramaRoleLook) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(look.roleName)
+            Text(L(look.roleName))
                 .font(Theme.pingfang(11))
                 .tracking(2)
                 .foregroundStyle(Theme.hint)
-            Text(look.costumeName)
+            Text(L(look.costumeName))
                 .font(Theme.songti(16))
                 .tracking(1)
                 .foregroundStyle(Theme.title)
@@ -251,11 +253,11 @@ struct DramaDetailView: View {
                         fallback: look.similar.name
                     )
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(look.similar.name)
+                        Text(L(look.similar.name))
                             .font(Theme.songti(17))
                             .tracking(1)
                             .foregroundStyle(Theme.title)
-                        Text("风格相似")
+                        Text(L("风格相似"))
                             .font(Theme.pingfang(12))
                             .foregroundStyle(Theme.secondary)
                             .padding(.top, 4)
@@ -263,7 +265,7 @@ struct DramaDetailView: View {
                             Text(PriceFormat.yuan(look.similar.startingPrice))
                                 .font(Theme.pingfang(13))
                                 .foregroundStyle(Theme.title)
-                            Text("起")
+                            Text(L("起"))
                                 .font(Theme.pingfang(11))
                                 .foregroundStyle(Theme.hint)
                         }
@@ -275,14 +277,14 @@ struct DramaDetailView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(DramaPressStyle())
-            .accessibilityLabel("\(look.similar.name)，风格相似，\(PriceFormat.yuan(look.similar.startingPrice))起")
-            .accessibilityHint("打开套餐详情")
+            .accessibilityLabel(Lf("%@，风格相似，%@起", String(describing: look.similar.name), String(describing: PriceFormat.yuan(look.similar.startingPrice))))
+            .accessibilityHint(L("打开套餐详情"))
 
             HStack(spacing: 8) {
                 Button {
                     openTryOn(look)
                 } label: {
-                    Text("用我的照片试穿")
+                    Text(L("用我的照片试穿"))
                         .font(Theme.pingfang(12))
                         .tracking(1)
                         .foregroundStyle(Theme.body)
@@ -296,12 +298,12 @@ struct DramaDetailView: View {
                         }
                 }
                 .buttonStyle(DramaPressStyle())
-                .accessibilityHint("打开试妆，并选中这套")
+                .accessibilityHint(L("打开试妆，并选中这套"))
 
                 Button {
                     Task { await openBooking(look) }
                 } label: {
-                    Text("预约这套")
+                    Text(L("预约这套"))
                         .font(Theme.pingfang(12))
                         .tracking(1)
                         .foregroundStyle(Color.white)
@@ -312,7 +314,7 @@ struct DramaDetailView: View {
                         .background(Capsule().fill(Theme.buttonBlack))
                 }
                 .buttonStyle(DramaPressStyle())
-                .accessibilityHint("打开预约下单")
+                .accessibilityHint(L("打开预约下单"))
             }
             .padding(.top, 10)
         }
@@ -351,7 +353,7 @@ struct DramaDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .accessibilityLabel("正在加载剧集")
+        .accessibilityLabel(L("正在加载剧集"))
     }
 
     private func openTryOn(_ look: DramaRoleLook) {
@@ -387,7 +389,7 @@ struct DramaDetailView: View {
     }
 }
 
-#Preview("示例剧集 A") {
+#Preview(L("示例剧集 A")) {
     DramaDetailView(
         dramaID: "drama-a",
         client: SampleGuestDataAccess(),
