@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /// 仪式专区。从首页菜单「仪式专区」进来，浏览不用登录。左上角返回回到首页。
-/// 筛选只改本页列表。婚服的「查看」打开已有的仪式礼服套餐详情。
-/// 成人礼、节日没有对应的已有详情，不新做页面。「预约咨询」去哪里文档没写，按钮留在页面上，不跳转。
+/// 筛选只改本页列表。婚服、成人礼、节日的「查看」都打开已有的仪式礼服套餐详情，返回回到这里。
+/// 「预约咨询」打开已有的预约下单，带上仪式礼服，不加项。返回回到这里。
 /// 底部五项按其他页面接通。这一页按设计图，五项都不高亮。
 struct CeremonyZoneView: View {
     private let client: GuestDataAccessing
@@ -18,6 +18,9 @@ struct CeremonyZoneView: View {
     @State private var offerings: [CeremonyOffering]?
     @State private var loadFailed = false
     @State private var openedPackageID: String?
+    @State private var showBooking = false
+    @State private var bookingSubject: BookingSubject?
+    @State private var isOpeningBooking = false
     @State private var showReservationCart = false
     @Environment(\.guestSession) private var session
     @State private var pendingLogin: PendingLogin?
@@ -70,6 +73,23 @@ struct CeremonyZoneView: View {
             }
         }
         .animation(.easeInOut(duration: 0.22), value: openedPackageID)
+        .overlay {
+            if showBooking, let bookingSubject {
+                BookingOrderView(
+                    subject: bookingSubject,
+                    client: client,
+                    draft: draft,
+                    onBack: { showBooking = false },
+                    onGoHome: onGoHome,
+                    onOpenPackages: {
+                        showBooking = false
+                        onOpenPackages()
+                    }
+                )
+                .transition(.move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: 0.22), value: showBooking)
         .reservationCart(
             isPresented: $showReservationCart,
             draft: draft,
@@ -300,7 +320,7 @@ struct CeremonyZoneView: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// 婚服这一行对应已有的仪式礼服详情。另外两行只显示「查看」，不新做页面。
+    /// 三行都打开已有的仪式礼服详情，和婚服那一行一样。没有套餐编号时只显示「查看」，不新做页面。
     @ViewBuilder
     private func viewMark(_ offering: CeremonyOffering) -> some View {
         if let packageID = offering.packageID {
@@ -364,7 +384,7 @@ struct CeremonyZoneView: View {
 
     private var consultButton: some View {
         Button {
-            // 预约咨询去哪里，文档没写。按钮按设计图留在这里，不新做咨询页。
+            Task { await openConsult() }
         } label: {
             Text("预约咨询")
                 .font(Theme.pingfang(15))
@@ -377,6 +397,7 @@ struct CeremonyZoneView: View {
         .buttonStyle(.plain)
         .padding(.horizontal, Theme.pageInset)
         .accessibilityLabel("预约咨询")
+        .accessibilityHint("打开预约下单")
     }
 
     private var bottomBar: some View {
@@ -430,6 +451,17 @@ struct CeremonyZoneView: View {
         case .profile:
             return "打开我的"
         }
+    }
+
+    /// 和剧集详情的「预约这套」一样：带上仪式礼服，不加项。
+    /// 返回时只收起预约下单，仪式专区还在下面。
+    private func openConsult() async {
+        guard !isOpeningBooking else { return }
+        isOpeningBooking = true
+        defer { isOpeningBooking = false }
+        guard let detail = try? await client.fetchExperiencePackage(id: CeremonyOffering.sharedPackageID) else { return }
+        bookingSubject = .package(detail.package, addOns: [])
+        showBooking = true
     }
 
     private func load() async {
