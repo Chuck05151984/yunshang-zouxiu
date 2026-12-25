@@ -94,9 +94,15 @@ final class LocalizationTests: XCTestCase {
     func testAppleSignInCopyIsLocalized() {
         XCTAssertEqual(L10n.display("通过 Apple 登录", language: .english), "Sign in with Apple")
         XCTAssertEqual(L10n.display("通过 Apple 登录", language: .zhHans), "通过 Apple 登录")
+        XCTAssertEqual(AppleSignInButtonCopy.title(language: .english), "Sign in with Apple")
+        XCTAssertEqual(AppleSignInButtonCopy.title(language: .zhHans), "通过 Apple 登录")
         XCTAssertEqual(L10n.display("暂时无法通过 Apple 登录", language: .english), "Could not sign in with Apple.")
         XCTAssertEqual(L10n.display("这个账号通过 Apple 登录，没有绑定手机号。", language: .english), "This account uses Sign in with Apple and has no phone number.")
         XCTAssertEqual(L10n.display("Apple 登录校验失败", language: .english), "Apple sign-in verification failed.")
+        XCTAssertEqual(L10n.display("Apple 登录凭证无效", language: .english), "The Apple sign-in credential is invalid.")
+        XCTAssertEqual(L10n.display("未绑定手机号", language: .english), "No phone number")
+        XCTAssertEqual(AppLanguage.english.calendarLocaleIdentifier, "en_US")
+        XCTAssertEqual(AppLanguage.zhHans.calendarLocaleIdentifier, "zh_CN")
     }
 
     func testDeleteAccountCopyIsLocalized() {
@@ -106,5 +112,34 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.display("正在注销", language: .english), "Deleting")
         XCTAssertEqual(L10n.display("暂时无法注销账号，请稍后再试", language: .zhHans), "暂时无法注销账号，请稍后再试")
         XCTAssertEqual(L10n.display("暂时无法注销账号，请稍后再试", language: .english), "Could not delete this account. Please try again later.")
+        XCTAssertEqual(L10n.display("确认注销账号", language: .english), "Delete this account?")
+        XCTAssertEqual(L10n.display("确认注销", language: .english), "Delete account")
+        XCTAssertEqual(L10n.display("注销账号", language: .zhHans), "注销账号")
+    }
+
+    func testRecentFeatureChromeIsLocalized() {
+        XCTAssertEqual(L10n.display("合作地点", language: .english), "Partner venues")
+        XCTAssertEqual(L10n.display("这一城暂时没有合作地点", language: .english), "No partner venues in this city yet.")
+        XCTAssertEqual(L10n.display("合作地点暂时没有加载出来", language: .english), "Partner venues could not be loaded.")
+        XCTAssertEqual(L10n.display("这个地点暂时没有加载出来", language: .english), "This venue could not be loaded.")
+        XCTAssertEqual(L10n.format("可选取景点：%@", arguments: ["西湖"], language: .english), "Viewpoints: 西湖")
+        XCTAssertEqual(L10n.format("可选取景点：%@", arguments: ["西湖"], language: .zhHans), "可选取景点：西湖")
+        XCTAssertEqual(L10n.display("送到酒店：支持", language: .english), "Hotel delivery: available")
+        XCTAssertEqual(L10n.display("拼拍价明细", language: .english), "Group price details")
+        XCTAssertEqual(L10n.display("单人原价", language: .english), "Solo price")
+        XCTAssertEqual(L10n.display("拼拍单人价", language: .english), "Group price per person")
+        XCTAssertEqual(L10n.display("每人立省", language: .english), "Each person saves")
+        XCTAssertEqual(L10n.display("已加入成员", language: .english), "Members")
+        XCTAssertEqual(L10n.display("妆造工作室", language: .english), "Styling studio")
+        XCTAssertEqual(L10n.display("工作室地址", language: .english), "Studio address")
+        XCTAssertEqual(L10n.display("建议到达时间", language: .english), "Suggested arrival")
+        XCTAssertEqual(L10n.display("加项合计", language: .english), "Add-ons total")
+        XCTAssertEqual(L10n.display("验证码已发送。5 分钟内有效", language: .english), "Verification code sent. Valid for 5 minutes")
+        XCTAssertEqual(L10n.display("当前是测试模式，验证码 123456", language: .english), "Test mode. Code 123456")
+        XCTAssertEqual(L10n.display("请先获取验证码", language: .english), "Please request a verification code first.")
+        XCTAssertEqual(L10n.display("没有这个合作地点", language: .english), "This partner venue could not be found.")
+        XCTAssertEqual(L10n.display("拼拍价明细", language: .zhHans), "拼拍价明细")
+        XCTAssertEqual(L10n.display("妆造工作室", language: .zhHans), "妆造工作室")
+        XCTAssertEqual(L10n.display("合作地点", language: .zhHans), "合作地点")
     }
 }

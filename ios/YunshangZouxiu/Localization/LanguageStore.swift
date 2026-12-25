@@ -13,6 +13,11 @@ enum AppLanguage: String, Equatable, CaseIterable {
     var localeIdentifier: String {
         rawValue
     }
+
+    /// 日历控件用的地区。中文界面保持原来的中文年月日，英文界面用英文月份。
+    var calendarLocaleIdentifier: String {
+        self == .english ? "en_US" : "zh_CN"
+    }
 }
 
 /// 记住客人选过的语言。没选过时，按系统首选语言匹配。

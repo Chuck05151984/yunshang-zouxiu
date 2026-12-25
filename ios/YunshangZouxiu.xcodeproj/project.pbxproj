@@ -69,6 +69,7 @@
 		A1B200000000000000000066 /* GuestSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestSession.swift; sourceTree = "<group>"; };
 		A1B200000000000000000068 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		A1B2000000000000000000D4 /* AppleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignIn.swift; sourceTree = "<group>"; };
+		A1B2000000000000000000D9 /* LocalizedSignInWithAppleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizedSignInWithAppleButton.swift; sourceTree = "<group>"; };
 		A1B2000000000000000000D5 /* YunshangZouxiu.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YunshangZouxiu.entitlements; sourceTree = "<group>"; };
 		A1B2000000000000000000D6 /* AppleSignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInTests.swift; sourceTree = "<group>"; };
 		A1B20000000000000000006A /* RunwayVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunwayVideoView.swift; sourceTree = "<group>"; };
@@ -144,6 +145,7 @@
 		A1B200000000000000000067 /* GuestSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000066 /* GuestSession.swift */; };
 		A1B200000000000000000069 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200000000000000000068 /* LoginView.swift */; };
 		A1B2000000000000000000D7 /* AppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000D4 /* AppleSignIn.swift */; };
+		A1B2000000000000000000DA /* LocalizedSignInWithAppleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000D9 /* LocalizedSignInWithAppleButton.swift */; };
 		A1B2000000000000000000D8 /* AppleSignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2000000000000000000D6 /* AppleSignInTests.swift */; };
 		A1B20000000000000000006B /* RunwayVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006A /* RunwayVideoView.swift */; };
 		A1B20000000000000000006D /* Ceremony.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B20000000000000000006C /* Ceremony.swift */; };
@@ -320,6 +322,7 @@
 				A1B2000000000000000000A0 /* GuestSessionStore.swift */,
 				A1B200000000000000000068 /* LoginView.swift */,
 				A1B2000000000000000000D4 /* AppleSignIn.swift */,
+				A1B2000000000000000000D9 /* LocalizedSignInWithAppleButton.swift */,
 			);
 			path = Auth;
 			sourceTree = "<group>";
@@ -546,6 +549,7 @@
 				A1B200000000000000000067 /* GuestSession.swift in Sources */,
 				A1B200000000000000000069 /* LoginView.swift in Sources */,
 				A1B2000000000000000000D7 /* AppleSignIn.swift in Sources */,
+				A1B2000000000000000000DA /* LocalizedSignInWithAppleButton.swift in Sources */,
 				A1B20000000000000000006B /* RunwayVideoView.swift in Sources */,
 				A1B200000000000000000083 /* MyRunwayView.swift in Sources */,
 				A1B20000000000000000006D /* Ceremony.swift in Sources */,

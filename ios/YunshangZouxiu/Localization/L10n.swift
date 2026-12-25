@@ -10,6 +10,15 @@ func Lf(_ template: String, _ arguments: CVarArg...) -> String {
     L10n.format(template, arguments: arguments)
 }
 
+/// 登录按钮标题。跟应用内语言走，不跟手机系统语言走。
+enum AppleSignInButtonCopy {
+    static let sourceTitle = "通过 Apple 登录"
+
+    static func title(language: AppLanguage) -> String {
+        L10n.display(sourceTitle, language: language)
+    }
+}
+
 enum L10n {
     static func display(_ source: String) -> String {
         display(source, language: LanguageStore.shared.language)
@@ -101,6 +110,18 @@ enum L10n {
         }
         if let remain = remainBuddyLabel(source) {
             return remain
+        }
+        if source.hasSuffix(" 分钟内有效") {
+            let number = source.dropLast(6).trimmingCharacters(in: .whitespaces)
+            if let minutes = Int(number) {
+                return minutes == 1 ? "Valid for 1 minute" : "Valid for \(minutes) minutes"
+            }
+        }
+        if source.hasPrefix("当前是测试模式，验证码 ") {
+            let code = String(source.dropFirst("当前是测试模式，验证码 ".count))
+            if !code.isEmpty {
+                return "Test mode. Code \(code)"
+            }
         }
         return nil
     }

@@ -25,3 +25,4 @@ enum AppleSignInNonce {
         return formatter.string(from: components).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
+
